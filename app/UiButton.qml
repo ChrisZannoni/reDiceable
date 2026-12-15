@@ -1,0 +1,38 @@
+import QtQuick
+
+Rectangle {
+    id: root
+    property string label: "Button"
+    property bool dark: false
+    property bool selected: false
+    property real fontSize: 29
+    property bool rollFeedback: false
+    readonly property bool busy: rollFeedback && feedbackTimer.running
+    readonly property bool pressedFeedback: tapArea.pressed || busy
+    readonly property bool inverted: (dark || selected) !== pressedFeedback
+    Timer { id: feedbackTimer; interval: 240 }
+    signal activated()
+    implicitWidth: 200
+    implicitHeight: 75
+    color: !root.enabled ? "#D5D5D5" : root.inverted ? "#171717" : "#FFFFFF"
+    border.color: root.enabled ? "#222222" : "#999999"
+    border.width: 2
+    radius: 9
+    Text {
+        anchors.centerIn: parent
+        width: parent.width - 14
+        horizontalAlignment: Text.AlignHCenter
+        elide: Text.ElideRight
+        color: !root.enabled ? "#666666" : root.inverted ? "#FFFFFF" : "#171717"
+        font.pixelSize: root.fontSize
+        font.bold: true
+        text: root.busy ? "ROLLING…" : root.label
+    }
+    MouseArea {
+        id: tapArea
+        onPressed: if(root.rollFeedback)feedbackTimer.restart()
+        anchors.fill: parent
+        enabled: root.enabled
+        onClicked: { if(root.rollFeedback)feedbackTimer.restart(); root.forceActiveFocus(); Qt.inputMethod.hide(); root.activated() }
+    }
+}

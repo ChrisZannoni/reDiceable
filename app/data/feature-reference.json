@@ -1,0 +1,110 @@
+[
+  {
+    "name": "Core Warlock Traits",
+    "category": "Class features",
+    "description": "Choose the skill proficiencies granted by your class.",
+    "source": "SRD 5.2.1, p. 70"
+  },
+  {
+    "name": "Eldritch Invocations",
+    "category": "Class features",
+    "description": "Invocations grant magical abilities and other benefits. Each chosen invocation must meet its prerequisites.",
+    "source": "SRD 5.2.1, p. 70"
+  },
+  {
+    "name": "Lessons of the First Ones",
+    "category": "Class features",
+    "description": "Choose an eligible Origin feat; record your selection.",
+    "source": "SRD 5.2.1, p. 73"
+  },
+  {
+    "name": "Pact of the Blade",
+    "category": "Class features",
+    "description": "Use a Bonus Action to conjure a pact weapon or bond with a magic weapon you touch. A weapon cannot already be attuned to someone else or bonded to another Warlock.\n\nWhile bonded, you are proficient with the weapon and can use it as a spellcasting focus. You can use Charisma for its attack and damage rolls. Its damage can be Necrotic, Psychic, Radiant, or its normal type. A conjured weapon disappears when the bond ends.",
+    "source": "SRD 5.2.1, p. 74"
+  },
+  {
+    "name": "Agonizing Blast (Eldritch Blast)",
+    "category": "Class features",
+    "description": "Add your Charisma modifier to the damage rolls of Eldritch Blast.",
+    "source": "SRD 5.2.1, p. 72"
+  },
+  {
+    "name": "Pact Magic",
+    "category": "Class features",
+    "description": "Warlock spellcasting and Pact Magic slots. Your spell list and remaining slots are tracked on the Spells page.",
+    "source": "SRD 5.2.1, p. 70"
+  },
+  {
+    "name": "Magical Cunning",
+    "category": "Class features",
+    "description": "Once per Long Rest, spend 1 minute performing an esoteric rite to recover up to 1 expended Pact Magic slot at Warlock level 4.",
+    "source": "SRD 5.2.1, p. 70"
+  },
+  {
+    "name": "Warlock Subclass",
+    "category": "Class features",
+    "description": "Selected patron: Fiend Patron.",
+    "source": "SRD 5.2.1, p. 70"
+  },
+  {
+    "name": "Dark One's Blessing",
+    "category": "Class features",
+    "description": "Gain temporary HP equal to your Charisma modifier plus Warlock level (minimum 1). Trigger: you reduce an enemy to 0 HP, or someone else reduces an enemy within 10 feet of you to 0 HP.",
+    "source": "SRD 5.2.1, p. 70"
+  },
+  {
+    "name": "Fiend Spells",
+    "category": "Class features",
+    "description": "At Warlock level 4, these Fiend spells are always prepared: Burning Hands, Command, Scorching Ray, and Suggestion (Concentration).",
+    "source": "SRD 5.2.1, p. 70"
+  },
+  {
+    "name": "Ability Score Improvement",
+    "category": "Class features",
+    "description": "Choose an eligible Ability Score Improvement feat.",
+    "source": "SRD 5.2.1, p. 87"
+  },
+  {
+    "name": "Darkvision",
+    "category": "Species traits",
+    "description": "See in darkness in shades of gray out to 60 feet.",
+    "source": "SRD 5.2.1, p. 122"
+  },
+  {
+    "name": "Keen Senses",
+    "category": "Species traits",
+    "description": "Proficiency in the Perception skill.",
+    "source": "SRD 5.2.1, p. 70"
+  },
+  {
+    "name": "Fey Ancestry",
+    "category": "Species traits",
+    "description": "Advantage on saving throws against being charmed. Magic cannot put you to sleep.",
+    "source": "SRD 5.2.1, p. 70"
+  },
+  {
+    "name": "Trance",
+    "category": "Species traits",
+    "description": "You do not need to sleep. Instead, meditate semiconsciously for 4 hours a day.",
+    "source": "SRD 5.2.1, p. 70"
+  },
+  {
+    "name": "Savage Attacker",
+    "category": "Feats",
+    "description": "",
+    "source": "SRD 5.2.1, p. 87"
+  },
+  {
+    "name": "Magic Initiate (Druid)",
+    "category": "Feats",
+    "description": "Choose cantrips and a level-1 spell from the selected spell list; record your choices.",
+    "source": "SRD 5.2.1, p. 87"
+  },
+  {
+    "name": "Magic Initiate (Wizard)",
+    "category": "Feats",
+    "description": "",
+    "source": "SRD 5.2.1, p. 87"
+  }
+]

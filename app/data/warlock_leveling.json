@@ -1,0 +1,444 @@
+{
+  "name": "Warlock · Fiend Patron",
+  "rulesVersion": "SRD 5.2.1 (2024 rules)",
+  "levels": [
+    {
+      "level": 1,
+      "proficiency": 2,
+      "invocations": 1,
+      "cantrips": 2,
+      "preparedSpells": 2,
+      "pactSlots": 1,
+      "pactSlotLevel": 1,
+      "feature": "Eldritch Invocations; Pact Magic",
+      "featureNote": "",
+      "newFiendSpells": [],
+      "spellIdeas": [],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 1,
+        "cantrips": 2,
+        "preparedSpells": 2,
+        "pactSlots": 1
+      }
+    },
+    {
+      "level": 2,
+      "proficiency": 2,
+      "invocations": 3,
+      "cantrips": 2,
+      "preparedSpells": 3,
+      "pactSlots": 2,
+      "pactSlotLevel": 1,
+      "feature": "Magical Cunning",
+      "featureNote": "Magical Cunning: once per Long Rest, perform a 1-minute rite to recover up to half your Pact Magic slots (round up).",
+      "newFiendSpells": [],
+      "spellIdeas": [],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 2,
+        "cantrips": 0,
+        "preparedSpells": 1,
+        "pactSlots": 1
+      }
+    },
+    {
+      "level": 3,
+      "proficiency": 2,
+      "invocations": 3,
+      "cantrips": 2,
+      "preparedSpells": 4,
+      "pactSlots": 2,
+      "pactSlotLevel": 2,
+      "feature": "Warlock Subclass: Fiend Patron",
+      "featureNote": "Fiend Patron: Dark One’s Blessing grants temporary HP equal to your Charisma modifier + your Warlock level (minimum 1) when you drop an enemy to 0 HP, or someone within 10 feet does.",
+      "newFiendSpells": [
+        "Burning Hands",
+        "Command",
+        "Scorching Ray",
+        "Suggestion"
+      ],
+      "spellIdeas": [],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 0,
+        "cantrips": 0,
+        "preparedSpells": 1,
+        "pactSlots": 0
+      }
+    },
+    {
+      "level": 4,
+      "proficiency": 2,
+      "invocations": 3,
+      "cantrips": 3,
+      "preparedSpells": 5,
+      "pactSlots": 2,
+      "pactSlotLevel": 2,
+      "feature": "Ability Score Improvement feat or eligible feat",
+      "featureNote": "Choose Ability Score Improvement or another feat for which you qualify; update every derived modifier. An increase to Constitution modifier also increases max HP by 1 for each character level.",
+      "newFiendSpells": [],
+      "spellIdeas": [
+        "Check any unrecorded Warlock cantrip and fifth prepared spell from level 4."
+      ],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 0,
+        "cantrips": 1,
+        "preparedSpells": 1,
+        "pactSlots": 0
+      }
+    },
+    {
+      "level": 5,
+      "proficiency": 3,
+      "invocations": 5,
+      "cantrips": 3,
+      "preparedSpells": 6,
+      "pactSlots": 2,
+      "pactSlotLevel": 3,
+      "feature": "",
+      "featureNote": "",
+      "newFiendSpells": [
+        "Fireball",
+        "Stinking Cloud"
+      ],
+      "spellIdeas": [
+        "Counterspell — reaction-based protection against enemy spellcasters.",
+        "Fly — travel and battlefield positioning; requires concentration.",
+        "Hypnotic Pattern — group control; requires concentration."
+      ],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 2,
+        "cantrips": 0,
+        "preparedSpells": 1,
+        "pactSlots": 0
+      }
+    },
+    {
+      "level": 6,
+      "proficiency": 3,
+      "invocations": 5,
+      "cantrips": 3,
+      "preparedSpells": 7,
+      "pactSlots": 2,
+      "pactSlotLevel": 3,
+      "feature": "Fiend Patron: Dark One’s Own Luck",
+      "featureNote": "Dark One’s Own Luck: add 1d10 to an ability check or saving throw after seeing the roll, before effects. Uses per Long Rest equal your Charisma modifier (minimum one).",
+      "newFiendSpells": [],
+      "spellIdeas": [],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 0,
+        "cantrips": 0,
+        "preparedSpells": 1,
+        "pactSlots": 0
+      }
+    },
+    {
+      "level": 7,
+      "proficiency": 3,
+      "invocations": 6,
+      "cantrips": 3,
+      "preparedSpells": 8,
+      "pactSlots": 2,
+      "pactSlotLevel": 4,
+      "feature": "",
+      "featureNote": "",
+      "newFiendSpells": [
+        "Fire Shield",
+        "Wall of Fire"
+      ],
+      "spellIdeas": [
+        "Dimension Door — long-range repositioning.",
+        "Banishment — remove a threat temporarily; requires concentration."
+      ],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 1,
+        "cantrips": 0,
+        "preparedSpells": 1,
+        "pactSlots": 0
+      }
+    },
+    {
+      "level": 8,
+      "proficiency": 3,
+      "invocations": 6,
+      "cantrips": 3,
+      "preparedSpells": 9,
+      "pactSlots": 2,
+      "pactSlotLevel": 4,
+      "feature": "Ability Score Improvement feat or eligible feat",
+      "featureNote": "Choose Ability Score Improvement or another eligible feat. Recalculate modifiers and HP if Constitution changes.",
+      "newFiendSpells": [],
+      "spellIdeas": [],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 0,
+        "cantrips": 0,
+        "preparedSpells": 1,
+        "pactSlots": 0
+      }
+    },
+    {
+      "level": 9,
+      "proficiency": 4,
+      "invocations": 7,
+      "cantrips": 3,
+      "preparedSpells": 10,
+      "pactSlots": 2,
+      "pactSlotLevel": 5,
+      "feature": "Contact Patron",
+      "featureNote": "Contact Patron: always prepare Contact Other Plane; once per Long Rest cast it without a slot to contact your patron and automatically succeed on its saving throw.",
+      "newFiendSpells": [
+        "Geas",
+        "Insect Plague"
+      ],
+      "spellIdeas": [
+        "Hold Monster — shut down a creature; requires concentration.",
+        "Scrying — information gathering."
+      ],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 1,
+        "cantrips": 0,
+        "preparedSpells": 1,
+        "pactSlots": 0
+      }
+    },
+    {
+      "level": 10,
+      "proficiency": 4,
+      "invocations": 7,
+      "cantrips": 4,
+      "preparedSpells": 10,
+      "pactSlots": 2,
+      "pactSlotLevel": 5,
+      "feature": "Fiend Patron: Fiendish Resilience",
+      "featureNote": "Fiendish Resilience: after each Short or Long Rest choose a damage type other than Force; gain resistance to it until you choose again.",
+      "newFiendSpells": [],
+      "spellIdeas": [],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 0,
+        "cantrips": 1,
+        "preparedSpells": 0,
+        "pactSlots": 0
+      }
+    },
+    {
+      "level": 11,
+      "proficiency": 4,
+      "invocations": 7,
+      "cantrips": 4,
+      "preparedSpells": 11,
+      "pactSlots": 3,
+      "pactSlotLevel": 5,
+      "feature": "Mystic Arcanum: one level-6 Warlock spell",
+      "featureNote": "Mystic Arcanum is separate from Pact Magic: choose one level-6 Warlock spell; cast it once without a slot per Long Rest.",
+      "newFiendSpells": [],
+      "spellIdeas": [
+        "True Seeing — see through illusions and magical concealment.",
+        "Eyebite — repeatable effects that require concentration."
+      ],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 0,
+        "cantrips": 0,
+        "preparedSpells": 1,
+        "pactSlots": 1
+      }
+    },
+    {
+      "level": 12,
+      "proficiency": 4,
+      "invocations": 8,
+      "cantrips": 4,
+      "preparedSpells": 11,
+      "pactSlots": 3,
+      "pactSlotLevel": 5,
+      "feature": "Ability Score Improvement feat or eligible feat",
+      "featureNote": "Choose Ability Score Improvement or another eligible feat. Recalculate modifiers and HP if Constitution changes.",
+      "newFiendSpells": [],
+      "spellIdeas": [],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 1,
+        "cantrips": 0,
+        "preparedSpells": 0,
+        "pactSlots": 0
+      }
+    },
+    {
+      "level": 13,
+      "proficiency": 5,
+      "invocations": 8,
+      "cantrips": 4,
+      "preparedSpells": 12,
+      "pactSlots": 3,
+      "pactSlotLevel": 5,
+      "feature": "Mystic Arcanum: one level-7 Warlock spell",
+      "featureNote": "Choose one level-7 Warlock spell for Mystic Arcanum, usable once per Long Rest without a slot.",
+      "newFiendSpells": [],
+      "spellIdeas": [
+        "Finger of Death — high-impact single-target spell.",
+        "Forcecage — control option (check material components)."
+      ],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 0,
+        "cantrips": 0,
+        "preparedSpells": 1,
+        "pactSlots": 0
+      }
+    },
+    {
+      "level": 14,
+      "proficiency": 5,
+      "invocations": 8,
+      "cantrips": 4,
+      "preparedSpells": 12,
+      "pactSlots": 3,
+      "pactSlotLevel": 5,
+      "feature": "Fiend Patron: Hurl Through Hell",
+      "featureNote": "Hurl Through Hell: once per turn on an attack hit you can force a Charisma save vs. spell DC; see the SRD for target and effects. Once per Long Rest or restore a use by spending a Pact Magic slot.",
+      "newFiendSpells": [],
+      "spellIdeas": [],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 0,
+        "cantrips": 0,
+        "preparedSpells": 0,
+        "pactSlots": 0
+      }
+    },
+    {
+      "level": 15,
+      "proficiency": 5,
+      "invocations": 9,
+      "cantrips": 4,
+      "preparedSpells": 13,
+      "pactSlots": 3,
+      "pactSlotLevel": 5,
+      "feature": "Mystic Arcanum: one level-8 Warlock spell",
+      "featureNote": "Choose one level-8 Warlock spell for Mystic Arcanum, usable once per Long Rest without a slot.",
+      "newFiendSpells": [],
+      "spellIdeas": [
+        "Dominate Monster — control a creature; requires concentration."
+      ],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 1,
+        "cantrips": 0,
+        "preparedSpells": 1,
+        "pactSlots": 0
+      }
+    },
+    {
+      "level": 16,
+      "proficiency": 5,
+      "invocations": 9,
+      "cantrips": 4,
+      "preparedSpells": 13,
+      "pactSlots": 3,
+      "pactSlotLevel": 5,
+      "feature": "Ability Score Improvement feat or eligible feat",
+      "featureNote": "Choose Ability Score Improvement or another eligible feat. Recalculate modifiers and HP if Constitution changes.",
+      "newFiendSpells": [],
+      "spellIdeas": [],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 0,
+        "cantrips": 0,
+        "preparedSpells": 0,
+        "pactSlots": 0
+      }
+    },
+    {
+      "level": 17,
+      "proficiency": 6,
+      "invocations": 9,
+      "cantrips": 4,
+      "preparedSpells": 14,
+      "pactSlots": 4,
+      "pactSlotLevel": 5,
+      "feature": "Mystic Arcanum: one level-9 Warlock spell",
+      "featureNote": "Choose one level-9 Warlock spell for Mystic Arcanum, usable once per Long Rest without a slot.",
+      "newFiendSpells": [],
+      "spellIdeas": [
+        "Foresight — powerful long-duration support.",
+        "True Polymorph — transformative high-level spell."
+      ],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 0,
+        "cantrips": 0,
+        "preparedSpells": 1,
+        "pactSlots": 1
+      }
+    },
+    {
+      "level": 18,
+      "proficiency": 6,
+      "invocations": 10,
+      "cantrips": 4,
+      "preparedSpells": 14,
+      "pactSlots": 4,
+      "pactSlotLevel": 5,
+      "feature": "",
+      "featureNote": "",
+      "newFiendSpells": [],
+      "spellIdeas": [],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 1,
+        "cantrips": 0,
+        "preparedSpells": 0,
+        "pactSlots": 0
+      }
+    },
+    {
+      "level": 19,
+      "proficiency": 6,
+      "invocations": 10,
+      "cantrips": 4,
+      "preparedSpells": 15,
+      "pactSlots": 4,
+      "pactSlotLevel": 5,
+      "feature": "Epic Boon feat or another eligible feat",
+      "featureNote": "Choose an Epic Boon feat or another feat for which you qualify. Boon of Fate is suggested in the SRD.",
+      "newFiendSpells": [],
+      "spellIdeas": [],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 0,
+        "cantrips": 0,
+        "preparedSpells": 1,
+        "pactSlots": 0
+      }
+    },
+    {
+      "level": 20,
+      "proficiency": 6,
+      "invocations": 10,
+      "cantrips": 4,
+      "preparedSpells": 15,
+      "pactSlots": 4,
+      "pactSlotLevel": 5,
+      "feature": "Eldritch Master",
+      "featureNote": "Eldritch Master: Magical Cunning now restores all expended Pact Magic slots.",
+      "newFiendSpells": [],
+      "spellIdeas": [],
+      "source": "SRD 5.2.1, pp. 23, 70–76",
+      "gains": {
+        "invocations": 0,
+        "cantrips": 0,
+        "preparedSpells": 0,
+        "pactSlots": 0
+      }
+    }
+  ],
+  "attribution": "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
+}

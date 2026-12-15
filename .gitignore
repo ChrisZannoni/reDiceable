@@ -1,0 +1,30 @@
+# Build output and generated reference images
+/build/
+/app/build/
+/app/resources.rcc
+/app/rules-pages/
+/app/rules-pages-columns/
+*.o
+*.so
+*.rcc
+__pycache__/
+*.pyc
+
+# Local settings, private character data and backups
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.git-credentials
+character.json
+characters/
+diceleaf-import.json
+diceleaf-export.json
+*.backup
+*.bak
+*.before-*
+*.tar.gz
+*.zip
+.DS_Store
+Thumbs.db

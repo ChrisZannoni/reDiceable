@@ -1,0 +1,160 @@
+#pragma once
+#include <QObject>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <QVariantMap>
+#include <QVariantList>
+#include <QTimer>
+#include <QHash>
+#include <QList>
+
+class CharacterState : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QVariantMap character READ character NOTIFY changed)
+    Q_PROPERTY(QVariantList featureEntries READ featureEntries NOTIFY changed)
+    Q_PROPERTY(QVariantList characters READ characters NOTIFY charactersChanged)
+    Q_PROPERTY(QString activeCharacterId READ activeCharacterId NOTIFY charactersChanged)
+    Q_PROPERTY(QString characterError READ characterError NOTIFY charactersChanged)
+    Q_PROPERTY(QVariantList creationClasses READ creationClasses CONSTANT)
+    Q_PROPERTY(int undoCount READ undoCount NOTIFY undoChanged)
+    Q_PROPERTY(QVariantMap lastAction READ lastAction NOTIFY actionChanged)
+    Q_PROPERTY(QVariantMap currency READ currency NOTIFY currencyChanged)
+    Q_PROPERTY(QVariantMap carrying READ carrying NOTIFY carryingChanged)
+    Q_PROPERTY(QString savePath READ savePath CONSTANT)
+    Q_PROPERTY(QVariantList library READ library NOTIFY libraryChanged)
+    Q_PROPERTY(QString libraryPageDirectory READ libraryPageDirectory CONSTANT)
+    Q_PROPERTY(QVariantList warlockProgression READ warlockProgression CONSTANT)
+public:
+    explicit CharacterState(QObject *parent = nullptr);
+    ~CharacterState() override;
+    int undoCount() const { return m_undoStates.size(); }
+    QVariantMap lastAction() const { return {{"message",m_data.value("log").toString("Ready")},{"roll",m_data.value("lastRoll").toObject().toVariantMap()}}; }
+    Q_INVOKABLE void undoLastAction();
+    Q_INVOKABLE int referencePage(const QString &name, const QString &kind) const;
+    QVariantList featureEntries() const;
+    QVariantList characters() const;
+    QString activeCharacterId() const { return m_data.value("characterId").toString(); }
+    QString characterError() const { return m_characterError; }
+    QVariantList creationClasses() const { return m_creationClasses.toVariantList(); }
+    Q_INVOKABLE bool switchCharacter(const QString &id);
+    Q_INVOKABLE bool createCharacter(const QString &json);
+    Q_INVOKABLE bool saveFeatureRecord(int index, const QString &json);
+    Q_INVOKABLE bool saveProfileSection(const QString &section, const QString &json);
+    Q_INVOKABLE void beginInkStroke() { m_inkSaveTimer.stop(); }
+    Q_INVOKABLE void flushInk();
+    QVariantMap currency() const { return m_data.value("currency").toObject().toVariantMap(); }
+    QVariantMap carrying() const;
+    Q_INVOKABLE void setCarryingSettings(double multiplier, double extraWeight, bool useCustomLimit, double customLimit, bool includeCoins);
+    Q_INVOKABLE void adjustCurrency(const QString &coin, int delta);
+    Q_INVOKABLE void inspectNativeNotes();
+    Q_INVOKABLE bool openNativeNotes();
+    QVariantMap character() const { return m_data.toVariantMap(); }
+    QString savePath() const;
+    QVariantList library() const { return m_library.toVariantList(); }
+    QString libraryPageDirectory() const;
+    QVariantList warlockProgression() const { return m_progression.toVariantList(); }
+    Q_INVOKABLE void setGuideTargetLevel(int level);
+    Q_INVOKABLE void setGuideStepDone(int level, const QString &stepId, bool done);
+    Q_INVOKABLE void resetGuideSteps(int level);
+    Q_INVOKABLE void finishGuidedLevel(int level);
+    Q_INVOKABLE QVariantList searchLibrary(const QString &query, const QString &category) const;
+    Q_INVOKABLE bool importLibrary();
+    Q_INVOKABLE void upsertInventory(int index, const QString &name, int qty, double weight, const QString &category, const QString &description);
+    Q_INVOKABLE bool deleteInventory(int index);
+    Q_INVOKABLE void changeInventoryQty(int index, int delta);
+    Q_INVOKABLE void toggleEquip(int index);
+    Q_INVOKABLE void toggleEquipHand(int index, const QString &hand);
+    Q_INVOKABLE void setArmorTraining(const QString &category, bool trained);
+    Q_INVOKABLE QVariantMap standardItemRules(const QString &name, const QString &slot) const;
+    Q_INVOKABLE bool upsertEquipment(int index, const QString &itemJson);
+    Q_INVOKABLE void rollEquipmentAttack(int index);
+    Q_INVOKABLE void rollEquipmentDamage(int index, bool extraOnly = false);
+    Q_INVOKABLE void rollEquipmentLightAttack(int index);
+    Q_INVOKABLE void rollEquipmentLightDamage(int index);
+    Q_INVOKABLE void setCurrency(const QString &coin, int qty);
+    Q_INVOKABLE void upsertSpell(int index, const QString &name, int level, const QString &time, const QString &range, const QString &duration, const QString &source, const QString &casting, bool concentration);
+    Q_INVOKABLE void deleteSpell(int index);
+    Q_INVOKABLE void setLevel(int level);
+    Q_INVOKABLE void setStat(const QString &key, int value);
+    Q_INVOKABLE void setAbility(int index, int score);
+    Q_INVOKABLE void addFeature(const QString &feature);
+    Q_INVOKABLE void removeFeature(int index);
+    Q_INVOKABLE void upsertAttack(int index, const QString &name, int hit, const QString &damage, const QString &type, const QString &extra);
+    Q_INVOKABLE void deleteAttack(int index);
+    Q_INVOKABLE void addInkPage();
+    Q_INVOKABLE void deleteInkPage(int index);
+    Q_INVOKABLE void saveInkPage(int index, const QString &title, const QString &strokesJson);
+
+
+    Q_INVOKABLE void damage(int amount);
+    Q_INVOKABLE void heal(int amount);
+    Q_INVOKABLE void changeTempHp(int amount);
+    Q_INVOKABLE void applyBlessing();
+    Q_INVOKABLE void spendPact();
+    Q_INVOKABLE void restorePact();
+    Q_INVOKABLE void useResource(int index);
+    Q_INVOKABLE void toggleCondition(const QString &name);
+    Q_INVOKABLE void changeDeathSave(bool success, int delta);
+    Q_INVOKABLE void clearConcentration();
+    Q_INVOKABLE void shortRest();
+    Q_INVOKABLE void longRest();
+    Q_INVOKABLE bool manualDice() const { return m_data.value("manualDice").toBool(); }
+    Q_INVOKABLE void setManualDice(bool enabled);
+    Q_INVOKABLE QString itemCost(const QString &name) const;
+    Q_INVOKABLE void rollD20(int bonus, int mode = 0);
+    Q_INVOKABLE void rollDie(int sides);
+    Q_INVOKABLE void rollAttack(int index);
+    Q_INVOKABLE void rollDamage(int index);
+    Q_INVOKABLE void rollExtraDamage(int index);
+    Q_INVOKABLE void castSpell(int index, bool freeCast = false);
+    Q_INVOKABLE void nextTurn();
+    Q_INVOKABLE void endBattle();
+    Q_INVOKABLE void rollInitiative();
+    Q_INVOKABLE void useBonusAction(const QString &label);
+    Q_INVOKABLE void hurlProduceFlame();
+    Q_INVOKABLE void endProduceFlame();
+
+    Q_INVOKABLE void setNotes(const QString &notes);
+    Q_INVOKABLE void setInfo(const QString &name, const QString &classLevel);
+    Q_INVOKABLE bool importFromFile();
+    Q_INVOKABLE bool exportToFile();
+signals:
+    void charactersChanged();
+    void characterSwitched();
+    void currencyChanged();
+    void undoChanged();
+    void actionChanged();
+    void carryingChanged();
+    void changed();
+    void libraryChanged();
+private:
+    QTimer m_inkSaveTimer;
+    QTimer m_currencySaveTimer;
+    QTimer m_rollSaveTimer;
+    bool m_inkPending = false;
+    QJsonObject m_data;
+    QJsonObject m_actionState;
+    QList<QJsonObject> m_undoStates;
+    mutable QHash<QString,int> m_referencePages;
+    void recordAction(bool force = false);
+    QJsonArray m_library;
+    QJsonObject m_itemCosts;
+    QJsonObject m_featureCatalog;
+    QJsonArray m_referenceFeatures;
+    QJsonArray m_progression;
+    QJsonArray m_creationClasses;
+    QString m_characterError;
+    QString m_path;
+    bool save();
+    bool activateCharacter(const QJsonObject &data);
+    bool characterFailure(const QString &message);
+    void normalizeEquipment(bool legacy);
+    void refreshArmorClass();
+    int equippedWeaponHit(const QJsonObject &item) const;
+    mutable QJsonArray m_rollDice;
+    void finish(const QString &message = {}, const QJsonObject &roll = {});
+    void finishRoll(const QString &message, int total, int kept = -1, const QString &label = "TOTAL", int secondary = -1);
+    int rollExpression(const QString &expr, QString &breakdown);
+    int rollOne(int faces) const;
+};

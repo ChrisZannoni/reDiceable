@@ -1,0 +1,264 @@
+[
+  {
+    "name": "Barbarian",
+    "page": 28,
+    "primary": "Strength",
+    "hitDie": 12,
+    "saves": [
+      "STR",
+      "CON"
+    ],
+    "skills": "Choose 2: Animal Handling, Athletics, Intimidation, Nature, Perception, Survival.",
+    "armor": [
+      "light",
+      "medium",
+      "shield"
+    ],
+    "weapons": "Simple and Martial weapons",
+    "tools": "",
+    "features": "Rage\nUnarmored Defense\nWeapon Mastery",
+    "choices": "Choose two weapon masteries. Rage starts at 2 uses; record a Rage counter. Unarmored AC is 10 + DEX + CON, and a Shield can still apply.",
+    "spells": "No class spellcasting at level 1.",
+    "equipment": "Choose the class equipment package on p. 28 or 75 GP."
+  },
+  {
+    "name": "Bard",
+    "page": 31,
+    "primary": "Charisma",
+    "hitDie": 8,
+    "saves": [
+      "DEX",
+      "CHA"
+    ],
+    "skills": "Choose any 3 skills.",
+    "armor": [
+      "light"
+    ],
+    "weapons": "Simple weapons",
+    "tools": "Choose 3 Musical Instruments",
+    "features": "Bardic Inspiration\nSpellcasting",
+    "choices": "Bardic Inspiration starts with a d6; uses equal CHA modifier (minimum 1), recovered on a Long Rest. Choose your three instrument proficiencies.",
+    "spells": "At level 1: choose 2 Bard cantrips and 4 prepared level-1 Bard spells; two level-1 slots. Use CHA for spellcasting.",
+    "equipment": "Choose the class equipment package on p. 31 or 90 GP."
+  },
+  {
+    "name": "Cleric",
+    "page": 36,
+    "primary": "Wisdom",
+    "hitDie": 8,
+    "saves": [
+      "WIS",
+      "CHA"
+    ],
+    "skills": "Choose 2: History, Insight, Medicine, Persuasion, Religion.",
+    "armor": [
+      "light",
+      "medium",
+      "shield"
+    ],
+    "weapons": "Simple weapons",
+    "tools": "",
+    "features": "Spellcasting\nDivine Order",
+    "choices": "Choose Protector or Thaumaturge. Protector adds Martial weapons and Heavy armor; Thaumaturge adds a Cleric cantrip and its skill benefit. Record your chosen order and adjust training.",
+    "spells": "At level 1: choose 3 Cleric cantrips and 4 prepared level-1 Cleric spells; two level-1 slots. Use WIS for spellcasting.",
+    "equipment": "Choose the class equipment package on p. 36 or 110 GP."
+  },
+  {
+    "name": "Druid",
+    "page": 41,
+    "primary": "Wisdom",
+    "hitDie": 8,
+    "saves": [
+      "INT",
+      "WIS"
+    ],
+    "skills": "Choose 2: Animal Handling, Arcana, Insight, Medicine, Nature, Perception, Religion, Survival.",
+    "armor": [
+      "light",
+      "shield"
+    ],
+    "weapons": "Simple weapons",
+    "tools": "Herbalism Kit",
+    "features": "Spellcasting\nDruidic\nPrimal Order",
+    "choices": "Choose Magician or Warden. Warden adds Martial weapons and Medium armor; Magician adds a Druid cantrip and its skill benefit. Druidic grants its language benefits; record them.",
+    "spells": "At level 1: choose 2 Druid cantrips and 4 prepared level-1 Druid spells; two level-1 slots. Use WIS for spellcasting.",
+    "equipment": "Choose the class equipment package on p. 41 or 50 GP."
+  },
+  {
+    "name": "Fighter",
+    "page": 47,
+    "primary": "Strength or Dexterity",
+    "hitDie": 10,
+    "saves": [
+      "STR",
+      "CON"
+    ],
+    "skills": "Choose 2: Acrobatics, Animal Handling, Athletics, History, Insight, Intimidation, Persuasion, Perception, Survival.",
+    "armor": [
+      "light",
+      "medium",
+      "heavy",
+      "shield"
+    ],
+    "weapons": "Simple and Martial weapons",
+    "tools": "",
+    "features": "Fighting Style\nSecond Wind\nWeapon Mastery",
+    "choices": "Choose a Fighting Style feat and three weapon masteries. Second Wind starts with 2 uses; recover one on a Short Rest and all on a Long Rest. Adjust that counter manually after a Short Rest.",
+    "spells": "No base-class spellcasting at level 1.",
+    "equipment": "Choose an equipment package on p. 47 or 155 GP."
+  },
+  {
+    "name": "Monk",
+    "page": 50,
+    "primary": "Dexterity and Wisdom",
+    "hitDie": 8,
+    "saves": [
+      "STR",
+      "DEX"
+    ],
+    "skills": "Choose 2: Acrobatics, Athletics, History, Insight, Religion, Stealth.",
+    "armor": [],
+    "weapons": "Simple weapons and Martial weapons with the Light property",
+    "tools": "Choose 1 Artisan's Tools or Musical Instrument",
+    "features": "Martial Arts\nUnarmored Defense",
+    "choices": "At level 1 your Martial Arts die is d6. Review its weapon and Bonus Action rules. Unarmored AC is 10 + DEX + WIS while not using a Shield.",
+    "spells": "No base-class spellcasting at level 1.",
+    "equipment": "Choose the class equipment package on p. 50 or 50 GP."
+  },
+  {
+    "name": "Paladin",
+    "page": 53,
+    "primary": "Strength and Charisma",
+    "hitDie": 10,
+    "saves": [
+      "WIS",
+      "CHA"
+    ],
+    "skills": "Choose 2: Athletics, Insight, Intimidation, Medicine, Persuasion, Religion.",
+    "armor": [
+      "light",
+      "medium",
+      "heavy",
+      "shield"
+    ],
+    "weapons": "Simple and Martial weapons",
+    "tools": "",
+    "features": "Lay On Hands\nSpellcasting\nWeapon Mastery",
+    "choices": "Lay On Hands has a healing pool of 5 times Paladin level; recover it on a Long Rest. Choose two weapon masteries.",
+    "spells": "At level 1: choose 2 prepared level-1 Paladin spells; two level-1 slots. Use CHA for spellcasting.",
+    "equipment": "Choose the class equipment package on p. 53 or 150 GP."
+  },
+  {
+    "name": "Ranger",
+    "page": 57,
+    "primary": "Dexterity and Wisdom",
+    "hitDie": 10,
+    "saves": [
+      "STR",
+      "DEX"
+    ],
+    "skills": "Choose 3: Animal Handling, Athletics, Insight, Investigation, Nature, Perception, Stealth, Survival.",
+    "armor": [
+      "light",
+      "medium",
+      "shield"
+    ],
+    "weapons": "Simple and Martial weapons",
+    "tools": "",
+    "features": "Spellcasting\nFavored Enemy\nWeapon Mastery",
+    "choices": "Choose two weapon masteries. Favored Enemy keeps Hunter's Mark prepared and grants limited free casts; at level 1 there are 2, recovered on a Long Rest.",
+    "spells": "At level 1: choose 2 prepared level-1 Ranger spells; two level-1 slots. Hunter's Mark is separate from those choices. Use WIS for spellcasting.",
+    "equipment": "Choose the class equipment package on p. 57 or 150 GP."
+  },
+  {
+    "name": "Rogue",
+    "page": 61,
+    "primary": "Dexterity",
+    "hitDie": 8,
+    "saves": [
+      "DEX",
+      "INT"
+    ],
+    "skills": "Choose 4: Acrobatics, Athletics, Deception, Insight, Intimidation, Investigation, Perception, Persuasion, Sleight of Hand, Stealth.",
+    "armor": [
+      "light"
+    ],
+    "weapons": "Simple weapons and Martial weapons with Finesse or Light",
+    "tools": "Thieves' Tools",
+    "features": "Expertise\nSneak Attack\nThieves' Cant\nWeapon Mastery",
+    "choices": "Choose two proficient skills for Expertise and two weapon masteries. Sneak Attack starts at 1d6; review its once-per-turn requirements. Record Thieves' Cant and another language of your choice.",
+    "spells": "No base-class spellcasting at level 1.",
+    "equipment": "Choose the class equipment package on p. 61 or 100 GP."
+  },
+  {
+    "name": "Sorcerer",
+    "page": 64,
+    "primary": "Charisma",
+    "hitDie": 6,
+    "saves": [
+      "CON",
+      "CHA"
+    ],
+    "skills": "Choose 2: Arcana, Deception, Insight, Intimidation, Persuasion, Religion.",
+    "armor": [],
+    "weapons": "Simple weapons",
+    "tools": "",
+    "features": "Spellcasting\nInnate Sorcery",
+    "choices": "Innate Sorcery starts with 2 uses, recovered on a Long Rest. Record a counter and review its spellcasting benefits.",
+    "spells": "At level 1: choose 4 Sorcerer cantrips and 2 prepared level-1 Sorcerer spells; two level-1 slots. Use CHA for spellcasting.",
+    "equipment": "Choose the class equipment package on p. 64 or 50 GP."
+  },
+  {
+    "name": "Warlock",
+    "page": 70,
+    "primary": "Charisma",
+    "hitDie": 8,
+    "saves": [
+      "WIS",
+      "CHA"
+    ],
+    "skills": "Choose 2: Arcana, Deception, History, Intimidation, Investigation, Nature, Religion.",
+    "armor": [
+      "light"
+    ],
+    "weapons": "Simple weapons",
+    "tools": "",
+    "features": "Eldritch Invocations\nPact Magic",
+    "choices": "Choose one eligible Eldritch Invocation. Read its prerequisites; record the selected invocation as a feature. Your patron subclass begins at level 3.",
+    "spells": "At level 1: choose 2 Warlock cantrips and 2 prepared level-1 Warlock spells; one level-1 Pact slot. Pact slots recover on a Short or Long Rest. Use CHA for spellcasting.",
+    "equipment": "Choose the class equipment package on p. 70 or 100 GP."
+  },
+  {
+    "name": "Wizard",
+    "page": 77,
+    "primary": "Intelligence",
+    "hitDie": 6,
+    "saves": [
+      "INT",
+      "WIS"
+    ],
+    "skills": "Choose 2: Arcana, History, Insight, Investigation, Medicine, Nature, Religion.",
+    "armor": [],
+    "weapons": "Simple weapons",
+    "tools": "",
+    "features": "Spellcasting\nRitual Adept\nArcane Recovery",
+    "choices": "Start a spellbook with six level-1 Wizard spells. Arcane Recovery restores eligible slots after a Short Rest once per Long Rest; record its use and adjust slot counters manually.",
+    "spells": "At level 1: choose 3 Wizard cantrips; prepare 4 of the 6 spells in your spellbook; two level-1 slots. Use INT for spellcasting.",
+    "equipment": "Choose the class equipment package on p. 77 or 55 GP."
+  },
+  {
+    "name": "Custom",
+    "page": 22,
+    "primary": "Your class rules",
+    "hitDie": 8,
+    "saves": [],
+    "skills": "Use your class, background, species and campaign rules.",
+    "armor": [],
+    "weapons": "",
+    "tools": "",
+    "features": "",
+    "choices": "Enter the class features, subclass choices, feats and limited-use counters required by your rules.",
+    "spells": "Use your class spell list and spellcasting ability. Enter spells and slot counters manually if applicable.",
+    "equipment": "Choose and enter your starting equipment and money according to your rules."
+  }
+]

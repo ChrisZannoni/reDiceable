@@ -1,0 +1,39 @@
+import QtQuick
+Column {
+    id:root
+    objectName:"featuresPage"
+    property var game
+    property real scaleUnit:1
+    property string category:"All"
+    readonly property var entries:game.featureEntries
+    spacing:12*scaleUnit
+    signal editRequested(string kind,string title,var fields,int index)
+    signal detailsRequested(string title,string body,string source,string kind,var fields,int index)
+    function fields(entry){return [{key:"name",label:"Name",value:entry.name||""},{key:"category",label:"Category: Class features / Species traits / Feats / Other",value:entry.category||"Other"},{key:"description",label:"Description",multiline:true,value:entry.description||""},{key:"source",label:"Source / reference",value:entry.source||""}]}
+    function results(){var result=[],q=query.value.toLowerCase();for(var i=0;i<entries.length;i++){var entry=entries[i];if((category==="All"||entry.category===category)&&(!q.length||(entry.name+" "+entry.description).toLowerCase().indexOf(q)>=0))result.push(entry)}return result}
+    Text {text:"FEATURES & TRAITS";font.pixelSize:36*root.scaleUnit;font.bold:true}
+    EditLine {id:query;width:parent.width;caption:"Search features";textScale:root.scaleUnit}
+    Row {width:parent.width;spacing:8*root.scaleUnit
+        Repeater {model:["All","Class features","Species traits","Feats","Other"]
+            UiButton {label:modelData;width:(parent.width-32*root.scaleUnit)/5;height:64*root.scaleUnit;fontSize:22*root.scaleUnit;selected:root.category===modelData;onActivated:root.category=modelData}
+        }
+    }
+    Grid {objectName:"featuresGrid";width:parent.width;columns:2;columnSpacing:12*root.scaleUnit;rowSpacing:12*root.scaleUnit
+        Repeater {model:root.results()
+            Rectangle {width:(parent.width-12*root.scaleUnit)/2;height:250*root.scaleUnit;color:"white";border.color:"#333";border.width:2;radius:8*root.scaleUnit
+                Column {anchors.fill:parent;anchors.margins:12*root.scaleUnit;spacing:6*root.scaleUnit
+                    Text {text:modelData.name;width:parent.width;height:68*root.scaleUnit;font.pixelSize:28*root.scaleUnit;font.bold:true;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}
+                    Text {text:modelData.category;width:parent.width;font.pixelSize:21*root.scaleUnit;color:"#555"}
+                    Text {text:modelData.description||"Add a description with Edit.";width:parent.width;height:56*root.scaleUnit;font.pixelSize:23*root.scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}
+                    Row {width:parent.width;spacing:10*root.scaleUnit
+                        UiButton {label:"VIEW";width:140*root.scaleUnit;height:60*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.detailsRequested(modelData.name,modelData.description||"",modelData.source||"","feature",root.fields(modelData),modelData.index)}
+                        UiButton {label:"EDIT";width:140*root.scaleUnit;height:60*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.editRequested("feature",modelData.name,root.fields(modelData),modelData.index)}
+                        Text {visible:modelData.resourceIndex!==undefined;text:modelData.remaining+"/"+modelData.maximum;width:70*root.scaleUnit;height:60*root.scaleUnit;font.pixelSize:24*root.scaleUnit;verticalAlignment:Text.AlignVCenter}
+                        UiButton {visible:modelData.resourceIndex!==undefined;label:"USE";enabled:modelData.remaining>0&&(root.game.character.genericCharacter||modelData.name!=="Magical Cunning"||root.game.character.pactUsed>0);width:100*root.scaleUnit;height:60*root.scaleUnit;fontSize:22*root.scaleUnit;onActivated:root.game.useResource(modelData.resourceIndex)}
+                    }
+                }
+            }
+        }
+    }
+    UiButton {objectName:"addProfileFeature";label:"ADD FEATURE / TRAIT";width:440*root.scaleUnit;height:78*root.scaleUnit;onActivated:root.editRequested("feature","New feature",root.fields({}),-1)}
+}

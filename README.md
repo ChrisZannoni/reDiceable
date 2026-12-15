@@ -1,2 +1,92 @@
 # reDiceable
-Remarkable app to keep track of your D&amp;D Characters
+
+An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a compact interface designed for an e-ink screen.
+
+**Version:** 0.12.0
+**Creator:** Chris Stagg
+**Co-Creator:** Codex (GPT-6.1 sol)
+
+## Features
+
+- Separate characters with guided manual creation for the twelve SRD classes and a Custom option.
+- Character sheets, skill and initiative rolls, combat turns, HP, conditions, equipment, currency and carried weight.
+- Spells, manual slot/feature counters, features and traits, training, and background details.
+- Automatic dice or Roll Your Own instructions, roll feedback, and Undo for the last three actions in a session.
+- A searchable offline SRD library with full-page and enlarged column reading.
+- Native reMarkable handwriting through a dedicated **Diceleaf Notes** notebook, plus a separate Old Notes page for legacy notes.
+- About/Backup with character JSON export/import and a repository QR code.
+
+Character creation provides class-specific prompts and original SRD page links. Final choices and values are manual. New characters log leveled spell casts; their slot counters are used separately. Class features and condition markers do not automatically apply all game effects. Higher starting levels require reviewing each intervening class/subclass choice.
+
+## Tablet support
+
+Developed and tested on **reMarkable 2 with software 3.29.2.1**, using an existing **Xovi + AppLoad** installation. This is a community application, not an official reMarkable application. Other tablet models, firmware versions and launcher setups have not been verified.
+
+The repository contains source and the SRD reference PDF. It does not contain a firmware image, the proprietary SDK, preinstalled launcher components, personal saves, reference photographs, private backups, or native notebook contents. A neutral Sample Adventurer is included for first launch; create your own character from **… → Characters**.
+
+## Build
+
+Build inside Linux or WSL with a compatible reMarkable 2 cross-compilation SDK providing Qt Quick/QML, Qt Test, and the SDK's `moc`/`rcc`. Python tooling is needed only to regenerate reference images or the QR code.
+
+The following shows the SDK location used during development; adjust it for your installation:
+
+```sh
+source /opt/diceleaf-rm2-sdk/environment-setup-cortexa7hf-neon-remarkable-linux-gnueabi
+cmake -S app -B build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_TOOLCHAIN_FILE=/opt/diceleaf-rm2-sdk/sysroots/x86_64-codexsdk-linux/usr/share/cmake/OEToolchainConfig.cmake
+cmake --build build --parallel 2
+/opt/diceleaf-rm2-sdk/sysroots/x86_64-codexsdk-linux/usr/libexec/rcc \
+  --binary app/frontend.qrc -o app/resources.rcc
+```
+
+The native module is `build/native/libdiceleafnative.so`. Keep the QML resource package and native module from the same source revision together.
+
+### Offline library images
+
+The original SRD PDF and heading index are in `app/rules/`. Generated page images are excluded from Git.
+
+```sh
+python -m pip install -r requirements-tools.txt
+python app/render-rule-pages.py
+python app/render-column-pages.py
+```
+
+Install the generated `app/rules-pages/` directory at `/home/root/apps/diceleaf/rules-pages/` and `app/rules-pages-columns/` at `/home/root/apps/diceleaf/rules-pages-columns/` on the tablet. The app's existing `PageCrops.js` contains the measured crop/column metadata. `app/measure-page-crops.py` can regenerate it after original pages have been rendered.
+
+## Install into an existing AppLoad setup
+
+These paths retain the original `diceleaf` internal name for compatibility with saved data and existing launcher integration. The displayed app name is **reDiceable**.
+
+1. Back up your existing character files before replacing an installed version.
+2. Create `/home/root/xovi/exthome/appload/diceleaf/native/` if needed.
+3. Install `app/resources.rcc`, `app/manifest.json`, and `app/icon.png` in `/home/root/xovi/exthome/appload/diceleaf/`.
+4. Install `build/native/libdiceleafnative.so` and `app/qmldir` in that folder's `native/` subdirectory.
+5. Install the library images described above, then reload Xovi/AppLoad using your existing launcher procedure.
+6. Open **AppLoad → reDiceable**.
+
+For an app that is already open, upload replacement resources/native modules to temporary names and rename them into place before reloading. This avoids writing over a mapped native module.
+
+## Characters and notes
+
+Open **… → Characters** to switch characters or start the creation flow. Characters has a standalone Return to reMarkable header and an About/Backup button. About/Backup is also available in the ellipsis menu; Old Notes is a separate destination.
+
+The compatibility data directory is `/home/root/.local/share/Diceleaf/Diceleaf/`. `character.json` is the active character and `characters/<UUID>.json` holds each saved character. Switching saves pending changes and clears the session Undo history. Character names may be duplicated; IDs identify their saves.
+
+**Notes** opens the native reMarkable writing interface. On first use, create a notebook named exactly **Diceleaf Notes**. Subsequent uses find it by name. This native notebook is shared across characters and is not part of the app's JSON export. Close it and reopen reDiceable from AppLoad to return to the app.
+
+About/Backup exports the active character to `/home/root/diceleaf-export.json`. To import, place a complete character file at `/home/root/diceleaf-import.json`, then use Import Character. Import replaces the active character while retaining its ID. To back up all app characters, separately copy the compatibility data directory. Native notebooks should be backed up using your normal reMarkable workflow.
+
+## Validation
+
+The build provides:
+
+- `diceleaf-navigation-tests`: all thirteen UI pages and whole-block pagination.
+- `diceleaf-character-tests`: neutral starter migration, creation validation and class guidance, character switching, independent data and Undo, restart persistence, standalone Characters header, About navigation, and Old Notes separation.
+- `diceleaf-input-tests`: legacy pen input and paginated navigation checks.
+- `diceleaf-appload-probe`: a load check against the installed app and current active character.
+
+The UI test programs expect the app resource/native plugin to be installed at the paths above. The first two use temporary character directories; the probe reads the active character. Run with `QT_QUICK_BACKEND=software ... -platform offscreen` for headless checks. Physical e-ink refresh and pen feel still require tablet testing.
+
+## Reference material and licensing
+
+See [NOTICE.md](NOTICE.md) for SRD attribution and licensing. No general open-source license has been selected for the application code in this initial upload. Publishing the repository does not change the separate license of the included SRD material.
