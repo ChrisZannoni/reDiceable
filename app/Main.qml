@@ -335,18 +335,21 @@ Rectangle {
         Rectangle {
             objectName:"moreMenu"
             anchors.right:parent.right;anchors.rightMargin:12*scaleUnit;y:tabs.y+tabs.height+12*scaleUnit
-            width:510*scaleUnit;height:938*scaleUnit;color:"#F7F7F2";border.color:"#171717";border.width:3
-            Column {anchors.fill:parent;anchors.margins:12*scaleUnit;spacing:9*scaleUnit
+            width:510*scaleUnit;height:moreMenuItems.implicitHeight+24*scaleUnit;color:"#F7F7F2";border.color:"#171717";border.width:3
+            Column {id:moreMenuItems;anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:12*scaleUnit;spacing:9*scaleUnit
                 UiButton {objectName:"charactersMenuItem";selected:app.page===11;label:"CHARACTERS";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.navigate(11)}
+                Item {objectName:"menuSectionDivider";width:parent.width;height:24*scaleUnit;Rectangle {anchors.verticalCenter:parent.verticalCenter;width:parent.width;height:2*scaleUnit;color:"#555"}}
                 UiButton {objectName:"featuresMenuItem";selected:app.page===8;label:"FEATURES & TRAITS";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.navigate(8)}
                 UiButton {objectName:"trainingMenuItem";selected:app.page===9;label:"PROFICIENCIES & TRAINING";width:parent.width;height:74*scaleUnit;fontSize:24*scaleUnit;onActivated:app.navigate(9)}
                 UiButton {objectName:"backgroundMenuItem";selected:app.page===10;label:"BACKGROUND";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.navigate(10)}
                 UiButton {objectName:"levelUpMenuItem";selected:app.page===4;label:"LEVEL UP";width:parent.width;height:74*scaleUnit;onActivated:app.navigate(4)}
                 UiButton {objectName:"libraryMenuItem";selected:app.page===5;label:"LIBRARY";width:parent.width;height:74*scaleUnit;onActivated:app.navigate(5)}
-                UiButton {objectName:"manualDiceMenuItem";label:"ROLL YOUR OWN"+(c.manualDice?" ✓":"");selected:!!c.manualDice;width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:{game.setManualDice(!c.manualDice);app.moreOpen=false;app.requestFullRefresh()}}
+                Item {objectName:"menuSectionDivider";width:parent.width;height:24*scaleUnit;Rectangle {anchors.verticalCenter:parent.verticalCenter;width:parent.width;height:2*scaleUnit;color:"#555"}}
+                UiButton {objectName:"manualDiceMenuItem";label:"ROLL YOUR OWN DICE"+(c.manualDice?" ✓":"");selected:!!c.manualDice;width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:{game.setManualDice(!c.manualDice);app.moreOpen=false;app.requestFullRefresh()}}
                 UiButton {objectName:"oldNotesMenuItem";selected:app.page===7;label:"OLD NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openOldNotes()}
                 UiButton {objectName:"aboutMenuItem";selected:app.page===12;label:"ABOUT / BACKUP";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openAbout()}
                 UiButton {objectName:"undoMenuItem";label:"UNDO LAST ACTION"+(game.undoCount?" ("+game.undoCount+")":"");enabled:game.undoCount>0;width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:{game.undoLastAction();app.moreOpen=false;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
+                Item {objectName:"menuSectionDivider";width:parent.width;height:24*scaleUnit;Rectangle {anchors.verticalCenter:parent.verticalCenter;width:parent.width;height:2*scaleUnit;color:"#555"}}
                 UiButton {objectName:"exitButton";label:"RETURN TO REMARKABLE";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.close()}
             }
         }

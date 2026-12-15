@@ -11,7 +11,7 @@ An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a com
 - Separate characters with guided manual creation for the twelve SRD classes and a Custom option.
 - Character sheets, skill and initiative rolls, combat turns, HP, conditions, equipment, currency and carried weight.
 - Spells, manual slot/feature counters, features and traits, training, and background details.
-- Automatic dice or Roll Your Own instructions, roll feedback, and Undo for the last three actions in a session.
+- Automatic dice or Roll Your Own Dice instructions, roll feedback, and Undo for the last three actions in a session.
 - A searchable offline SRD library with full-page and enlarged column reading.
 - Native reMarkable handwriting through a dedicated **Diceleaf Notes** notebook, plus a separate Old Notes page for legacy notes.
 - About/Backup with character JSON export/import and a repository QR code.
@@ -90,3 +90,5 @@ The UI test programs expect the app resource/native plugin to be installed at th
 ## Reference material and licensing
 
 See [NOTICE.md](NOTICE.md) for SRD attribution and licensing. No general open-source license has been selected for the application code in this initial upload. Publishing the repository does not change the separate license of the included SRD material.
+
+The ellipsis menu is grouped with dividers: Characters; character features/training/background/level/library; Roll Your Own Dice/Old Notes/About/Undo; Return to reMarkable.
