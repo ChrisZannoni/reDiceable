@@ -45,6 +45,7 @@ public:
     QVariantList creationClasses() const { return m_creationClasses.toVariantList(); }
     Q_INVOKABLE bool switchCharacter(const QString &id);
     Q_INVOKABLE bool createCharacter(const QString &json);
+    Q_INVOKABLE bool deleteCharacter(const QString &id, const QString &confirmation);
     Q_INVOKABLE bool saveFeatureRecord(int index, const QString &json);
     Q_INVOKABLE bool saveProfileSection(const QString &section, const QString &json);
     Q_INVOKABLE void beginInkStroke() { m_inkSaveTimer.stop(); }

@@ -23,7 +23,7 @@ Rectangle {
     Connections {
         target: game
         function onCharacterSwitched() {
-            app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();catalogPicker.close();app.inkIndex=0;app.navigate(0)
+            app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();catalogPicker.close();app.inkIndex=0;app.navigate(game.hasCharacter?0:11)
         }
         function onChanged() {
             var roll=game.character.lastRoll
@@ -59,6 +59,7 @@ Rectangle {
     CoinPopup {id:coinPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     ProfileEditor {id:profileEditor;anchors.fill:parent;z:96;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     ProfileDetails {id:profileDetails;anchors.fill:parent;z:94;scaleUnit:app.scaleUnit;onEditRequested:function(kind,title,fields,index){profileEditor.openEditor(kind,title,fields,index)} onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
+    DeleteCharacterDialog {id:deleteCharacterDialog;anchors.fill:parent;z:105;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:app.requestFullRefresh()}
     function catalogClass(){var name=c.className||c.classLevel||"Custom",classes=game.creationClasses;for(var i=0;i<classes.length;i++)if(name===classes[i].name||name.indexOf(classes[i].name+" ")===0)return classes[i].name;return "Custom"}
     function openCatalog(kind,query){catalogPicker.open(kind,catalogClass(),Number(c.level)||1,false,query||"")}
     CatalogPicker {id:catalogPicker;anchors.fill:parent;z:99;game:app.game;scaleUnit:app.scaleUnit;selectedIds:characterCreator.draft.catalogSpells||[];onPicked:function(id,quantity){characterCreator.addCatalog(id,quantity)};onCountersRequested:function(text){characterCreator.addCounters(text)};onRuleRequested:function(page,heading){ruleReader.show(page,heading,"")};onRefreshRequested:app.requestFullRefresh()}
@@ -1306,7 +1307,7 @@ Repeater {
     }
 
     Component {id:charactersPage
-        CharactersPage {game:app.game;scaleUnit:app.scaleUnit;onCreateRequested:characterCreator.open();onAboutRequested:app.openAbout()}
+        CharactersPage {game:app.game;scaleUnit:app.scaleUnit;onCreateRequested:characterCreator.open();onAboutRequested:app.openAbout();onDeleteRequested:function(id,name){deleteCharacterDialog.open(id,name)}}
     }
     Component {id:aboutPage
         AboutPage {game:app.game;scaleUnit:app.scaleUnit}

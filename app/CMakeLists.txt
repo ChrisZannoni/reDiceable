@@ -3,7 +3,7 @@ project(DiceleafAppLoad LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_AUTOMOC ON)
 find_package(Qt6 REQUIRED COMPONENTS Quick Qml)
-add_library(diceleafnative SHARED plugin.cpp CharacterState.cpp CharacterState.h Leveling.cpp TypedNotes.cpp Catalog.cpp)
+add_library(diceleafnative SHARED plugin.cpp CharacterState.cpp CharacterState.h Leveling.cpp TypedNotes.cpp Catalog.cpp CharacterDeletion.cpp)
 target_link_libraries(diceleafnative PRIVATE Qt6::Quick Qt6::Qml)
 file(GLOB LEVELING_DATA RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS "data/leveling/*.json")
 qt_add_resources(diceleafnative "diceleaf_appload_data" PREFIX "/" FILES ${LEVELING_DATA} data/catalog.json data/creation-classes.json data/feature-reference.json data/item-costs.json data/default-character.json data/warlock_leveling.json rules/diceleaf-library-import.json)
@@ -26,3 +26,6 @@ target_link_libraries(diceleaf-typed-notes-tests PRIVATE Qt6::Quick Qt6::Qml Qt6
 
 add_executable(diceleaf-catalog-tests catalog-tests.cpp)
 target_link_libraries(diceleaf-catalog-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)
+
+add_executable(diceleaf-deletion-tests deletion-tests.cpp)
+target_link_libraries(diceleaf-deletion-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)

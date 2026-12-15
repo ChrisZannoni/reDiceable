@@ -131,3 +131,9 @@ Character creation offers the SRD 5.2.1 equipment packages for all twelve classe
 **Spell Guide** shows base-class cantrip/prepared totals and slot counts for the selected level. It explains Wizard spellbooks, Warlock Pact slots and manual preparation. During creation, **Add Suggested Slot Counters** adds the suggested counters while preserving existing counter names. Class lists can be broadened for feat, species and subclass spells. The guide does not automatically enforce eligibility, prepared selections, subclass grants, multiclass slots or free-cast resources. Leveled catalog spells use manual slot tracking; cast the spell and spend the matching counter separately.
 
 Rebuild the catalog with `python app/tools/build-catalog.py` and validate it with `python app/tools/test-catalog-data.py`. The tablet executable `diceleaf-catalog-tests` checks every class/background package, mandatory choices and gold, filters, spell metadata, duplicate prevention, quantities and Undo, and creation picker/slot-counter behavior using temporary data.
+
+## Deleting a character
+
+Each card on Characters has a small Delete button. The dialog names the selected character and enables Delete Character only after typing lowercase `delete`; Cancel clears the confirmation. Deleting the active character returns to Characters without automatically opening another character. Pending saves and Undo cannot bring it back. Native notebooks are kept. A private recovery copy is moved to `deleted-characters/<character-id>.json` beside the app's data directory; these copies are excluded from the character list.
+
+`diceleaf-deletion-tests` uses temporary saves to verify the card's hit target, confirmation and Cancel, inactive/active/last deletion, preservation of other characters, recovery copies, pending-save behavior and restart persistence.
