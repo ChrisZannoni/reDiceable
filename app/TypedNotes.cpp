@@ -1,0 +1,46 @@
+#include "CharacterState.h"
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QSaveFile>
+#include <QUuid>
+#include <QSet>
+
+void CharacterState::normalizeTypedNotes(){
+    QJsonArray pages=m_data.value("typedNotesPages").toArray();
+    if(pages.isEmpty())pages.append(QJsonObject{{"title","Notes 1"},{"text",m_data.value("notes").toString()}});
+    QSet<QString> ids;
+    for(int i=0;i<pages.size();++i){auto page=pages[i].toObject();QString id=page.value("id").toString();if(QUuid(id).isNull()||ids.contains(id)){id=QUuid::createUuid().toString(QUuid::WithoutBraces);page["id"]=id;}ids.insert(id);
+        if(!page.contains("title"))page["title"]="Notes "+QString::number(i+1);
+        if(!page.contains("text"))page["text"]=pages[i].isString()?pages[i].toString():QString();pages[i]=page;
+    }
+    m_data["typedNotesPages"]=pages;
+    m_data["notes"]=pages.first().toObject().value("text");
+}
+QString CharacterState::addTypedPage(){
+    if(!hasCharacter())return {};
+    normalizeTypedNotes();auto pages=m_data.value("typedNotesPages").toArray();const QString id=QUuid::createUuid().toString(QUuid::WithoutBraces);
+    pages.append(QJsonObject{{"id",id},{"title","Notes "+QString::number(pages.size()+1)},{"text",""}});m_data["typedNotesPages"]=pages;finish("Added a typed notes page");return id;
+}
+bool CharacterState::saveTypedPage(const QString &id,const QString &title,const QString &text){
+    if(!hasCharacter())return false;
+    if(title.size()>100||text.size()>200000){finish("Use a title up to 100 characters and split long notes into more pages");return false;}
+    auto pages=m_data.value("typedNotesPages").toArray();
+    for(int i=0;i<pages.size();++i){auto page=pages[i].toObject();if(page.value("id").toString()!=id)continue;
+        if(page.value("title").toString()==title&&page.value("text").toString()==text)return true;
+        page["title"]=title;page["text"]=text;pages[i]=page;m_data["typedNotesPages"]=pages;
+        if(i==0)m_data["notes"]=text;finish("Saved typed notes: "+(title.isEmpty()?QString("Untitled"):title));return true;
+    }
+    finish("This typed page is no longer available. Choose another page.");return false;
+}
+void CharacterState::setNotes(const QString &notes){
+    normalizeTypedNotes();auto pages=m_data.value("typedNotesPages").toArray();saveTypedPage(pages.first().toObject().value("id").toString(),pages.first().toObject().value("title").toString(),notes);
+}
+bool CharacterState::savePreferences(const QJsonObject &preferences){
+    QSaveFile file(QFileInfo(m_path).absolutePath()+"/preferences.json");const auto bytes=QJsonDocument(preferences).toJson(QJsonDocument::Indented);
+    if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size()||!file.commit())return characterFailure("Could not save the app preferences");
+    m_preferences=preferences;emit settingsChanged();return true;
+}
+bool CharacterState::setTypedNotesOnNav(bool enabled){
+    if(enabled==typedNotesOnNav())return true;
+    auto preferences=m_preferences;preferences["typedNotesOnNav"]=enabled;return savePreferences(preferences);
+}

@@ -7,7 +7,7 @@ Rectangle {
     property bool repaintPaper: false
     color: repaintPaper ? "#F7F7F2" : "#F7F7F3"
     signal close
-    function unloading() { game.flushInk() }
+    function unloading() { flushTypedDraft();game.flushInk() }
     property var game: Native.CharacterState {}
     property var refreshService: null
     function clearGhosting() {
@@ -23,7 +23,7 @@ Rectangle {
     Connections {
         target: game
         function onCharacterSwitched() {
-            app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();app.inkDetails=false;app.inkIndex=0;app.navigate(0)
+            app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();app.inkIndex=0;app.navigate(0)
         }
         function onChanged() {
             var roll=game.character.lastRoll
@@ -35,7 +35,6 @@ Rectangle {
     Timer { id: refreshTimer; objectName:"ghostRefreshTimer"; interval: 160; onTriggered: app.clearGhosting() }
     onPageChanged: { moreOpen=false; repaintPaper=!repaintPaper; dismissKeyboard(); requestFullRefresh() }
     onInkIndexChanged: requestFullRefresh()
-    onInkDetailsChanged: { dismissKeyboard(); requestFullRefresh() }
     visible: true
     width: Screen.width
     height: Screen.height
@@ -61,23 +60,25 @@ Rectangle {
     ProfileEditor {id:profileEditor;anchors.fill:parent;z:96;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     ProfileDetails {id:profileDetails;anchors.fill:parent;z:94;scaleUnit:app.scaleUnit;onEditRequested:function(kind,title,fields,index){profileEditor.openEditor(kind,title,fields,index)} onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     CharacterCreator {id:characterCreator;anchors.fill:parent;z:98;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()} onRuleRequested:function(page,heading){ruleReader.show(page,heading,"")} onCreated:app.navigate(0)}
-    NotesSetup {id:notesSetup;anchors.fill:parent;z:99;game:app.game;scaleUnit:app.scaleUnit;onOpened:app.close();onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
-    function openNotes(){dismissKeyboard();if(game.nativeNotebookExists()){if(game.openNativeNotes())app.close()}else notesSetup.open()}
+    NotesSetup {id:notesSetup;anchors.fill:parent;z:99;game:app.game;scaleUnit:app.scaleUnit;onOpened:app.exitApp();onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
+    function exitApp(){if(flushTypedDraft())app.close()}
+    function editCharacterDetails(){if(!flushTypedDraft())return;dismissKeyboard();profileEditor.openEditor("identity","Character details",[{key:"name",label:"Character name",value:c.name||""},{key:"classLevel",label:"Class and level (e.g., Wizard 3)",value:c.classLevel||""},{key:"species",label:"Species",value:c.species||""}],-1)}
+    function openNotes(){if(!flushTypedDraft())return;moreOpen=false;dismissKeyboard();if(game.nativeNotebookExists()){if(game.openNativeNotes())app.exitApp()}else notesSetup.open()}
     property real scaleUnit: Math.max(0.55, Math.min(width / 1404, height / 1872))
     property real pad: 36 * scaleUnit
     property var c: game.character
     property int page: 0
-    property var tabNames: ["COMBAT", "SPELLS", "INVENTORY", "NOTES"]
-    property var tabPages: [1,2,3,7]
+    property var tabNames: ["COMBAT", "SPELLS", "INVENTORY", game.typedNotesOnNav?"TYPED NOTES":"NOTES"]
+    property var tabPages: [1,2,3,game.typedNotesOnNav?13:7]
     property bool moreOpen: false
-    function navigate(target) { moreOpen=false; dismissKeyboard(); page=target; scroller.contentY=0; requestFullRefresh() }
+    function flushTypedDraft(){return app.page!==13||!screenLoader.item||!screenLoader.item.saveDraft||screenLoader.item.saveDraft()}
+    function navigate(target) { if(!flushTypedDraft())return;moreOpen=false; dismissKeyboard(); page=target; scroller.contentY=0; requestFullRefresh() }
     property int aboutReturnPage:0
     function openAbout() { aboutReturnPage=page; navigate(12) }
-    function openOldNotes() { moreOpen=false; notesReturnPage=page; inkDetails=true; page=7 }
+    function openOldNotes() { if(!flushTypedDraft())return;moreOpen=false; notesReturnPage=page;page=7 }
     function openBackupNotes() { openOldNotes() }
     property int inkIndex: 0
     property int notesReturnPage: 0
-    property bool inkDetails: false
     property bool confirmClearInk: false
     property bool confirmDeleteInk: false
     function resetInkWarnings() {confirmClearInk=false;confirmDeleteInk=false}
@@ -86,7 +87,7 @@ Rectangle {
         return (pages[inkIndex] && pages[inkIndex].title) || "Session notes";
     }
     function saveInkTitle() {
-        if (inkDetails || !(c.inkPages || []).length) return;
+        if (!(c.inkPages || []).length) return;
         game.saveInkPage(inkIndex, notePageTitle.text, JSON.stringify(fullPageInk.paths));
         game.flushInk();
     }
@@ -168,7 +169,7 @@ Rectangle {
             radius:12*scaleUnit;color:selected?"#171717":"#F7F7F2"
             border.color:"#171717";border.width:selected?3*scaleUnit:1*scaleUnit
             onActivated:app.navigate(0)
-            Text {x:12*scaleUnit;y:3*scaleUnit;width:parent.width-24*scaleUnit;text:"reDiceable · SHEET";font.pixelSize:21*scaleUnit;font.bold:true;color:characterButton.selected?"#DDDDDD":"#555555"}
+            Text {x:12*scaleUnit;y:3*scaleUnit;width:parent.width-148*scaleUnit;text:"reDiceable · SHEET";font.pixelSize:21*scaleUnit;font.bold:true;color:characterButton.selected?"#DDDDDD":"#555555"}
             Text {
                 id:characterName;objectName:"characterName"
                 x:12*scaleUnit;y:26*scaleUnit;width:parent.width-24*scaleUnit
@@ -181,6 +182,7 @@ Rectangle {
                 font.pixelSize:31*scaleUnit;color:characterButton.selected?"white":"#404040"
             }
             MouseArea {anchors.fill:parent;onClicked:characterButton.activated()}
+            UiButton {objectName:"editCharacterDetailsButton";z:2;anchors.right:parent.right;anchors.rightMargin:8*scaleUnit;anchors.top:parent.top;anchors.topMargin:4*scaleUnit;label:"EDIT";width:120*scaleUnit;height:34*scaleUnit;fontSize:19*scaleUnit;onActivated:app.editCharacterDetails()}
         }
         Item {
             objectName: "diceShortcut"
@@ -237,7 +239,7 @@ Rectangle {
                 }
             }
         }
-        UiButton {objectName:"moreButton";label:"…";width:(tabs.width-tabs.columnSpacing*4)/5;height:64*scaleUnit;fontSize:38*scaleUnit;dark:app.moreOpen;selected:[4,5,7,8,9,10,11,12].indexOf(app.page)>=0;onActivated:{app.moreOpen=!app.moreOpen;app.requestFullRefresh()}}
+        UiButton {objectName:"moreButton";label:"…";width:(tabs.width-tabs.columnSpacing*4)/5;height:64*scaleUnit;fontSize:38*scaleUnit;dark:app.moreOpen;selected:[4,5,7,8,9,10,11,12].indexOf(app.page)>=0||(app.page===13&&!game.typedNotesOnNav);onActivated:{app.moreOpen=!app.moreOpen;app.requestFullRefresh()}}
     }
 
     Rectangle {
@@ -247,7 +249,7 @@ Rectangle {
         anchors.top:parent.top;anchors.left:parent.left;anchors.right:parent.right;height:104*scaleUnit;color:"#F7F7F2"
         Row {anchors.left:parent.left;anchors.top:parent.top;anchors.margins:18*scaleUnit;spacing:18*scaleUnit;height:70*scaleUnit
             UiButton {objectName:"aboutBackButton";visible:app.page===12;label:"BACK";width:220*scaleUnit;height:parent.height;fontSize:27*scaleUnit;onActivated:app.navigate(app.aboutReturnPage)}
-            UiButton {objectName:"charactersExitButton";label:"RETURN TO REMARKABLE";width:440*scaleUnit;height:parent.height;fontSize:26*scaleUnit;onActivated:app.close()}
+            UiButton {objectName:"charactersExitButton";label:"RETURN TO REMARKABLE";width:440*scaleUnit;height:parent.height;fontSize:26*scaleUnit;onActivated:app.exitApp()}
         }
         Rectangle {anchors.bottom:parent.bottom;width:parent.width;height:2*scaleUnit;color:"#222"}
     }
@@ -257,7 +259,7 @@ Rectangle {
         id: scroller
         objectName: "mainViewport"
         contentTopMargin:(app.page===2||app.page===4)?18*scaleUnit:0
-        showControls: (page!==0&&page!==11&&page!==12) || contentHeight>height
+        showControls: (page!==0&&page!==11&&page!==12&&page!==13) || contentHeight>height
         visible: app.page !== 7
         anchors.top: (app.page===11||app.page===12)?standaloneHeader.bottom:tabs.bottom
         anchors.left: parent.left
@@ -274,7 +276,7 @@ Rectangle {
             y:(app.page===2||app.page===4)?0:pad/2
             width: scroller.width - 2 * pad
             spacing: 12 * scaleUnit
-            Loader { id:screenLoader; width: parent.width; sourceComponent: page===0?sheetPage:page===1?combatPage:page===2?spellsPage:page===3?inventoryPage:page===4?advancementPage:page===5?libraryPage:page===6?dicePage:page===8?featuresPage:page===9?trainingPage:page===10?backgroundPage:page===11?charactersPage:page===12?aboutPage:null }
+            Loader { id:screenLoader; width: parent.width; sourceComponent: page===0?sheetPage:page===1?combatPage:page===2?spellsPage:page===3?inventoryPage:page===4?advancementPage:page===5?libraryPage:page===6?dicePage:page===8?featuresPage:page===9?trainingPage:page===10?backgroundPage:page===11?charactersPage:page===12?aboutPage:page===13?typedNotesPage:null }
         }
     }
 
@@ -307,11 +309,13 @@ Rectangle {
                 UiButton {objectName:"libraryMenuItem";selected:app.page===5;label:"LIBRARY";width:parent.width;height:74*scaleUnit;onActivated:app.navigate(5)}
                 Item {objectName:"menuSectionDivider";width:parent.width;height:24*scaleUnit;Rectangle {anchors.verticalCenter:parent.verticalCenter;width:parent.width;height:2*scaleUnit;color:"#555"}}
                 UiButton {objectName:"manualDiceMenuItem";label:"ROLL YOUR OWN DICE"+(c.manualDice?" ✓":"");selected:!!c.manualDice;width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:{game.setManualDice(!c.manualDice);app.moreOpen=false;app.requestFullRefresh()}}
+                UiButton {objectName:"typedNotesMenuItem";visible:!game.typedNotesOnNav;selected:app.page===13;label:"TYPED NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.navigate(13)}
+                UiButton {objectName:"nativeNotesMenuItem";visible:game.typedNotesOnNav;label:"NATIVE NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openNotes()}
                 UiButton {objectName:"oldNotesMenuItem";selected:app.page===7;label:"BETA IN-APP NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openOldNotes()}
                 UiButton {objectName:"aboutMenuItem";selected:app.page===12;label:"ABOUT / BACKUP";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openAbout()}
                 UiButton {objectName:"undoMenuItem";label:"UNDO LAST ACTION"+(game.undoCount?" ("+game.undoCount+")":"");enabled:game.undoCount>0;width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:{game.undoLastAction();app.moreOpen=false;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
                 Item {objectName:"menuSectionDivider";width:parent.width;height:24*scaleUnit;Rectangle {anchors.verticalCenter:parent.verticalCenter;width:parent.width;height:2*scaleUnit;color:"#555"}}
-                UiButton {objectName:"exitButton";label:"RETURN TO REMARKABLE";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.close()}
+                UiButton {objectName:"exitButton";label:"RETURN TO REMARKABLE";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.exitApp()}
             }
         }
     }
@@ -787,38 +791,28 @@ Repeater {
                 spacing: 14 * scaleUnit
                 UiButton {
                     label: "← BACK"; width: 240 * scaleUnit; height: parent.height; fontSize: 27 * scaleUnit
-                    onActivated: { app.resetInkWarnings(); app.saveInkTitle(); app.inkDetails = false; app.page=app.notesReturnPage }
+                    onActivated: { app.resetInkWarnings(); app.saveInkTitle(); app.page=app.notesReturnPage }
                 }
                 Text {
-                    width: notesHeader.width - 240*scaleUnit - 290*scaleUnit - 28*scaleUnit
+                    width: notesHeader.width - 254*scaleUnit
                     height: parent.height
-                    text: app.inkDetails ? "BETA IN-APP NOTES · TYPED" : "BETA IN-APP NOTES · HANDWRITING"
+                    text: "BETA IN-APP HANDWRITTEN NOTES"
                     font.pixelSize: 32 * scaleUnit; font.bold: true
                     horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
                 }
-                UiButton {
-                    label: app.inkDetails ? "WRITE" : "TYPED NOTES"
-                    dark: app.inkDetails
-                    width: 290 * scaleUnit; height: parent.height; fontSize: 25 * scaleUnit
-                    onActivated: {
-                        app.resetInkWarnings();
-                        if (!app.inkDetails) app.saveInkTitle();
-                        app.inkDetails=!app.inkDetails
-                        if (!app.inkDetails) notePageTitle.text=app.inkPageTitle()
-                    }
-                }
+
             }
             Text {
                 id:betaNotesNotice
                 objectName:"betaNotesNotice"
                 width:parent.width
-                text:"BETA: In-app notes are experimental and do not work very well yet. For smoother handwriting, go Back and use NOTES."
+                text:"BETA: In-app handwriting is experimental and does not work very well yet. Use native Notes for smoother handwriting."
                 wrapMode:Text.WordWrap;font.pixelSize:26*scaleUnit;font.bold:true;color:"#333333"
             }
             Column {
                 id: inkWriting
-                visible: !app.inkDetails
+                visible: true
                 width: parent.width
                 height: parent.height - notesHeader.height - betaNotesNotice.height - parent.spacing*2
                 spacing: 9 * scaleUnit
@@ -902,7 +896,7 @@ Repeater {
                 }
                 Loader {
                     id: fullPageInk
-                    active: app.page === 7 && !app.inkDetails
+                    active: app.page === 7
                     property var paths: item ? item.paths : []
                     function eraseLast() { if(item) item.eraseLast() }
                     function clearInk() { if(item) item.clearInk() }
@@ -917,73 +911,9 @@ Repeater {
                     } }
                 }
             }
-            PagedView {
-                onPageTurned: app.requestFullRefresh()
-                id: notesDetailsScroller
-                visible: app.inkDetails
-                width: parent.width
-                height: parent.height - notesHeader.height - betaNotesNotice.height - parent.spacing*2
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                contentWidth: width
-                contentHeight: detailsColumn.implicitHeight + 24*scaleUnit
-                Column {
-                    id: detailsColumn
-                    width: notesDetailsScroller.width
-                    spacing: 10*scaleUnit
-                    Loader { width: parent.width; sourceComponent: app.inkDetails ? notesPage : null }
-                }
-            }
         }
     }
 
-    Component {
-        id: notesPage
-        Column {
-            width: parent.width
-            spacing: 12 * scaleUnit
-            Text { text: "TYPED CAMPAIGN NOTES"; font.pixelSize: 36 * scaleUnit; font.bold: true }
-            Rectangle {
-                width: parent.width
-                height: 800 * scaleUnit
-                color: "white"
-                border.color: "#222"
-                border.width: 2
-                PagedView {
-                onPageTurned: app.requestFullRefresh()
-                    anchors.fill: parent
-                    anchors.margins: 16 * scaleUnit
-                    contentWidth: width
-                    contentHeight: noteText.paintedHeight + 20 * scaleUnit
-                    clip: true
-                    TextEdit {
-                        id: noteText
-                        width: parent.width
-                        text: c.notes || ""
-                        color: "#222"
-                        wrapMode: TextEdit.Wrap
-                        font.pixelSize: 31 * scaleUnit
-                        selectByMouse: true
-                        onActiveFocusChanged: if (!activeFocus) game.setNotes(text)
-                    }
-                }
-            }
-            UiButton { label: "SAVE NOTES"; dark: true; width: 460 * scaleUnit; height: 90 * scaleUnit; onActivated: { game.setNotes(noteText.text); noteText.focus = false } }
-            Text { text: "CHARACTER DETAILS"; font.bold: true; font.pixelSize: 33 * scaleUnit }
-            Text { text: "Character name"; font.pixelSize: 26 * scaleUnit }
-            Rectangle {
-                width: parent.width; height: 78 * scaleUnit; color: "white"; border.width: 2
-                TextInput { id: nameInput; anchors.fill: parent; anchors.margins: 16 * scaleUnit; text: c.name || ""; font.pixelSize: 32 * scaleUnit; verticalAlignment: TextInput.AlignVCenter }
-            }
-            Text { text: "Class and level"; font.pixelSize: 26 * scaleUnit }
-            Rectangle {
-                width: parent.width; height: 78 * scaleUnit; color: "white"; border.width: 2
-                TextInput { id: classInput; anchors.fill: parent; anchors.margins: 16 * scaleUnit; text: c.classLevel || ""; font.pixelSize: 32 * scaleUnit; verticalAlignment: TextInput.AlignVCenter }
-            }
-            UiButton { label: "SAVE CHARACTER DETAILS"; dark: true; width: 520 * scaleUnit; height: 89 * scaleUnit; onActivated: game.setInfo(nameInput.text,classInput.text) }
-
-        }
-    }
 
     Component {
         id: inventoryPage
@@ -1373,5 +1303,8 @@ Repeater {
     }
     Component {id:aboutPage
         AboutPage {game:app.game;scaleUnit:app.scaleUnit}
+    }
+    Component {id:typedNotesPage
+        TypedNotes {game:app.game;scaleUnit:app.scaleUnit;width:parent.width;viewportHeight:scroller.availableHeight;onRefreshRequested:app.requestFullRefresh()}
     }
 }

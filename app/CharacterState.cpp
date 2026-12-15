@@ -64,6 +64,7 @@ CharacterState::CharacterState(QObject *parent) : QObject(parent)
     m_inkSaveTimer.setSingleShot(true);
     m_currencySaveTimer.setSingleShot(true);
     connect(this,&CharacterState::changed,this,&CharacterState::currencyChanged);
+    connect(this,&CharacterState::changed,this,&CharacterState::typedNotesChanged);
     connect(this,&CharacterState::changed,this,&CharacterState::actionChanged);
     connect(this,&CharacterState::currencyChanged,this,&CharacterState::carryingChanged);
     m_currencySaveTimer.setInterval(300);
@@ -73,6 +74,7 @@ CharacterState::CharacterState(QObject *parent) : QObject(parent)
     const QString folder = qEnvironmentVariable("DICELEAF_DATA_DIR", "/home/root/.local/share/Diceleaf/Diceleaf");
     QDir().mkpath(folder);
     m_path = folder + "/character.json";
+    QFile preferences(folder+"/preferences.json");if(preferences.open(QIODevice::ReadOnly))m_preferences=QJsonDocument::fromJson(preferences.readAll()).object();
 
     bool loadedCharacter=false;
     QFile file(m_path);
@@ -125,6 +127,7 @@ CharacterState::CharacterState(QObject *parent) : QObject(parent)
         if(!m_data.contains("proficiencies"))m_data["proficiencies"]=QJsonObject{};
         m_data["profileReferenceVersion"]=1;
     }
+    normalizeTypedNotes();
     m_actionState=m_data;
     if(loadedCharacter && QUuid(m_data.value("characterId").toString()).isNull())m_data["characterId"]=QUuid::createUuid().toString(QUuid::WithoutBraces);
     m_actionState=m_data;
@@ -621,25 +624,44 @@ void CharacterState::rollEquipmentLightDamage(int index)
 }
 
 QString CharacterState::savePath() const { return m_path; }
-QString CharacterState::nativeNotebookId(const QString &title) const
-{
+static bool availableNotebook(const QDir &library,const QString &id){
+    if(id.isEmpty()||id.contains('/')||id.contains('\\'))return false;
+    QFile metadata(library.filePath(id+".metadata")),content(library.filePath(id+".content"));
+    if(!metadata.open(QIODevice::ReadOnly)||!content.open(QIODevice::ReadOnly))return false;
+    const auto meta=QJsonDocument::fromJson(metadata.readAll()).object();
+    return !meta.value("deleted").toBool()&&meta.value("parent").toString()!="trash"&&QJsonDocument::fromJson(content.readAll()).object().value("fileType").toString()=="notebook";
+}
+QString CharacterState::nativeNotebookName() const {
+    QString name=m_data.value("name").toString().trimmed();if(!hasCharacter()||name.isEmpty())return "reDiceable";
+    for(auto other:characters()){auto character=other.toMap();if(character.value("id").toString()!=activeCharacterId()&&character.value("name").toString().trimmed().compare(name,Qt::CaseInsensitive)==0)return name+" ["+activeCharacterId().left(8)+"]";}
+    return name;
+}
+QString CharacterState::nativeNotebookId(const QString &title) const {
     QDir library(qEnvironmentVariable("REDICEABLE_NOTEBOOK_DIR","/home/root/.local/share/remarkable/xochitl"));
+    QSet<QString> claimed;auto links=m_preferences.value("nativeNotebooks").toObject();for(auto i=links.begin();i!=links.end();++i)if(i.key()!=activeCharacterId())claimed.insert(i.value().toString());
     for(const auto &name:library.entryList({"*.metadata"},QDir::Files)){
+        QString id=name.left(name.size()-9);if(claimed.contains(id)||!availableNotebook(library,id))continue;
         QFile file(library.filePath(name));if(!file.open(QIODevice::ReadOnly))continue;
         auto meta=QJsonDocument::fromJson(file.readAll()).object();
-        if(meta.value("visibleName").toString()!=title || meta.value("deleted").toBool() || meta.value("parent").toString()=="trash")continue;
-        QString id=name.left(name.size()-9);
-        QFile content(library.filePath(id+".content"));if(!content.open(QIODevice::ReadOnly))continue;
-        if(QJsonDocument::fromJson(content.readAll()).object().value("fileType").toString()=="notebook")return id;
+        if(meta.value("visibleName").toString().trimmed().compare(title.trimmed(),Qt::CaseInsensitive)==0)return id;
     }
     return {};
 }
-bool CharacterState::nativeNotebookExists() const { return !nativeNotebookId("reDiceable").isEmpty(); }
-bool CharacterState::legacyNativeNotebookExists() const { return !nativeNotebookId("Diceleaf Notes").isEmpty(); }
+QString CharacterState::characterNotebookId() const {
+    QDir library(qEnvironmentVariable("REDICEABLE_NOTEBOOK_DIR","/home/root/.local/share/remarkable/xochitl"));
+    QString linked=m_preferences.value("nativeNotebooks").toObject().value(activeCharacterId()).toString();
+    if(availableNotebook(library,linked))return linked;
+    return nativeNotebookId(nativeNotebookName());
+}
+QString CharacterState::legacyNotebookId() const {
+    QString id=nativeNotebookId("reDiceable");return id.isEmpty()?nativeNotebookId("Diceleaf Notes"):id;
+}
+bool CharacterState::nativeNotebookExists() const { return !characterNotebookId().isEmpty(); }
+bool CharacterState::legacyNativeNotebookExists() const { return !legacyNotebookId().isEmpty(); }
 bool CharacterState::openNativeNotes(bool legacy) {
     flushInk();
-    const QString documentId=nativeNotebookId(legacy?"Diceleaf Notes":"reDiceable");
-    if(legacy && documentId.isEmpty()){finish("The earlier notebook was not found. Rename your notebook to reDiceable and try Notes again.");return false;}
+    const QString documentId=legacy?legacyNotebookId():characterNotebookId();
+    if(legacy && documentId.isEmpty()){finish("The earlier notebook was not found. Use a notebook named "+nativeNotebookName()+" and try Notes again.");return false;}
     QList<QObject *> pending;
     for(auto window:QGuiApplication::allWindows())if(auto quick=qobject_cast<QQuickWindow *>(window))pending.append(quick->contentItem());
     QSet<QObject *> seen;
@@ -657,6 +679,9 @@ bool CharacterState::openNativeNotes(bool legacy) {
         QQmlExpression action(qmlContext(object),object,script);
         action.evaluate();
         if(action.hasError()){qWarning()<<"Diceleaf native notes:"<<action.error();return false;}
+        if(!documentId.isEmpty()&&hasCharacter()){
+            auto preferences=m_preferences,links=preferences.value("nativeNotebooks").toObject();links[activeCharacterId()]=documentId;preferences["nativeNotebooks"]=links;savePreferences(preferences);
+        }
         qInfo()<<"Diceleaf: native notes route opened; existing notebook:"<<!documentId.isEmpty();
         return true;
     }
@@ -712,7 +737,7 @@ QVariantList CharacterState::characters() const
 bool CharacterState::activateCharacter(const QJsonObject &data)
 {
     if(!save())return false; // Commit pending rolls, coins and ink to the character being left.
-    const auto previous=m_data;m_data=data;normalizeEquipment(false);m_data["turn"]=turnState(m_data);
+    const auto previous=m_data;m_data=data;normalizeTypedNotes();normalizeEquipment(false);m_data["turn"]=turnState(m_data);
     if(!save()){m_data=previous;emit charactersChanged();return false;}
     m_inkSaveTimer.stop();m_currencySaveTimer.stop();m_rollSaveTimer.stop();m_inkPending=false;
     m_undoStates.clear();m_actionState=m_data;m_characterError.clear();
@@ -834,7 +859,19 @@ bool CharacterState::saveFeatureRecord(int index,const QString &json)
 bool CharacterState::saveProfileSection(const QString &section,const QString &json)
 {
     const auto doc=QJsonDocument::fromJson(json.toUtf8());if(!doc.isObject()||json.size()>100000)return false;const auto incoming=doc.object();
-    if(section=="background"){
+    if(section=="identity"){
+        const QString name=incoming.value("name").toString().trimmed(),identity=incoming.value("classLevel").toString().trimmed();
+        if(name.isEmpty()||identity.isEmpty()||name.size()>100||identity.size()>100){finish("Enter a character name and class/level (up to 100 characters each)");return false;}
+        auto match=QRegularExpression("(\\d+)$").match(identity);int level=match.hasMatch()?match.captured(1).toInt():m_data.value("level").toInt(1);
+        if(level<1||level>20){finish("Level must be from 1 to 20");return false;}
+        QString label=identity;if(!match.hasMatch())label+=" "+QString::number(level);
+        if(label!=m_data.value("classLevel").toString()){
+            m_data["level"]=level;QString className=label;className.remove(QRegularExpression("\\s*\\d+$"));m_data["className"]=className;
+            auto guide=m_data.value("levelGuide").toObject();guide.remove("selectedClass");guide["selectedLevel"]=qMin(20,level+1);m_data["levelGuide"]=guide;
+        }
+        m_data["name"]=name;m_data["classLevel"]=label;
+        if(incoming.contains("species"))m_data["species"]=incoming.value("species").toString().trimmed().left(160);
+    }else if(section=="background"){
         auto details=m_data.value("backgroundDetails").toObject();
         const QStringList keys={"background","abilityScoreNotes","alignment","gender","eyes","size","height","faith","hair","skin","age","weight","personalityTraits","ideals","bonds","flaws","appearance"};
         for(const auto &key:keys)if(incoming.contains(key))details[key]=incoming[key].toString().trimmed().left(16000);
@@ -1263,11 +1300,6 @@ void CharacterState::endProduceFlame()
     finish("Produce Flame ended");
 }
 
-void CharacterState::setNotes(const QString &notes)
-{
-    m_data["notes"] = notes.left(200000);
-    finish("Notes saved");
-}
 void CharacterState::setInfo(const QString &name, const QString &classLevel)
 {
     m_data["name"] = name.left(100);
@@ -1292,7 +1324,7 @@ bool CharacterState::importFromFile()
     const QString activeId=activeCharacterId();
     m_data = doc.object();m_data["characterId"]=activeId;
     const bool old=!m_data.contains("equipmentVersion");
-    normalizeEquipment(old);
+    normalizeEquipment(old);normalizeTypedNotes();
     m_data["turn"] = turnState(m_data);
     finish("Character imported successfully");
     return true;

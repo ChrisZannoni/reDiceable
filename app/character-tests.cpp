@@ -14,7 +14,7 @@
 #include <functional>
 static QVariant variant(QVariant value){return value.metaType().id()==qMetaTypeId<QJSValue>()?value.value<QJSValue>().toVariant():value;}
 int main(int argc,char **argv){
- QGuiApplication app(argc,argv);QTemporaryDir folder,notebooks;qputenv("DICELEAF_DATA_DIR",folder.path().toUtf8());qputenv("REDICEABLE_NOTEBOOK_DIR",notebooks.path().toUtf8());
+ QGuiApplication app(argc,argv);qputenv("DICELEAF_PEN_INPUT","/dev/null");QTemporaryDir folder,notebooks;qputenv("DICELEAF_DATA_DIR",folder.path().toUtf8());qputenv("REDICEABLE_NOTEBOOK_DIR",notebooks.path().toUtf8());
  QResource::registerResource("/home/root/xovi/exthome/appload/diceleaf/resources.rcc");QQmlEngine engine;bool warnings=false;
  QObject::connect(&engine,&QQmlEngine::warnings,&engine,[&](const QList<QQmlError>& errors){warnings=true;qWarning()<<errors;});
  QQmlComponent component(&engine,QUrl("qrc:/diceleaf-appload/Main.qml"));auto root=qobject_cast<QQuickItem *>(component.create());if(!root){qCritical()<<component.errors();return 1;}
@@ -37,7 +37,7 @@ int main(int argc,char **argv){
  notebook("legacy","Diceleaf Notes","notebook");QMetaObject::invokeMethod(root,"openNotes");QTest::qWait(60);if(!root->findChild<QObject *>("openLegacyNotebook")->property("visible").toBool())return 47;
  QMetaObject::invokeMethod(root->findChild<QObject *>("notesSetupCancel"),"activated");notebook("legacy","reDiceable","notebook");
  QMetaObject::invokeMethod(game,"nativeNotebookExists",Q_RETURN_ARG(bool,found));if(!found)return 48;
- QMetaObject::invokeMethod(game,"legacyNativeNotebookExists",Q_RETURN_ARG(bool,found));if(found)return 49;
+ QMetaObject::invokeMethod(game,"legacyNativeNotebookExists",Q_RETURN_ARG(bool,found));if(!found)return 49;
  bool madeOriginal=false;QMetaObject::invokeMethod(game,"createCharacter",Q_RETURN_ARG(bool,madeOriginal),Q_ARG(QString,QString("{\"name\":\"Original Tester\",\"className\":\"Fighter\"}")));
  if(!madeOriginal||!game->property("hasCharacter").toBool()||root->property("page").toInt()!=0)return 50;
  qInfo()<<"PASS: empty/reopened installs start on Characters without a phantom save; Notes setup, deleted/PDF exclusion and renamed notebook detection";

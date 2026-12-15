@@ -134,6 +134,6 @@ Rectangle {
         Hint {text:"HP "+root.draft.maxHP+"   ·   AC "+root.draft.armorClass+"   ·   Initiative "+root.draft.initiative+"   ·   Speed "+root.draft.speed+" ft\nProficiency +"+root.draft.bonus+"   ·   Starting gold "+root.draft.gold+" GP"}
         Hint {text:"Scores: "+root.abilityNames.map(function(n){return n+" "+(root.draft.scores||{})[n]}).join("   ")}
         Hint {text:"Check your class and origin choices, final ability increases, trained skills and saves, starting equipment, spells and counters. Use BACK to change anything. CREATE & OPEN saves this as a separate character and opens its Sheet."}
-        Hint {text:"Your existing characters stay in Characters. Native Notes continues to open the shared reDiceable notebook. Manual class features and spell-slot counters do not apply their effects automatically."}
+        Hint {text:"Your existing characters stay in Characters. Native Notes uses a separate notebook named for this character. Manual class features and spell-slot counters do not apply their effects automatically."}
     }}
 }

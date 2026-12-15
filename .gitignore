@@ -28,3 +28,5 @@ diceleaf-export.json
 *.zip
 .DS_Store
 Thumbs.db
+
+preferences.json

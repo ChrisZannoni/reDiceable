@@ -15,6 +15,9 @@ class CharacterState : public QObject
     Q_PROPERTY(QVariantList featureEntries READ featureEntries NOTIFY changed)
     Q_PROPERTY(QVariantList characters READ characters NOTIFY charactersChanged)
     Q_PROPERTY(bool hasCharacter READ hasCharacter NOTIFY charactersChanged)
+    Q_PROPERTY(QVariantList typedNotesPages READ typedNotesPages NOTIFY typedNotesChanged)
+    Q_PROPERTY(bool typedNotesOnNav READ typedNotesOnNav NOTIFY settingsChanged)
+    Q_PROPERTY(QString nativeNotebookName READ nativeNotebookName NOTIFY changed)
     Q_PROPERTY(QString activeCharacterId READ activeCharacterId NOTIFY charactersChanged)
     Q_PROPERTY(QString characterError READ characterError NOTIFY charactersChanged)
     Q_PROPERTY(QVariantList creationClasses READ creationClasses CONSTANT)
@@ -51,6 +54,7 @@ public:
     Q_INVOKABLE void setCarryingSettings(double multiplier, double extraWeight, bool useCustomLimit, double customLimit, bool includeCoins);
     Q_INVOKABLE void adjustCurrency(const QString &coin, int delta);
     Q_INVOKABLE void inspectNativeNotes();
+    QString nativeNotebookName() const;
     Q_INVOKABLE bool nativeNotebookExists() const;
     Q_INVOKABLE bool legacyNativeNotebookExists() const;
     Q_INVOKABLE bool openNativeNotes(bool legacy = false);
@@ -124,11 +128,18 @@ public:
     Q_INVOKABLE void hurlProduceFlame();
     Q_INVOKABLE void endProduceFlame();
 
+    QVariantList typedNotesPages() const { return m_data.value("typedNotesPages").toArray().toVariantList(); }
+    bool typedNotesOnNav() const { return m_preferences.value("typedNotesOnNav").toBool(); }
+    Q_INVOKABLE bool setTypedNotesOnNav(bool enabled);
+    Q_INVOKABLE QString addTypedPage();
+    Q_INVOKABLE bool saveTypedPage(const QString &id,const QString &title,const QString &text);
     Q_INVOKABLE void setNotes(const QString &notes);
     Q_INVOKABLE void setInfo(const QString &name, const QString &classLevel);
     Q_INVOKABLE bool importFromFile();
     Q_INVOKABLE bool exportToFile();
 signals:
+    void typedNotesChanged();
+    void settingsChanged();
     void charactersChanged();
     void characterSwitched();
     void currencyChanged();
@@ -143,6 +154,8 @@ private:
     QTimer m_rollSaveTimer;
     bool m_inkPending = false;
     QJsonObject m_data;
+    QJsonObject m_preferences;
+    void normalizeTypedNotes();
     QJsonObject m_actionState;
     QList<QJsonObject> m_undoStates;
     mutable QHash<QString,int> m_referencePages;
@@ -168,6 +181,9 @@ private:
     bool activateCharacter(const QJsonObject &data);
     bool characterFailure(const QString &message);
     QString nativeNotebookId(const QString &title) const;
+    QString characterNotebookId() const;
+    QString legacyNotebookId() const;
+    bool savePreferences(const QJsonObject &preferences);
     void normalizeEquipment(bool legacy);
     void refreshArmorClass();
     int equippedWeaponHit(const QJsonObject &item) const;

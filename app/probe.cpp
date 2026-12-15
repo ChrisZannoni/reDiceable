@@ -29,7 +29,7 @@ int main(int argc, char **argv) {
     window.resize(1404, 1872);
     auto item = qobject_cast<QQuickItem *>(root);
     item->setParentItem(window.contentItem()); item->setSize({1404,1872});
-    for (int page=0; page<13; ++page) {
+    for (int page=0; page<14; ++page) {
         root->setProperty("page", page);
         QCoreApplication::processEvents();
         QEventLoop settle;
@@ -47,10 +47,9 @@ int main(int argc, char **argv) {
             if(page==0 && view->objectName()=="mainViewport" && view->property("pageCount").toInt()!=1)return 8;
         }
     }
-    root->setProperty("inkDetails", true);
     QCoreApplication::processEvents();
     if (warnings) return 6;
-    qInfo() << "PASS: all thirteen pages and notes details loaded without QML warnings";
+    qInfo() << "PASS: all fourteen pages loaded without QML warnings";
     delete root;
     return 0;
 }
