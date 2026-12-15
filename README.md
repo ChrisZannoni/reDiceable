@@ -9,6 +9,7 @@ An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a com
 ## Features
 
 - Separate characters with guided manual creation for the twelve SRD classes and a Custom option.
+- Guided level 1–20 advancement for all twelve classes, including saved checklists, class totals, spell slots, and SRD subclass references.
 - Character sheets, skill and initiative rolls, combat turns, HP, conditions, equipment, currency and carried weight.
 - Spells, manual slot/feature counters, features and traits, training, and background details.
 - Automatic dice or Roll Your Own Dice instructions, roll feedback, and Undo for the last three actions in a session.
@@ -92,3 +93,20 @@ The UI test programs expect the app resource/native plugin to be installed at th
 See [NOTICE.md](NOTICE.md) for SRD attribution and licensing. No general open-source license has been selected for the application code in this initial upload. Publishing the repository does not change the separate license of the included SRD material.
 
 The ellipsis menu is grouped with dividers: Characters; character features/training/background/level/library; Roll Your Own Dice/Old Notes/About/Undo; Return to reMarkable.
+
+## Class leveling guides
+
+Open **… → Level Up**. The app detects the character's class and shows its level-by-level reference. Use **Class** to preview another class, **My Next** to return to the next character level, and **Class Rules** to read the original SRD. Choose the named SRD subclass for detailed subclass milestones, or **My Subclass / Manual** for subclasses outside the bundled reference. Each class has one SRD subclass reference; the guide does not claim to cover every published subclass.
+
+The checklist covers HP/Hit Dice, proficiency, features and selections, class-specific scaling, cantrips/prepared spells, spell slots, subclass additions and review. Mark steps after applying the changes manually. **Set My Level** unlocks only for the character's next level, in its matching class guide, with every required step complete. It changes the level number only; it does not automatically apply class benefits. Class/subclass/level checklists are isolated and saved per character. Multiclass combinations require their own rules and manual handling.
+
+**Edit Slot / Feature Counters** accepts one line per counter: `Name | maximum | short or long | used`. The final field is the number already spent; omitted values preserve an existing counter's used count. This also permits manual partial recovery. Limits, duplicate names and recovery types are checked before saving. Some class Short Rests recover only one use, so do not configure those counters to reset fully on every Short Rest. Prepared-spell and feature-known totals are not use counters.
+
+Active data lives in `app/data/leveling/{class}.json`, with one file for each class. `app/data/warlock_leveling.json` remains for the older progression API; the new shared guide uses the twelve-class files. Regenerate and validate the new data with:
+
+```sh
+python app/tools/build-leveling-data.py
+python app/tools/test-leveling-data.py
+```
+
+`diceleaf-leveling-tests` checks all twelve classes and 240 selectable reference levels, incomplete/complete advancement, cross-class and subclass progress isolation, manual-only changes, counter validation, persistence and UI pagination using temporary characters.

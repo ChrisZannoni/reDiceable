@@ -26,6 +26,7 @@ class CharacterState : public QObject
     Q_PROPERTY(QVariantList library READ library NOTIFY libraryChanged)
     Q_PROPERTY(QString libraryPageDirectory READ libraryPageDirectory CONSTANT)
     Q_PROPERTY(QVariantList warlockProgression READ warlockProgression CONSTANT)
+    Q_PROPERTY(QVariantMap classLevelingGuide READ classLevelingGuide NOTIFY changed)
 public:
     explicit CharacterState(QObject *parent = nullptr);
     ~CharacterState() override;
@@ -58,6 +59,10 @@ public:
     QVariantList library() const { return m_library.toVariantList(); }
     QString libraryPageDirectory() const;
     QVariantList warlockProgression() const { return m_progression.toVariantList(); }
+    QVariantMap classLevelingGuide() const;
+    Q_INVOKABLE void setGuideClass(const QString &name);
+    Q_INVOKABLE void setGuideSubclass(const QString &name);
+    Q_INVOKABLE bool saveLevelResources(const QString &json);
     Q_INVOKABLE void setGuideTargetLevel(int level);
     Q_INVOKABLE void setGuideStepDone(int level, const QString &stepId, bool done);
     Q_INVOKABLE void resetGuideSteps(int level);
@@ -147,6 +152,15 @@ private:
     QJsonObject m_featureCatalog;
     QJsonArray m_referenceFeatures;
     QJsonArray m_progression;
+    QJsonObject m_levelingCatalog;
+    QString characterClass() const;
+    QString guideClass() const;
+    QString guideSubclass() const;
+    QString guideKey() const;
+    QJsonObject levelRow(int level) const;
+    QVariantList levelSteps(int level) const;
+    bool guideStepDone(int level,const QString &id) const;
+    bool canFinishGuidedLevel(int level) const;
     QJsonArray m_creationClasses;
     QString m_characterError;
     QString m_path;

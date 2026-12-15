@@ -1,0 +1,409 @@
+{
+  "name": "Ranger",
+  "hitDie": 10,
+  "primary": "Dexterity and Wisdom",
+  "source": "SRD 5.2.1",
+  "sourcePage": 58,
+  "subclass": {
+    "name": "Hunter",
+    "sourcePage": 61,
+    "features": {
+      "3": [
+        "Hunter's Lore",
+        "Hunter's Prey"
+      ],
+      "7": [
+        "Defensive Tactics"
+      ],
+      "11": [
+        "Superior Hunter's Prey"
+      ],
+      "15": [
+        "Superior Hunter's Defense"
+      ]
+    },
+    "spellGrants": {}
+  },
+  "levels": [
+    {
+      "level": 1,
+      "proficiency": 2,
+      "features": "Spellcasting, Favored Enemy, Weapon Mastery",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "2"
+        }
+      ],
+      "slots": {
+        "1": 2
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 2
+    },
+    {
+      "level": 2,
+      "proficiency": 2,
+      "features": "Deft Explorer, Fighting Style",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "2"
+        }
+      ],
+      "slots": {
+        "1": 2
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 3
+    },
+    {
+      "level": 3,
+      "proficiency": 2,
+      "features": "Ranger Subclass",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "2"
+        }
+      ],
+      "slots": {
+        "1": 3
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 4
+    },
+    {
+      "level": 4,
+      "proficiency": 2,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "2"
+        }
+      ],
+      "slots": {
+        "1": 3
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 5
+    },
+    {
+      "level": 5,
+      "proficiency": 3,
+      "features": "Extra Attack",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "3"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 2
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 6
+    },
+    {
+      "level": 6,
+      "proficiency": 3,
+      "features": "Roving",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "3"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 2
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 6
+    },
+    {
+      "level": 7,
+      "proficiency": 3,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "3"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 7
+    },
+    {
+      "level": 8,
+      "proficiency": 3,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "3"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 7
+    },
+    {
+      "level": 9,
+      "proficiency": 4,
+      "features": "Expertise",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "4"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 2
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 9
+    },
+    {
+      "level": 10,
+      "proficiency": 4,
+      "features": "Tireless",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "4"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 2
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 9
+    },
+    {
+      "level": 11,
+      "proficiency": 4,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "4"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 10
+    },
+    {
+      "level": 12,
+      "proficiency": 4,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "4"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 10
+    },
+    {
+      "level": 13,
+      "proficiency": 5,
+      "features": "Relentless Hunter",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "5"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 1
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 11
+    },
+    {
+      "level": 14,
+      "proficiency": 5,
+      "features": "Nature's Veil",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "5"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 1
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 11
+    },
+    {
+      "level": 15,
+      "proficiency": 5,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "5"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 2
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 12
+    },
+    {
+      "level": 16,
+      "proficiency": 5,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "5"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 2
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 12
+    },
+    {
+      "level": 17,
+      "proficiency": 6,
+      "features": "Precise Hunter",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "6"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 1
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 14
+    },
+    {
+      "level": 18,
+      "proficiency": 6,
+      "features": "Feral Senses",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "6"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 1
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 14
+    },
+    {
+      "level": 19,
+      "proficiency": 6,
+      "features": "Epic Boon",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "6"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 15
+    },
+    {
+      "level": 20,
+      "proficiency": 6,
+      "features": "Foe Slayer",
+      "metrics": [
+        {
+          "name": "Hunter's Mark free casts",
+          "value": "6"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2
+      },
+      "sourcePage": 58,
+      "cantrips": null,
+      "preparedSpells": 15
+    }
+  ]
+}

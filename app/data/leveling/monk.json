@@ -1,0 +1,448 @@
+{
+  "name": "Monk",
+  "hitDie": 8,
+  "primary": "Dexterity and Wisdom",
+  "source": "SRD 5.2.1",
+  "sourcePage": 50,
+  "subclass": {
+    "name": "Warrior of the Open Hand",
+    "sourcePage": 52,
+    "features": {
+      "3": [
+        "Open Hand Technique"
+      ],
+      "6": [
+        "Wholeness of Body"
+      ],
+      "11": [
+        "Fleet Step"
+      ],
+      "17": [
+        "Quivering Palm"
+      ]
+    },
+    "spellGrants": {}
+  },
+  "levels": [
+    {
+      "level": 1,
+      "proficiency": 2,
+      "features": "Martial Arts, Unarmored Defense",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d6"
+        },
+        {
+          "name": "Focus Points",
+          "value": "—"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "—"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 2,
+      "proficiency": 2,
+      "features": "Monk's Focus, Unarmored Movement, Uncanny Metabolism",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d6"
+        },
+        {
+          "name": "Focus Points",
+          "value": "2"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+10 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 3,
+      "proficiency": 2,
+      "features": "Deflect Attacks, Monk Subclass",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d6"
+        },
+        {
+          "name": "Focus Points",
+          "value": "3"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+10 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 4,
+      "proficiency": 2,
+      "features": "Ability Score Improvement, Slow Fall",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d6"
+        },
+        {
+          "name": "Focus Points",
+          "value": "4"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+10 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 5,
+      "proficiency": 3,
+      "features": "Extra Attack, Stunning Strike",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d8"
+        },
+        {
+          "name": "Focus Points",
+          "value": "5"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+10 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 6,
+      "proficiency": 3,
+      "features": "Empowered Strikes, Subclass feature",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d8"
+        },
+        {
+          "name": "Focus Points",
+          "value": "6"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+15 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 7,
+      "proficiency": 3,
+      "features": "Evasion",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d8"
+        },
+        {
+          "name": "Focus Points",
+          "value": "7"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+15 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 8,
+      "proficiency": 3,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d8"
+        },
+        {
+          "name": "Focus Points",
+          "value": "8"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+15 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 9,
+      "proficiency": 4,
+      "features": "Acrobatic Movement",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d8"
+        },
+        {
+          "name": "Focus Points",
+          "value": "9"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+15 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 10,
+      "proficiency": 4,
+      "features": "Heightened Focus, Self-Restoration",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d8"
+        },
+        {
+          "name": "Focus Points",
+          "value": "10"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+20 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 11,
+      "proficiency": 4,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d10"
+        },
+        {
+          "name": "Focus Points",
+          "value": "11"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+20 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 12,
+      "proficiency": 4,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d10"
+        },
+        {
+          "name": "Focus Points",
+          "value": "12"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+20 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 13,
+      "proficiency": 5,
+      "features": "Deflect Energy",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d10"
+        },
+        {
+          "name": "Focus Points",
+          "value": "13"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+20 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 14,
+      "proficiency": 5,
+      "features": "Disciplined Survivor",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d10"
+        },
+        {
+          "name": "Focus Points",
+          "value": "14"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+25 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 15,
+      "proficiency": 5,
+      "features": "Perfect Focus",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d10"
+        },
+        {
+          "name": "Focus Points",
+          "value": "15"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+25 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 16,
+      "proficiency": 5,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d10"
+        },
+        {
+          "name": "Focus Points",
+          "value": "16"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+25 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 17,
+      "proficiency": 6,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d12"
+        },
+        {
+          "name": "Focus Points",
+          "value": "17"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+25 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 18,
+      "proficiency": 6,
+      "features": "Superior Defense",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d12"
+        },
+        {
+          "name": "Focus Points",
+          "value": "18"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+30 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 19,
+      "proficiency": 6,
+      "features": "Epic Boon",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d12"
+        },
+        {
+          "name": "Focus Points",
+          "value": "19"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+30 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    },
+    {
+      "level": 20,
+      "proficiency": 6,
+      "features": "Body and Mind",
+      "metrics": [
+        {
+          "name": "Martial Arts die",
+          "value": "1d12"
+        },
+        {
+          "name": "Focus Points",
+          "value": "20"
+        },
+        {
+          "name": "Unarmored Movement bonus",
+          "value": "+30 ft."
+        }
+      ],
+      "slots": {},
+      "sourcePage": 50
+    }
+  ]
+}

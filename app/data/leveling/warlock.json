@@ -1,0 +1,388 @@
+{
+  "name": "Warlock",
+  "hitDie": 8,
+  "primary": "Charisma",
+  "source": "SRD 5.2.1",
+  "sourcePage": 71,
+  "subclass": {
+    "name": "Fiend Patron",
+    "sourcePage": 76,
+    "features": {
+      "3": [
+        "Dark One's Blessing",
+        "Fiend Spells"
+      ],
+      "6": [
+        "Dark One's Own Luck"
+      ],
+      "10": [
+        "Fiendish Resilience"
+      ],
+      "14": [
+        "Hurl Through Hell"
+      ]
+    },
+    "spellGrants": {
+      "3": [
+        "Burning Hands",
+        "Command",
+        "Scorching Ray",
+        "Suggestion"
+      ],
+      "5": [
+        "Fireball",
+        "Stinking Cloud"
+      ],
+      "7": [
+        "Fire Shield",
+        "Wall of Fire"
+      ],
+      "9": [
+        "Geas",
+        "Insect Plague"
+      ]
+    }
+  },
+  "levels": [
+    {
+      "level": 1,
+      "proficiency": 2,
+      "features": "Eldritch Invocations, Pact Magic",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "1"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 2,
+      "preparedSpells": 2,
+      "pactSlots": 1,
+      "pactLevel": 1
+    },
+    {
+      "level": 2,
+      "proficiency": 2,
+      "features": "Magical Cunning",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "3"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 2,
+      "preparedSpells": 3,
+      "pactSlots": 2,
+      "pactLevel": 1
+    },
+    {
+      "level": 3,
+      "proficiency": 2,
+      "features": "Warlock Subclass",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "3"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 2,
+      "preparedSpells": 4,
+      "pactSlots": 2,
+      "pactLevel": 2
+    },
+    {
+      "level": 4,
+      "proficiency": 2,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "3"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 3,
+      "preparedSpells": 5,
+      "pactSlots": 2,
+      "pactLevel": 2
+    },
+    {
+      "level": 5,
+      "proficiency": 3,
+      "features": "",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "5"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 3,
+      "preparedSpells": 6,
+      "pactSlots": 2,
+      "pactLevel": 3
+    },
+    {
+      "level": 6,
+      "proficiency": 3,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "5"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 3,
+      "preparedSpells": 7,
+      "pactSlots": 2,
+      "pactLevel": 3
+    },
+    {
+      "level": 7,
+      "proficiency": 3,
+      "features": "",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 3,
+      "preparedSpells": 8,
+      "pactSlots": 2,
+      "pactLevel": 4
+    },
+    {
+      "level": 8,
+      "proficiency": 3,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 3,
+      "preparedSpells": 9,
+      "pactSlots": 2,
+      "pactLevel": 4
+    },
+    {
+      "level": 9,
+      "proficiency": 4,
+      "features": "Contact Patron",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "7"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 3,
+      "preparedSpells": 10,
+      "pactSlots": 2,
+      "pactLevel": 5
+    },
+    {
+      "level": 10,
+      "proficiency": 4,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "7"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 4,
+      "preparedSpells": 10,
+      "pactSlots": 2,
+      "pactLevel": 5
+    },
+    {
+      "level": 11,
+      "proficiency": 4,
+      "features": "Mystic Arcanum (level 6 spell)",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "7"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 4,
+      "preparedSpells": 11,
+      "pactSlots": 3,
+      "pactLevel": 5
+    },
+    {
+      "level": 12,
+      "proficiency": 4,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "8"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 4,
+      "preparedSpells": 11,
+      "pactSlots": 3,
+      "pactLevel": 5
+    },
+    {
+      "level": 13,
+      "proficiency": 5,
+      "features": "Mystic Arcanum (level 7 spell)",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "8"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 4,
+      "preparedSpells": 12,
+      "pactSlots": 3,
+      "pactLevel": 5
+    },
+    {
+      "level": 14,
+      "proficiency": 5,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "8"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 4,
+      "preparedSpells": 12,
+      "pactSlots": 3,
+      "pactLevel": 5
+    },
+    {
+      "level": 15,
+      "proficiency": 5,
+      "features": "Mystic Arcanum (level 8 spell)",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "9"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 4,
+      "preparedSpells": 13,
+      "pactSlots": 3,
+      "pactLevel": 5
+    },
+    {
+      "level": 16,
+      "proficiency": 5,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "9"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 4,
+      "preparedSpells": 13,
+      "pactSlots": 3,
+      "pactLevel": 5
+    },
+    {
+      "level": 17,
+      "proficiency": 6,
+      "features": "Mystic Arcanum (level 9 spell)",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "9"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 4,
+      "preparedSpells": 14,
+      "pactSlots": 4,
+      "pactLevel": 5
+    },
+    {
+      "level": 18,
+      "proficiency": 6,
+      "features": "",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "10"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 4,
+      "preparedSpells": 14,
+      "pactSlots": 4,
+      "pactLevel": 5
+    },
+    {
+      "level": 19,
+      "proficiency": 6,
+      "features": "Epic Boon",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "10"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 4,
+      "preparedSpells": 15,
+      "pactSlots": 4,
+      "pactLevel": 5
+    },
+    {
+      "level": 20,
+      "proficiency": 6,
+      "features": "Eldritch Master",
+      "metrics": [
+        {
+          "name": "Invocations known",
+          "value": "10"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 71,
+      "cantrips": 4,
+      "preparedSpells": 15,
+      "pactSlots": 4,
+      "pactLevel": 5
+    }
+  ]
+}

@@ -148,46 +148,6 @@ Rectangle {
         else if (turnBlocked) label = timing==="bonus"?"UNAVAILABLE · BONUS ACTION USED":"UNAVAILABLE · ACTION USED";
         return {ready:ready,freeReady:freeReady&&!blocked&&!turnBlocked,pactReady:pactReady&&!blocked&&!turnBlocked,primaryReady:!blocked&&!turnBlocked&&(atWill||mode==="manual"||(mode==="resource"?freeReady:pactReady)),freeRemaining:freeRemaining,freeMax:freeMax,pactRemaining:pactRemaining,atWill:atWill&&!blocked&&!turnBlocked,label:label};
     }
-    function guideTarget() {
-        var g=c.levelGuide || {};
-        return Math.max(1,Math.min(20,Number(g.selectedLevel || Math.min(20,(c.level||4)+1))));
-    }
-    function guideRow(n) {
-        var rows=game.warlockProgression || [];
-        for (var i=0;i<rows.length;++i) if (rows[i].level===n) return rows[i];
-        return null;
-    }
-    function guideDone(n,id) {
-        var g=c.levelGuide || {}, completed=g.completed || {}, one=completed[String(n)] || {};
-        return !!one[id];
-    }
-    function guideTasks(n) {
-        var r=guideRow(n),p=guideRow(n-1);
-        if (!r) return [];
-        var con=0;
-        for (var a=0;a<(c.abilities||[]).length;a++) if(c.abilities[a].name==="CON") con=c.abilities[a].modifier;
-        var fixed=Math.max(1,5+con);
-        var d=[
-            {id:"class",title:"1. Class choice",body:"Gain one Warlock level (Fiend Patron). This guide assumes you are not multiclassing."},
-            {id:"hp",title:"2. HP and Hit Dice",body:"Add one d8 Hit Die. Increase maximum HP by 1d8 + CON (minimum 1), or the fixed 5 + CON. With your current CON modifier, fixed gain is "+fixed+" HP. New Hit Dice total: "+n+"d8. Adjust earlier HP too if CON modifier rises."},
-            {id:"prof",title:"3. Proficiency and bonuses",body:"Proficiency bonus: "+(p?("+"+p.proficiency+" -> "):"")+"+"+r.proficiency+". If increased, update proficient skill/save bonuses, weapon/spell attacks, and spell DC (8 + CHA mod + proficiency)."},
-            {id:"inv",title:"4. Eldritch Invocations",body:"At this level, have "+r.invocations+" invocations ("+(r.gains.invocations?"gain "+r.gains.invocations+" new":"no new ones")+"). May replace one eligible invocation when you level. Check prerequisites in the SRD."},
-            {id:"can",title:"5. Warlock cantrips",body:"Have "+r.cantrips+" Warlock cantrips ("+(r.gains.cantrips?"gain "+r.gains.cantrips:"no new cantrips")+"). You may replace one Warlock cantrip at level-up. Magic Initiate cantrips count separately."},
-            {id:"prep",title:"6. Prepared Warlock spells",body:"Have "+r.preparedSpells+" prepared Warlock spells ("+(r.gains.preparedSpells?"add "+r.gains.preparedSpells:"no new class-prepared spells")+"). Can replace one on level-up. Choose from the Warlock spell list, up to level "+r.pactSlotLevel+". Fiend always-prepared and Magic Initiate spells do not count."+(r.spellIdeas.length?" Optional ideas: "+r.spellIdeas.join(" "):"")},
-            {id:"pact",title:"7. Pact Magic slots",body:"Set Pact Magic to "+r.pactSlots+" slot(s), each of level "+r.pactSlotLevel+". All recover on a Short or Long Rest. Slot LEVEL is not the slot COUNT."}
-        ];
-        var step=8;
-        if(r.newFiendSpells.length) d.push({id:"fiend",title:(step++)+". Fiend always-prepared spells",body:"Add "+r.newFiendSpells.join(" and ")+". These are always prepared and do not count toward the Warlock prepared total."});
-        if(r.feature) d.push({id:"feature",title:(step++)+". Class and subclass feature",body:r.feature+". "+(r.featureNote||"Read its complete rules and add any selections to your Features list.")});
-        d.push({id:"review",title:(step++)+". Check all changes before finishing",body:"Manually update HP, Hit Dice, features, invocations, spells, slots and bonuses in this editor or the Spells tab. Check with your DM. This checklist does not automatically update them."});
-        return d;
-    }
-    function guideComplete(n) {
-        var tasks=guideTasks(n);
-        if(!tasks.length) return false;
-        for(var j=0;j<tasks.length;j++) if(!guideDone(n,tasks[j].id)) return false;
-        return true;
-    }
 
     Rectangle {
         id: top
@@ -1244,56 +1204,9 @@ Repeater {
         id: advancementPage
         Column {
             width:parent.width;spacing:21*scaleUnit
-            Rectangle {visible:!c.genericCharacter;
-                width: parent.width
-                color: "#F0F0EC"
-                border.color: "#151515"
-                border.width: 3*scaleUnit
-                height: guideBody.implicitHeight+46*scaleUnit
-                Column {
-                    id: guideBody
-                    x:22*scaleUnit
-                    y:23*scaleUnit
-                    width: parent.width-44*scaleUnit
-                    spacing:18*scaleUnit
-                    Text {text:"GUIDED LEVEL-UP · FIEND WARLOCK";font.pixelSize:34*scaleUnit;font.bold:true;width:parent.width;wrapMode:Text.WordWrap}
-                    Text {text:"Follow the checklist, then edit your sheet below or spells in the Spells tab. Progress is saved. Nothing changes automatically.";font.pixelSize:24*scaleUnit;width:parent.width;wrapMode:Text.WordWrap}
-                    Row {
-                        spacing:12*scaleUnit
-                        UiButton {label:"PREVIOUS";width:260*scaleUnit;height:75*scaleUnit;fontSize:23*scaleUnit;onActivated:game.setGuideTargetLevel(app.guideTarget()-1)}
-                        Text {text:"LEVEL "+app.guideTarget();width:190*scaleUnit;font.pixelSize:36*scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter}
-                        UiButton {label:"NEXT";width:220*scaleUnit;height:75*scaleUnit;fontSize:23*scaleUnit;onActivated:game.setGuideTargetLevel(app.guideTarget()+1)}
-                        UiButton {label:"MY NEXT";width:240*scaleUnit;height:75*scaleUnit;fontSize:22*scaleUnit;onActivated:game.setGuideTargetLevel(Math.min(20,(c.level||4)+1))}
-                    }
-                    Rectangle {
-                        width:parent.width;height:summaryText.implicitHeight+34*scaleUnit
-                        color:"white";border.width:2;border.color:"#444"
-                        Text {
-                            id:summaryText
-                            x:14*scaleUnit;y:17*scaleUnit;width:parent.width-28*scaleUnit;wrapMode:Text.WordWrap;font.pixelSize:26*scaleUnit
-                            text:{var r=app.guideRow(app.guideTarget());return r?("Warlock "+r.level+" · Proficiency +"+r.proficiency+" · "+r.invocations+" invocations · "+r.cantrips+" cantrips · "+r.preparedSpells+" prepared spells · "+r.pactSlots+" level-"+r.pactSlotLevel+" Pact slots"+(r.newFiendSpells.length?"\nFiend spells: "+r.newFiendSpells.join(", "):"")+(r.feature?"\nFeature: "+r.feature:"")):""}
-                        }
-                    }
-                    Text {width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*scaleUnit;text:"Check the imported level-4 choices before proceeding: the SRD allows 3 Warlock cantrips and 5 Warlock prepared spells at level 4. Your imported sheet may not list all of them; Fiend and Magic Initiate spells are separate.";visible:c.level===4&&app.guideTarget()===5}
-                    Text {text:{var n=app.guideTarget(),ss=app.guideTasks(n),count=0;for(var k=0;k<ss.length;k++) if(app.guideDone(n,ss[k].id))count++;return count+" / "+ss.length+" STEPS COMPLETE"} font.pixelSize:29*scaleUnit;font.bold:true}
-                    Repeater {
-                        model:app.guideTasks(app.guideTarget())
-                        Rectangle {
-                            width:guideBody.width
-                            height:guideStep.implicitHeight+28*scaleUnit
-                            border.width:2;border.color:"#333";color:app.guideDone(app.guideTarget(),modelData.id)?"#EEEEEA":"white"
-                            Column {
-                                id:guideStep;x:14*scaleUnit;y:14*scaleUnit;width:parent.width-28*scaleUnit;spacing:12*scaleUnit
-                                Text {text:modelData.title;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:29*scaleUnit;font.bold:true}
-                                Text {text:modelData.body;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:24*scaleUnit;lineHeight:1.2}
-                                UiButton {label:app.guideDone(app.guideTarget(),modelData.id)?"✓ DONE":"MARK DONE";dark:app.guideDone(app.guideTarget(),modelData.id);width:300*scaleUnit;height:74*scaleUnit;fontSize:24*scaleUnit;onActivated:game.setGuideStepDone(app.guideTarget(),modelData.id,!app.guideDone(app.guideTarget(),modelData.id))}
-                            }
-                        }
-                    }
-                    UiButton {label:"CLEAR CHECKLIST";width:390*scaleUnit;height:82*scaleUnit;fontSize:25*scaleUnit;onActivated:game.resetGuideSteps(app.guideTarget())}
-                    UiButton {label:"SET MY LEVEL TO "+app.guideTarget();dark:true;width:520*scaleUnit;height:90*scaleUnit;fontSize:27*scaleUnit;enabled:app.guideComplete(app.guideTarget()) && app.guideTarget()===(c.level||4)+1;opacity:enabled?1:0.35;onActivated:game.finishGuidedLevel(app.guideTarget())}
-                    Text {text:"The final button changes only the level number; it does not apply any other changes. Reference: SRD 5.2.1, pages 23 and 70–76. Multiclass characters need different rules.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:21*scaleUnit;color:"#555"}
-                }
+            LevelGuide {game:app.game;scaleUnit:app.scaleUnit;width:parent.width
+                onRulesRequested:function(page,title){ruleReader.show(page,title,"")}
+                onEditCountersRequested:profileEditor.openEditor("resources","Slot & Feature Counters",[{key:"counters",label:"Name | maximum | short or long | used",multiline:true,value:(c.resources||[]).map(function(r){return r.name+" | "+r.max+" | "+r.recharge+" | "+r.used}).join("\n")}],-1)
             }
             Text {text:"LEVEL UP & CHARACTER EDITOR";font.pixelSize:34*scaleUnit;font.bold:true}
             Text {width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*scaleUnit;text:"Manual upgrades: these controls change your sheet, but do not automatically grant class abilities, new spell slots, or feats. Use your rulebook and DM's decisions."}

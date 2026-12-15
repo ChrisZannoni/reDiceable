@@ -1,0 +1,372 @@
+{
+  "name": "Fighter",
+  "hitDie": 10,
+  "primary": "Strength or Dexterity",
+  "source": "SRD 5.2.1",
+  "sourcePage": 47,
+  "subclass": {
+    "name": "Champion",
+    "sourcePage": 49,
+    "features": {
+      "3": [
+        "Improved Critical",
+        "Remarkable Athlete"
+      ],
+      "7": [
+        "Additional Fighting Style"
+      ],
+      "10": [
+        "Heroic Warrior"
+      ],
+      "15": [
+        "Superior Critical"
+      ],
+      "18": [
+        "Survivor"
+      ]
+    },
+    "spellGrants": {}
+  },
+  "levels": [
+    {
+      "level": 1,
+      "proficiency": 2,
+      "features": "Fighting Style, Second Wind, Weapon Mastery",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "2"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "3"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 2,
+      "proficiency": 2,
+      "features": "Action Surge (one use), Tactical Mind",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "2"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "3"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 3,
+      "proficiency": 2,
+      "features": "Fighter Subclass",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "2"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "3"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 4,
+      "proficiency": 2,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "3"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 5,
+      "proficiency": 3,
+      "features": "Extra Attack, Tactical Shift",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "3"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 6,
+      "proficiency": 3,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "3"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 7,
+      "proficiency": 3,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "3"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 8,
+      "proficiency": 3,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "3"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 9,
+      "proficiency": 4,
+      "features": "Indomitable (one use), Tactical Master",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "3"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 10,
+      "proficiency": 4,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "4"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "5"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 11,
+      "proficiency": 4,
+      "features": "Two Extra Attacks",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "4"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "5"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 12,
+      "proficiency": 4,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "4"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "5"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 13,
+      "proficiency": 5,
+      "features": "Indomitable (two uses), Studied Attacks",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "4"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "5"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 14,
+      "proficiency": 5,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "4"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "5"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 15,
+      "proficiency": 5,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "4"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "5"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 16,
+      "proficiency": 5,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "4"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 17,
+      "proficiency": 6,
+      "features": "Action Surge (two uses), Indomitable (three uses)",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "4"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 18,
+      "proficiency": 6,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "4"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 19,
+      "proficiency": 6,
+      "features": "Epic Boon",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "4"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    },
+    {
+      "level": 20,
+      "proficiency": 6,
+      "features": "Three Extra Attacks",
+      "metrics": [
+        {
+          "name": "Second Wind uses",
+          "value": "4"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 47
+    }
+  ]
+}

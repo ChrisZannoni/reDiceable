@@ -1,0 +1,289 @@
+{
+  "name": "Rogue",
+  "hitDie": 8,
+  "primary": "Dexterity",
+  "source": "SRD 5.2.1",
+  "sourcePage": 62,
+  "subclass": {
+    "name": "Thief",
+    "sourcePage": 64,
+    "features": {
+      "3": [
+        "Fast Hands",
+        "Second-Story Work"
+      ],
+      "9": [
+        "Supreme Sneak"
+      ],
+      "13": [
+        "Use Magic Device"
+      ],
+      "17": [
+        "Thief's Reflexes"
+      ]
+    },
+    "spellGrants": {}
+  },
+  "levels": [
+    {
+      "level": 1,
+      "proficiency": 2,
+      "features": "Expertise, Sneak Attack, Thieves' Cant, Weapon Mastery",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "1d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 2,
+      "proficiency": 2,
+      "features": "Cunning Action",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "1d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 3,
+      "proficiency": 2,
+      "features": "Rogue Subclass, Steady Aim",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "2d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 4,
+      "proficiency": 2,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "2d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 5,
+      "proficiency": 3,
+      "features": "Cunning Strike, Uncanny Dodge",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "3d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 6,
+      "proficiency": 3,
+      "features": "Expertise",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "3d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 7,
+      "proficiency": 3,
+      "features": "Evasion, Reliable Talent",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "4d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 8,
+      "proficiency": 3,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "4d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 9,
+      "proficiency": 4,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "5d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 10,
+      "proficiency": 4,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "5d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 11,
+      "proficiency": 4,
+      "features": "Improved Cunning Strike",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "6d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 12,
+      "proficiency": 4,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "6d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 13,
+      "proficiency": 5,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "7d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 14,
+      "proficiency": 5,
+      "features": "Devious Strikes",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "7d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 15,
+      "proficiency": 5,
+      "features": "Slippery Mind",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "8d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 16,
+      "proficiency": 5,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "8d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 17,
+      "proficiency": 6,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "9d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 18,
+      "proficiency": 6,
+      "features": "Elusive",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "9d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 19,
+      "proficiency": 6,
+      "features": "Epic Boon",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "10d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    },
+    {
+      "level": 20,
+      "proficiency": 6,
+      "features": "Stroke of Luck",
+      "metrics": [
+        {
+          "name": "Sneak Attack damage",
+          "value": "10d6"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 62
+    }
+  ]
+}

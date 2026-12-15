@@ -51,6 +51,7 @@ CharacterState::CharacterState(QObject *parent) : QObject(parent)
 {
     QFile creationFile(":/data/creation-classes.json");
     if(creationFile.open(QIODevice::ReadOnly))m_creationClasses=QJsonDocument::fromJson(creationFile.readAll()).array();
+    for(auto entry:m_creationClasses){const QString name=entry.toObject().value("name").toString();QFile leveling(":/data/leveling/"+name.toLower()+".json");if(leveling.open(QIODevice::ReadOnly))m_levelingCatalog[name]=QJsonDocument::fromJson(leveling.readAll()).object();}
     QFile prices(":/data/item-costs.json");
     if(prices.open(QIODevice::ReadOnly))m_itemCosts=QJsonDocument::fromJson(prices.readAll()).object();
     QFile featureFile(":/data/feature-reference.json");
@@ -1421,6 +1422,7 @@ void CharacterState::setLevel(int level){level=qBound(1,level,20);m_data["level"
 void CharacterState::setStat(const QString &key,int value){
     static const QStringList allowed={"maxHP","armorClass","initiative","speed","proficiencyBonus","spellAttackBonus","spellSaveDC","pactLevel","pactMax"};
     if(!allowed.contains(key))return;
+    if(key=="proficiencyBonus" && m_data.value("genericCharacter").toBool()){saveProfileSection("proficiencies",QString::fromUtf8(QJsonDocument(QJsonObject{{"bonus",value}}).toJson(QJsonDocument::Compact)));return;}
     value=qBound(key=="maxHP"?1:(key=="initiative"||key=="spellAttackBonus"?-99:0),value,9999);
     if(key=="armorClass"){
         m_data["acAdjustment"]=0;refreshArmorClass();
@@ -1462,62 +1464,6 @@ void CharacterState::flushInk() {
     m_inkPending = false;
     save();
     emit changed();
-}
-
-void CharacterState::setGuideTargetLevel(int level)
-{
-    QJsonObject guide = m_data.value("levelGuide").toObject();
-    guide["selectedLevel"] = qBound(1, level, 20);
-    if (!guide.value("completed").isObject()) guide["completed"] = QJsonObject{};
-    m_data["levelGuide"] = guide;
-    finish("Viewing Warlock level " + QString::number(level));
-}
-
-void CharacterState::setGuideStepDone(int level, const QString &stepId, bool done)
-{
-    if (level<1 || level>20) return;
-    const QStringList valid={"class","hp","prof","inv","can","prep","pact","fiend","feature","review"};
-    if (!valid.contains(stepId)) return;
-    QJsonObject guide=m_data.value("levelGuide").toObject();
-    QJsonObject completed=guide.value("completed").toObject();
-    QJsonObject forLevel=completed.value(QString::number(level)).toObject();
-    forLevel[stepId]=done;
-    completed[QString::number(level)]=forLevel;
-    guide["completed"]=completed;
-    m_data["levelGuide"]=guide;
-    finish("Updated level " + QString::number(level) + " checklist");
-}
-
-void CharacterState::resetGuideSteps(int level)
-{
-    QJsonObject guide=m_data.value("levelGuide").toObject();
-    QJsonObject completed=guide.value("completed").toObject();
-    completed.remove(QString::number(level));
-    guide["completed"]=completed;
-    m_data["levelGuide"]=guide;
-    finish("Cleared level " + QString::number(level) + " checklist");
-}
-
-void CharacterState::finishGuidedLevel(int level)
-{
-    if (level!=val(m_data,"level")+1 || level>20) return;
-    QJsonObject guide=m_data.value("levelGuide").toObject();
-    const QJsonObject done=guide.value("completed").toObject().value(QString::number(level)).toObject();
-    const QStringList required={"class","hp","prof","inv","can","prep","pact","review"};
-    for (const auto &id:required) if (!done.value(id).toBool()) return;
-    // Additional steps depend on the subclass and feature at the chosen level.
-    QJsonObject record;
-    for (const auto &v:m_progression) if (v.toObject().value("level").toInt()==level) {record=v.toObject();break;}
-    if (record.isEmpty()) return;
-    if (!record.value("newFiendSpells").toArray().isEmpty() && !done.value("fiend").toBool()) return;
-    if (!record.value("feature").toString().isEmpty() && !done.value("feature").toBool()) return;
-    m_data["level"]=level;
-    QString cl=m_data.value("classLevel").toString();
-    cl.replace(QRegularExpression("\\d+$"),QString::number(level));
-    m_data["classLevel"]=cl;
-    guide["selectedLevel"]=qMin(20,level+1);
-    m_data["levelGuide"]=guide;
-    finish("Level set to " + QString::number(level) + "; verify manual HP/spells/features edits");
 }
 
 QString CharacterState::libraryPageDirectory() const { return QStringLiteral("/home/root/apps/diceleaf/rules-pages"); }

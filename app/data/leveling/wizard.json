@@ -1,0 +1,357 @@
+{
+  "name": "Wizard",
+  "hitDie": 6,
+  "primary": "Intelligence",
+  "source": "SRD 5.2.1",
+  "sourcePage": 77,
+  "subclass": {
+    "name": "Evoker",
+    "sourcePage": 82,
+    "features": {
+      "3": [
+        "Evocation Savant",
+        "Potent Cantrip"
+      ],
+      "6": [
+        "Sculpt Spells"
+      ],
+      "10": [
+        "Empowered Evocation"
+      ],
+      "14": [
+        "Overchannel"
+      ]
+    },
+    "spellGrants": {}
+  },
+  "levels": [
+    {
+      "level": 1,
+      "proficiency": 2,
+      "features": "Spellcasting, Ritual Adept, Arcane Recovery",
+      "metrics": [],
+      "slots": {
+        "1": 2
+      },
+      "sourcePage": 77,
+      "cantrips": 3,
+      "preparedSpells": 4
+    },
+    {
+      "level": 2,
+      "proficiency": 2,
+      "features": "Scholar",
+      "metrics": [],
+      "slots": {
+        "1": 3
+      },
+      "sourcePage": 77,
+      "cantrips": 3,
+      "preparedSpells": 5
+    },
+    {
+      "level": 3,
+      "proficiency": 2,
+      "features": "Wizard Subclass",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 2
+      },
+      "sourcePage": 77,
+      "cantrips": 3,
+      "preparedSpells": 6
+    },
+    {
+      "level": 4,
+      "proficiency": 2,
+      "features": "Ability Score Improvement",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3
+      },
+      "sourcePage": 77,
+      "cantrips": 4,
+      "preparedSpells": 7
+    },
+    {
+      "level": 5,
+      "proficiency": 3,
+      "features": "Memorize Spell",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 2
+      },
+      "sourcePage": 77,
+      "cantrips": 4,
+      "preparedSpells": 9
+    },
+    {
+      "level": 6,
+      "proficiency": 3,
+      "features": "Subclass feature",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3
+      },
+      "sourcePage": 77,
+      "cantrips": 4,
+      "preparedSpells": 10
+    },
+    {
+      "level": 7,
+      "proficiency": 3,
+      "features": "",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 1
+      },
+      "sourcePage": 77,
+      "cantrips": 4,
+      "preparedSpells": 11
+    },
+    {
+      "level": 8,
+      "proficiency": 3,
+      "features": "Ability Score Improvement",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 2
+      },
+      "sourcePage": 77,
+      "cantrips": 4,
+      "preparedSpells": 12
+    },
+    {
+      "level": 9,
+      "proficiency": 4,
+      "features": "",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 1
+      },
+      "sourcePage": 77,
+      "cantrips": 4,
+      "preparedSpells": 14
+    },
+    {
+      "level": 10,
+      "proficiency": 4,
+      "features": "Subclass feature",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2
+      },
+      "sourcePage": 77,
+      "cantrips": 5,
+      "preparedSpells": 15
+    },
+    {
+      "level": 11,
+      "proficiency": 4,
+      "features": "",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2,
+        "6": 1
+      },
+      "sourcePage": 77,
+      "cantrips": 5,
+      "preparedSpells": 16
+    },
+    {
+      "level": 12,
+      "proficiency": 4,
+      "features": "Ability Score Improvement",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2,
+        "6": 1
+      },
+      "sourcePage": 77,
+      "cantrips": 5,
+      "preparedSpells": 16
+    },
+    {
+      "level": 13,
+      "proficiency": 5,
+      "features": "",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2,
+        "6": 1,
+        "7": 1
+      },
+      "sourcePage": 77,
+      "cantrips": 5,
+      "preparedSpells": 17
+    },
+    {
+      "level": 14,
+      "proficiency": 5,
+      "features": "Subclass feature",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2,
+        "6": 1,
+        "7": 1
+      },
+      "sourcePage": 77,
+      "cantrips": 5,
+      "preparedSpells": 18
+    },
+    {
+      "level": 15,
+      "proficiency": 5,
+      "features": "",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2,
+        "6": 1,
+        "7": 1,
+        "8": 1
+      },
+      "sourcePage": 77,
+      "cantrips": 5,
+      "preparedSpells": 19
+    },
+    {
+      "level": 16,
+      "proficiency": 5,
+      "features": "Ability Score Improvement",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2,
+        "6": 1,
+        "7": 1,
+        "8": 1
+      },
+      "sourcePage": 77,
+      "cantrips": 5,
+      "preparedSpells": 21
+    },
+    {
+      "level": 17,
+      "proficiency": 6,
+      "features": "",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2,
+        "6": 1,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "sourcePage": 77,
+      "cantrips": 5,
+      "preparedSpells": 22
+    },
+    {
+      "level": 18,
+      "proficiency": 6,
+      "features": "Spell Mastery",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 3,
+        "6": 1,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "sourcePage": 77,
+      "cantrips": 5,
+      "preparedSpells": 23
+    },
+    {
+      "level": 19,
+      "proficiency": 6,
+      "features": "Epic Boon",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 3,
+        "6": 2,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "sourcePage": 77,
+      "cantrips": 5,
+      "preparedSpells": 24
+    },
+    {
+      "level": 20,
+      "proficiency": 6,
+      "features": "Signature Spells",
+      "metrics": [],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 3,
+        "6": 2,
+        "7": 2,
+        "8": 1,
+        "9": 1
+      },
+      "sourcePage": 77,
+      "cantrips": 5,
+      "preparedSpells": 25
+    }
+  ]
+}

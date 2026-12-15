@@ -1,0 +1,448 @@
+{
+  "name": "Barbarian",
+  "hitDie": 12,
+  "primary": "Strength",
+  "source": "SRD 5.2.1",
+  "sourcePage": 28,
+  "subclass": {
+    "name": "Path of the Berserker",
+    "sourcePage": 30,
+    "features": {
+      "3": [
+        "Frenzy"
+      ],
+      "6": [
+        "Mindless Rage"
+      ],
+      "10": [
+        "Retaliation"
+      ],
+      "14": [
+        "Intimidating Presence"
+      ]
+    },
+    "spellGrants": {}
+  },
+  "levels": [
+    {
+      "level": 1,
+      "proficiency": 2,
+      "features": "Rage, Unarmored Defense, Weapon Mastery",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "2"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+2"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "2"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 2,
+      "proficiency": 2,
+      "features": "Danger Sense, Reckless Attack",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "2"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+2"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "2"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 3,
+      "proficiency": 2,
+      "features": "Barbarian Subclass, Primal Knowledge",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "3"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+2"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "2"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 4,
+      "proficiency": 2,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "3"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+2"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "3"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 5,
+      "proficiency": 3,
+      "features": "Extra Attack, Fast Movement",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "3"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+2"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "3"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 6,
+      "proficiency": 3,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "4"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+2"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "3"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 7,
+      "proficiency": 3,
+      "features": "Feral Instinct, Instinctive Pounce",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "4"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+2"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "3"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 8,
+      "proficiency": 3,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "4"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+2"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "3"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 9,
+      "proficiency": 4,
+      "features": "Brutal Strike",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "4"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+3"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "3"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 10,
+      "proficiency": 4,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "4"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+3"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 11,
+      "proficiency": 4,
+      "features": "Relentless Rage",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "4"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+3"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 12,
+      "proficiency": 4,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "5"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+3"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 13,
+      "proficiency": 5,
+      "features": "Improved Brutal Strike",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "5"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+3"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 14,
+      "proficiency": 5,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "5"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+3"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 15,
+      "proficiency": 5,
+      "features": "Persistent Rage",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "5"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+3"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 16,
+      "proficiency": 5,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "5"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+4"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 17,
+      "proficiency": 6,
+      "features": "Improved Brutal Strike",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "6"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+4"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 18,
+      "proficiency": 6,
+      "features": "Indomitable Might",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "6"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+4"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 19,
+      "proficiency": 6,
+      "features": "Epic Boon",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "6"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+4"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    },
+    {
+      "level": 20,
+      "proficiency": 6,
+      "features": "Primal Champion",
+      "metrics": [
+        {
+          "name": "Rages",
+          "value": "6"
+        },
+        {
+          "name": "Rage damage bonus",
+          "value": "+4"
+        },
+        {
+          "name": "Weapon masteries",
+          "value": "4"
+        }
+      ],
+      "slots": {},
+      "sourcePage": 28
+    }
+  ]
+}

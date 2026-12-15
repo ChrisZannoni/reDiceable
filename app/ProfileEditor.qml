@@ -18,7 +18,7 @@ Rectangle {
         UiButton {objectName:"profileEditorBack";label:"BACK";width:180*root.scaleUnit;height:parent.height;onActivated:root.close()}
         Text {text:root.caption;width:parent.width-416*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight;font.pixelSize:34*root.scaleUnit;font.bold:true}
         UiButton {objectName:"profileEditorSave";label:"SAVE";dark:true;width:204*root.scaleUnit;height:parent.height;onActivated:{
-            var data=root.values(),ok=root.section==="feature"?root.game.saveFeatureRecord(root.featureIndex,JSON.stringify(data)):root.game.saveProfileSection(root.section,JSON.stringify(data))
+            var data=root.values(),ok=root.section==="feature"?root.game.saveFeatureRecord(root.featureIndex,JSON.stringify(data)):root.section==="resources"?root.game.saveLevelResources(JSON.stringify(data)):root.game.saveProfileSection(root.section,JSON.stringify(data))
             if(ok)root.close();else root.error=root.game.lastAction.message||"Please check these fields."
         }}
     }

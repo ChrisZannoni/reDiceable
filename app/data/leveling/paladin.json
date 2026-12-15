@@ -1,0 +1,510 @@
+{
+  "name": "Paladin",
+  "hitDie": 10,
+  "primary": "Strength and Charisma",
+  "source": "SRD 5.2.1",
+  "sourcePage": 53,
+  "subclass": {
+    "name": "Oath of Devotion",
+    "sourcePage": 56,
+    "features": {
+      "3": [
+        "Oath of Devotion Spells",
+        "Sacred Weapon"
+      ],
+      "7": [
+        "Aura of Devotion"
+      ],
+      "15": [
+        "Smite of Protection"
+      ],
+      "20": [
+        "Holy Nimbus"
+      ]
+    },
+    "spellGrants": {
+      "3": [
+        "Protection from Evil and Good",
+        "Shield of Faith"
+      ],
+      "5": [
+        "Aid",
+        "Zone of Truth"
+      ],
+      "9": [
+        "Beacon of Hope",
+        "Dispel Magic"
+      ],
+      "13": [
+        "Freedom of Movement",
+        "Guardian of Faith"
+      ],
+      "17": [
+        "Commune",
+        "Flame Strike"
+      ]
+    }
+  },
+  "levels": [
+    {
+      "level": 1,
+      "proficiency": 2,
+      "features": "Lay On Hands, Spellcasting, Weapon Mastery",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "—"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "5"
+        }
+      ],
+      "slots": {
+        "1": 2
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 2
+    },
+    {
+      "level": 2,
+      "proficiency": 2,
+      "features": "Fighting Style, Paladin's Smite",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "—"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "10"
+        }
+      ],
+      "slots": {
+        "1": 2
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 3
+    },
+    {
+      "level": 3,
+      "proficiency": 2,
+      "features": "Channel Divinity, Paladin Subclass",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "2"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "15"
+        }
+      ],
+      "slots": {
+        "1": 3
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 4
+    },
+    {
+      "level": 4,
+      "proficiency": 2,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "2"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "20"
+        }
+      ],
+      "slots": {
+        "1": 3
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 5
+    },
+    {
+      "level": 5,
+      "proficiency": 3,
+      "features": "Extra Attack, Faithful Steed",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "2"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "25"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 2
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 6
+    },
+    {
+      "level": 6,
+      "proficiency": 3,
+      "features": "Aura of Protection",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "2"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "30"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 2
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 6
+    },
+    {
+      "level": 7,
+      "proficiency": 3,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "2"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "35"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 7
+    },
+    {
+      "level": 8,
+      "proficiency": 3,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "2"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "40"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 7
+    },
+    {
+      "level": 9,
+      "proficiency": 4,
+      "features": "Abjure Foes",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "2"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "45"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 2
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 9
+    },
+    {
+      "level": 10,
+      "proficiency": 4,
+      "features": "Aura of Courage",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "2"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "50"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 2
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 9
+    },
+    {
+      "level": 11,
+      "proficiency": 4,
+      "features": "Radiant Strikes",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "55"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 10
+    },
+    {
+      "level": 12,
+      "proficiency": 4,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "60"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 10
+    },
+    {
+      "level": 13,
+      "proficiency": 5,
+      "features": "",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "65"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 1
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 11
+    },
+    {
+      "level": 14,
+      "proficiency": 5,
+      "features": "Restoring Touch",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "70"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 1
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 11
+    },
+    {
+      "level": 15,
+      "proficiency": 5,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "75"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 2
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 12
+    },
+    {
+      "level": 16,
+      "proficiency": 5,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "80"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 2
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 12
+    },
+    {
+      "level": 17,
+      "proficiency": 6,
+      "features": "",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "85"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 1
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 14
+    },
+    {
+      "level": 18,
+      "proficiency": 6,
+      "features": "Aura Expansion",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "90"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 1
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 14
+    },
+    {
+      "level": 19,
+      "proficiency": 6,
+      "features": "Epic Boon",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "95"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 15
+    },
+    {
+      "level": 20,
+      "proficiency": 6,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        },
+        {
+          "name": "Lay On Hands healing pool",
+          "value": "100"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2
+      },
+      "sourcePage": 53,
+      "cantrips": null,
+      "preparedSpells": 15
+    }
+  ]
+}

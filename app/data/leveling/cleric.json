@@ -1,0 +1,474 @@
+{
+  "name": "Cleric",
+  "hitDie": 8,
+  "primary": "Wisdom",
+  "source": "SRD 5.2.1",
+  "sourcePage": 36,
+  "subclass": {
+    "name": "Life Domain",
+    "sourcePage": 40,
+    "features": {
+      "3": [
+        "Disciple of Life",
+        "Life Domain Spells",
+        "Preserve Life"
+      ],
+      "6": [
+        "Blessed Healer"
+      ],
+      "17": [
+        "Supreme Healing"
+      ]
+    },
+    "spellGrants": {
+      "3": [
+        "Aid",
+        "Bless",
+        "Cure Wounds",
+        "Lesser Restoration"
+      ],
+      "5": [
+        "Mass Healing Word",
+        "Revivify"
+      ],
+      "7": [
+        "Aura of Life",
+        "Death Ward"
+      ],
+      "9": [
+        "Greater Restoration",
+        "Mass Cure Wounds"
+      ]
+    }
+  },
+  "levels": [
+    {
+      "level": 1,
+      "proficiency": 2,
+      "features": "Spellcasting, Divine Order",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "—"
+        }
+      ],
+      "slots": {
+        "1": 2
+      },
+      "sourcePage": 36,
+      "cantrips": 3,
+      "preparedSpells": 4
+    },
+    {
+      "level": 2,
+      "proficiency": 2,
+      "features": "Channel Divinity",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "2"
+        }
+      ],
+      "slots": {
+        "1": 3
+      },
+      "sourcePage": 36,
+      "cantrips": 3,
+      "preparedSpells": 5
+    },
+    {
+      "level": 3,
+      "proficiency": 2,
+      "features": "Cleric Subclass",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "2"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 2
+      },
+      "sourcePage": 36,
+      "cantrips": 3,
+      "preparedSpells": 6
+    },
+    {
+      "level": 4,
+      "proficiency": 2,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "2"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3
+      },
+      "sourcePage": 36,
+      "cantrips": 4,
+      "preparedSpells": 7
+    },
+    {
+      "level": 5,
+      "proficiency": 3,
+      "features": "Sear Undead",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "2"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 2
+      },
+      "sourcePage": 36,
+      "cantrips": 4,
+      "preparedSpells": 9
+    },
+    {
+      "level": 6,
+      "proficiency": 3,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3
+      },
+      "sourcePage": 36,
+      "cantrips": 4,
+      "preparedSpells": 10
+    },
+    {
+      "level": 7,
+      "proficiency": 3,
+      "features": "Blessed Strikes",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 1
+      },
+      "sourcePage": 36,
+      "cantrips": 4,
+      "preparedSpells": 11
+    },
+    {
+      "level": 8,
+      "proficiency": 3,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 2
+      },
+      "sourcePage": 36,
+      "cantrips": 4,
+      "preparedSpells": 12
+    },
+    {
+      "level": 9,
+      "proficiency": 4,
+      "features": "",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 1
+      },
+      "sourcePage": 36,
+      "cantrips": 4,
+      "preparedSpells": 14
+    },
+    {
+      "level": 10,
+      "proficiency": 4,
+      "features": "Divine Intervention",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2
+      },
+      "sourcePage": 36,
+      "cantrips": 5,
+      "preparedSpells": 15
+    },
+    {
+      "level": 11,
+      "proficiency": 4,
+      "features": "",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2,
+        "6": 1
+      },
+      "sourcePage": 36,
+      "cantrips": 5,
+      "preparedSpells": 16
+    },
+    {
+      "level": 12,
+      "proficiency": 4,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2,
+        "6": 1
+      },
+      "sourcePage": 36,
+      "cantrips": 5,
+      "preparedSpells": 16
+    },
+    {
+      "level": 13,
+      "proficiency": 5,
+      "features": "",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2,
+        "6": 1,
+        "7": 1
+      },
+      "sourcePage": 36,
+      "cantrips": 5,
+      "preparedSpells": 17
+    },
+    {
+      "level": 14,
+      "proficiency": 5,
+      "features": "Improved Blessed Strikes",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2,
+        "6": 1,
+        "7": 1
+      },
+      "sourcePage": 36,
+      "cantrips": 5,
+      "preparedSpells": 17
+    },
+    {
+      "level": 15,
+      "proficiency": 5,
+      "features": "",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2,
+        "6": 1,
+        "7": 1,
+        "8": 1
+      },
+      "sourcePage": 36,
+      "cantrips": 5,
+      "preparedSpells": 18
+    },
+    {
+      "level": 16,
+      "proficiency": 5,
+      "features": "Ability Score Improvement",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2,
+        "6": 1,
+        "7": 1,
+        "8": 1
+      },
+      "sourcePage": 36,
+      "cantrips": 5,
+      "preparedSpells": 18
+    },
+    {
+      "level": 17,
+      "proficiency": 6,
+      "features": "Subclass feature",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "3"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 2,
+        "6": 1,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "sourcePage": 36,
+      "cantrips": 5,
+      "preparedSpells": 19
+    },
+    {
+      "level": 18,
+      "proficiency": 6,
+      "features": "",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "4"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 3,
+        "6": 1,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "sourcePage": 36,
+      "cantrips": 5,
+      "preparedSpells": 20
+    },
+    {
+      "level": 19,
+      "proficiency": 6,
+      "features": "Epic Boon",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "4"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 3,
+        "6": 2,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "sourcePage": 36,
+      "cantrips": 5,
+      "preparedSpells": 21
+    },
+    {
+      "level": 20,
+      "proficiency": 6,
+      "features": "Greater Divine Intervention",
+      "metrics": [
+        {
+          "name": "Channel Divinity uses",
+          "value": "4"
+        }
+      ],
+      "slots": {
+        "1": 4,
+        "2": 3,
+        "3": 3,
+        "4": 3,
+        "5": 3,
+        "6": 2,
+        "7": 2,
+        "8": 1,
+        "9": 1
+      },
+      "sourcePage": 36,
+      "cantrips": 5,
+      "preparedSpells": 22
+    }
+  ]
+}
