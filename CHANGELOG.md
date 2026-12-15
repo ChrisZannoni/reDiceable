@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1
+
+- Ability SAVE controls now use compact bordered buttons matching Undo, with the same saving-throw values and popup.
+- Added public demonstration screenshots of the Sheet, Combat and Spells panes, plus a reproducible screenshot capture tool using temporary sample data.
+
 ## 1.4.0
 
 - Automatic equipped/attuned AC and all-saving-throw bonuses for protection cloaks/rings, Staff of Power, Bracers of Defense and Ioun Stone of Protection; the Robe's alternative unarmored AC and spell/magic save advantage are also handled.

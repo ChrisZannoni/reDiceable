@@ -419,13 +419,19 @@ Rectangle {
                         border.width: 2
                         radius: 10
                         Column {
+                            z:2
                             anchors.centerIn: parent
                             spacing: 4 * scaleUnit
                             Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.name; font.pixelSize:27*scaleUnit;font.bold:true;color:abilityCard.rolling?"white":"#171717" }
                             Text { anchors.horizontalCenter: parent.horizontalCenter; text:abilityCard.rolling?"ROLLING…":modelData.score+"    "+signed(modelData.modifier);font.pixelSize:(abilityCard.rolling?27:40)*scaleUnit;color:abilityCard.rolling?"white":"#171717" }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "SAVE " + signed(Number(modelData.effectiveSave===undefined?modelData.save:modelData.effectiveSave)-Number(c.exhaustionD20Penalty||0)) + (c.armorCheckDisadvantage && (modelData.name==="STR" || modelData.name==="DEX") ? "  DISADV" : ""); font.pixelSize: 23 * scaleUnit; color:abilityCard.rolling?"white":"#555" }
+                            UiButton {
+                                objectName:"abilitySaveButton";property int abilityIndex:index
+                                anchors.horizontalCenter:parent.horizontalCenter
+                                width:Math.min(176*scaleUnit,abilityCard.width-16*scaleUnit);height:34*scaleUnit;fontSize:19*scaleUnit
+                                label:"SAVE "+signed(Number(modelData.effectiveSave===undefined?modelData.save:modelData.effectiveSave)-Number(c.exhaustionD20Penalty||0))+(c.armorCheckDisadvantage&&(modelData.name==="STR"||modelData.name==="DEX")?" DISADV":"")
+                                onActivated:savingThrowPopup.open(index)
+                            }
                         }
-                        MouseArea {objectName:"abilitySaveTap";property int abilityIndex:index;z:3;anchors{left:parent.left;right:parent.right;bottom:parent.bottom}height:46*scaleUnit;onClicked:savingThrowPopup.open(index)}
                         MouseArea { anchors.fill: parent; onPressed:abilityFeedback.restart();onClicked:{abilityFeedback.restart();game.rollD20(modelData.modifier,
                             c.armorCheckDisadvantage&&(modelData.name==="STR"||modelData.name==="DEX")?-1:0)} }
                     }

@@ -1,6 +1,6 @@
-# Install reDiceable 1.4.0 (compiled app)
+# Install reDiceable 1.4.1 (compiled app)
 
-Download [reDiceable-1.4.0.zip](https://github.com/ChrisZannoni/reDiceable/raw/v1.4.0/dist/reDiceable-1.4.0.zip) from the repository's **v1.4.0** tag and extract it. No Qt SDK, WSL, or C++ build is needed. The ZIP contains compiled QML resources and the ARM native module together, its installer, file checksums, and the public SRD PDF/rendering tools. Personal saves and native notebooks are not included.
+Download [reDiceable-1.4.1.zip](https://github.com/ChrisZannoni/reDiceable/raw/v1.4.1/dist/reDiceable-1.4.1.zip) from the repository's **v1.4.1** tag and extract it. No Qt SDK, WSL, or C++ build is needed. The ZIP contains compiled QML resources and the ARM native module together, its installer, file checksums, and the public SRD PDF/rendering tools. Personal saves and native notebooks are not included.
 
 ## Before installing
 
@@ -17,7 +17,7 @@ Install Python 3 with `python` on PATH, then install the library-rendering depen
 python -m pip install 'PyMuPDF>=1.24'
 ```
 
-Open PowerShell in the extracted `reDiceable-1.4.0` folder and run:
+Open PowerShell in the extracted `reDiceable-1.4.1` folder and run:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1

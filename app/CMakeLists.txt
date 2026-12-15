@@ -47,3 +47,6 @@ target_link_libraries(diceleaf-spellcasting-tests PRIVATE diceleafnative Qt6::Qu
 
 add_executable(diceleaf-defense-tests defense-tests.cpp)
 target_link_libraries(diceleaf-defense-tests PRIVATE diceleafnative Qt6::Quick Qt6::Qml Qt6::Test)
+
+add_executable(rediceable-screenshots screenshots.cpp)
+target_link_libraries(rediceable-screenshots PRIVATE diceleafnative Qt6::Quick Qt6::Qml Qt6::Test)
