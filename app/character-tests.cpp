@@ -54,7 +54,7 @@ int main(int argc,char **argv){
  window.grabWindow().save("/home/root/apps/diceleaf/characters-clean-header.png");
  QMetaObject::invokeMethod(root->findChild<QObject *>("charactersAboutButton"),"activated");QTest::qWait(160);
  if(root->property("page").toInt()!=12||!root->findChild<QObject *>("aboutPage")||!root->findChild<QObject *>("exportCharacterButton")||root->findChild<QObject *>("githubQr")->property("status").toInt()!=1)return 32;
- if(root->findChild<QObject *>("appVersion")->property("text").toString()!="Version 1.2.1")return 33;
+ if(root->findChild<QObject *>("appVersion")->property("text").toString()!="Version 1.3.0")return 33;
  window.grabWindow().save("/home/root/apps/diceleaf/about-backup.png");
  QMetaObject::invokeMethod(root->findChild<QObject *>("aboutBackButton"),"activated");QTest::qWait(80);if(root->property("page").toInt()!=11)return 34;
  QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,0));QMetaObject::invokeMethod(root->findChild<QObject *>("oldNotesMenuItem"),"activated");QTest::qWait(100);

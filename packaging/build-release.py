@@ -7,7 +7,7 @@ def build():
  native=(ROOT/'build/native/libdiceleafnative.so').read_bytes()
  assert native[:4]==b'\x7fELF' and native[4]==1 and struct.unpack_from('<H',native,18)[0]==40,'Expected ARM32 ELF module'
  files={
- 'PROFICIENCY.md':ROOT/'docs/proficiency.md','RESTS.md':ROOT/'docs/rests.md','Install.ps1':ROOT/'packaging/Install.ps1','INSTALL.md':ROOT/'INSTALL.md','NOTICE.md':ROOT/'NOTICE.md','CHANGELOG.md':ROOT/'CHANGELOG.md',
+ 'SPELLCASTING.md':ROOT/'docs/spellcasting.md','PROFICIENCY.md':ROOT/'docs/proficiency.md','RESTS.md':ROOT/'docs/rests.md','Install.ps1':ROOT/'packaging/Install.ps1','INSTALL.md':ROOT/'INSTALL.md','NOTICE.md':ROOT/'NOTICE.md','CHANGELOG.md':ROOT/'CHANGELOG.md',
  'app/resources.rcc':ROOT/'app/resources.rcc','app/native/libdiceleafnative.so':ROOT/'build/native/libdiceleafnative.so',
  'app/native/qmldir':ROOT/'app/qmldir','app/manifest.json':ROOT/'app/manifest.json','app/icon.png':ROOT/'app/icon.png',
  'app/rules/SRD_CC_v5.2.1.pdf':ROOT/'app/rules/SRD_CC_v5.2.1.pdf','app/PageCrops.js':ROOT/'app/PageCrops.js',

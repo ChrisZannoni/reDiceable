@@ -39,9 +39,8 @@ void CharacterState::normalizeProficiency()
   s["bonus"]=s.value("bonus").toInt()+delta*qBound(0,s.value("proficiencyRank").toInt(),2);
   review|=s.value("trainingNeedsReview").toBool();skills[i]=s;
  }
- // Spell totals retain their casting-ability and other manually entered adjustments.
- const bool spellTracking=m_data.value("spellSaveDC").toInt()!=0||!m_data.value("spells").toArray().isEmpty()||m_data.value("spellAttackBonus").toInt()!=0;
- if(delta&&spellTracking){m_data["spellAttackBonus"]=m_data.value("spellAttackBonus").toInt()+delta;if(m_data.value("spellSaveDC").toInt()!=0)m_data["spellSaveDC"]=m_data.value("spellSaveDC").toInt()+delta;}
+ // Spellcasting is recalculated from its ability after proficiency; retain the old PB for first migration only.
+ if(delta&&!m_data.value("spellcastingSettings").isObject())m_data["spellMigrationPreviousPB"]=previous;
  // Equipment attacks calculate proficiency on demand. Explicitly linked custom attacks do too.
  auto attacks=m_data.value("attacks").toArray();for(int i=0;i<attacks.size();++i){auto a=attacks[i].toObject();if(a.value("proficiencyApplies").toBool())a["hit"]=a.value("hit").toInt()+delta;attacks[i]=a;}
  m_data["attacks"]=attacks;m_data["abilities"]=abilities;m_data["skills"]=skills;

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+- Automatic spell attack and save DC from casting ability, proficiency, eligible item bonuses and other adjustments; independent final overrides and a calculation breakdown.
+- Casting ability and overrides in character creation; shared controls in Spells and Level Up. Spell cards use recorded class/feat sources where available, and Produce Flame uses its source-specific spell attack.
+- Recognized spell-bonus rules for Wand of the War Mage, Rod of the Pact Keeper, Staff of Power, Staff of the Magi and Robe of the Archmagi; explicit variant, active-use and attunement controls, class restrictions, highest-only duplicate bonuses, and custom item settings.
+- Existing unexplained spell bonuses are retained as reviewable Other adjustments. Inventory edits preserve spell-item metadata; changed item weights clear unknown-weight status.
+- Item charges, fixed item DCs, ability-score items and non-spell properties remain manual. See SPELLCASTING.md for activation, legacy-bonus review and supported scope.
+
 ## 1.2.1
 
 - Proficiency bonus now follows total character level automatically, including direct and guided leveling, creation, import and character switching.

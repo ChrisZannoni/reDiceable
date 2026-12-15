@@ -191,6 +191,7 @@ void CharacterState::refreshArmorClass()
 {
     normalizeProficiency();
     normalizeRecoveryState();
+    normalizeSpellcasting();
     const QJsonObject tr=m_data.value("armorTraining").toObject();
     const int dex=abilityModifier(m_data,"DEX");
     int score=10+dex,shield=0, speedPenalty=0;
@@ -539,6 +540,10 @@ bool CharacterState::upsertEquipment(int index, const QString &itemJson)
             finish("Use dice like 1d8 or 2d4+1 (1–100 dice, 2–1000 sides)");return false;
         }
     }
+    if(name.compare(old.value("name").toString(),Qt::CaseInsensitive)==0){
+        for(QString key:{"id","page","weightUnknown","spellBonus"})if(old.contains(key))e[key]=old.value(key);
+        if(e.value("weight")!=old.value("weight"))e["weightUnknown"]=false;
+    }
     if(slot=="armor"&&e.value("armorCategory").toString()=="medium"&&!m_data.value("armorTraining").toObject().value("medium").toBool())e["equipped"]=false;
     if(index>=0&&index<a.size())a.replace(index,e);else a.append(e);
     m_data["inventory"]=a;finish("Saved equipment: "+name);return true;
@@ -826,6 +831,7 @@ bool CharacterState::createCharacter(const QString &json)
     }
     data["resources"]=resources;data["currency"]=QJsonObject{{"CP",0},{"SP",0},{"EP",0},{"GP",integer(draft,"gold",0,100000000,0)},{"PP",0}};
     QString catalogError;if(!applyCreationCatalog(draft,data,catalogError))return characterFailure(catalogError);
+    initializeSpellcasting(draft,data);
     data["creationNotes"]=draft["creationNotes"].toString().left(16000);
     if(!data["creationNotes"].toString().trimmed().isEmpty()){
         auto f=data["features"].toArray();if(!f.contains("Creation choices"))f.append("Creation choices");data["features"]=f;
@@ -1270,10 +1276,11 @@ void CharacterState::hurlProduceFlame()
     if(turn.value("actionUsed").toBool()){finish("Action already used this turn");return;}
     if(m_data.value("spellcastingBlocked").toBool()){finish("Spellcasting blocked by armor");return;}
     turn["actionUsed"]=true;m_data["turn"]=turn;
+    int spellIndex=-1;auto spells=m_data.value("spells").toArray();for(int i=0;i<spells.size();++i)if(spells[i].toObject().value("name")=="Produce Flame")spellIndex=i;const int spellBonus=spellcastingForSpell(spellIndex).value("attack").toInt();
     const int first=rollOne(20),level=val(m_data,"level");
     QString breakdown;const int amount=rollExpression(QString::number(level>=17?4:level>=11?3:level>=5?2:1)+"d8",breakdown);
     finishRoll(QString("HURL PRODUCE FLAME · Magic Action · spell attack %1 + %2 = %3 · %4 Fire damage (%5); flame remains active")
-        .arg(first).arg(val(m_data,"spellAttackBonus")).arg(first+val(m_data,"spellAttackBonus")).arg(amount).arg(breakdown), first+val(m_data,"spellAttackBonus"), 0, "ATTACK", amount);
+        .arg(first).arg(spellBonus).arg(first+spellBonus).arg(amount).arg(breakdown), first+spellBonus, 0, "ATTACK", amount);
 }
 
 void CharacterState::endProduceFlame()
@@ -1439,6 +1446,7 @@ void CharacterState::setStat(const QString &key,int value){
     static const QStringList allowed={"maxHP","armorClass","initiative","speed","proficiencyBonus","spellAttackBonus","spellSaveDC","pactLevel","pactMax"};
     if(!allowed.contains(key))return;
     if(key=="proficiencyBonus"){setProficiencyOverride(true,value);return;}
+    if(key=="spellAttackBonus"||key=="spellSaveDC"){auto settings=m_data.value("spellcastingSettings").toObject();QString prefix=key=="spellAttackBonus"?"attack":"dc";settings[prefix+"Override"]=true;settings[prefix+"Value"]=value;saveSpellcasting(QString::fromUtf8(QJsonDocument(settings).toJson()));return;}
     value=qBound(key=="maxHP"?1:(key=="initiative"||key=="spellAttackBonus"?-99:0),value,9999);
     if(key=="armorClass"){
         m_data["acAdjustment"]=0;refreshArmorClass();

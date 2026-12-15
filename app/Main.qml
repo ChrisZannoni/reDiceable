@@ -23,7 +23,7 @@ Rectangle {
     Connections {
         target: game
         function onCharacterSwitched() {
-            proficiencyPopup.close();restWizard.close();exhaustionPopup.close();app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();catalogPicker.close();addEntryPopup.close();app.inkIndex=0;app.navigate(game.hasCharacter?0:11)
+            spellcastingPopup.close();spellItemPopup.close();proficiencyPopup.close();restWizard.close();exhaustionPopup.close();app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();catalogPicker.close();addEntryPopup.close();app.inkIndex=0;app.navigate(game.hasCharacter?0:11)
         }
         function onChanged() {
             var roll=game.character.lastRoll
@@ -55,6 +55,8 @@ Rectangle {
     ArmorTrainingPopup {id:armorTrainingPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     CarryPopup {id:carryPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     HpPopup {id:hpPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
+    SpellcastingPopup {id:spellcastingPopup;anchors.fill:parent;z:97;game:app.game;scaleUnit:app.scaleUnit;onItemRequested:function(index){spellItemPopup.open(index)};onRefreshRequested:app.requestFullRefresh()}
+    SpellItemPopup {id:spellItemPopup;anchors.fill:parent;z:99;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:app.requestFullRefresh()}
     ProficiencyPopup {id:proficiencyPopup;anchors.fill:parent;z:97;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:app.requestFullRefresh()}
     RestWizard {id:restWizard;anchors.fill:parent;z:97;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:app.requestFullRefresh();onRuleRequested:function(page,heading){ruleReader.show(page,heading,"")}}
     ExhaustionPopup {id:exhaustionPopup;anchors.fill:parent;z:95;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:app.requestFullRefresh()}
@@ -628,7 +630,7 @@ Repeater {
                 UiButton {label:"NEXT TURN";width:220*scaleUnit;height:64*scaleUnit;onActivated:game.nextTurn()}
             }
             Text { visible:!c.genericCharacter; text: "PACT MAGIC  ·  LEVEL " + c.pactLevel; font.bold: true; font.pixelSize: 37 * scaleUnit }
-            Text { visible:!c.genericCharacter; text: (c.pactMax-c.pactUsed) + " of " + c.pactMax + " slots remaining  |  Spell DC " + c.spellSaveDC + "  |  Attack " + signed(c.spellAttackBonus); font.pixelSize: 30 * scaleUnit }
+            Text { visible:!c.genericCharacter; text: (c.pactMax-c.pactUsed) + " of " + c.pactMax + " slots remaining"; font.pixelSize: 30 * scaleUnit }
             Row {visible:!c.genericCharacter;
                 spacing: 16 * scaleUnit
                 Repeater {
@@ -645,7 +647,10 @@ Repeater {
                 UiButton { label: "USE SLOT"; enabled: c.pactUsed < c.pactMax; width: 290 * scaleUnit; height: 83 * scaleUnit; onActivated: game.spendPact() }
                 UiButton { label: "RESTORE"; enabled: c.pactUsed > 0; width: 280 * scaleUnit; height: 83 * scaleUnit; onActivated: game.restorePact() }
             }
-            Text {visible:!!c.genericCharacter; text:"SPELLCASTING  ·  DC "+c.spellSaveDC+"  ·  ATTACK "+signed(c.spellAttackBonus);font.pixelSize:30*scaleUnit;font.bold:true}
+            Row {width:parent.width;spacing:12*scaleUnit
+                Text {text:"SPELLCASTING · "+(c.spellcastingAbility||"NONE")+" · DC "+c.spellSaveDC+" · ATK "+signed(c.spellAttackBonus);width:parent.width-172*scaleUnit;wrapMode:Text.WordWrap;font.pixelSize:30*scaleUnit;font.bold:true}
+                UiButton {objectName:"editSpellcastingButton";label:"EDIT";width:160*scaleUnit;height:60*scaleUnit;fontSize:25*scaleUnit;onActivated:spellcastingPopup.open()}
+            }
             Text {visible:!!c.genericCharacter; width:parent.width;wrapMode:Text.WordWrap;text:"Leveled spells use manual slot tracking. After casting, use the matching slot counter below.";font.pixelSize:24*scaleUnit}
             Row {
                 spacing: 12 * scaleUnit
@@ -687,6 +692,7 @@ Repeater {
                 Rectangle {
                     id: spellCard
                     property var availability: app.spellStatus(modelData)
+                    property var spellNumbers:{var snapshot=app.c;return game.spellcastingForSpell(index)}
                     width: (parent.width - 12 * scaleUnit) / 2
                     height: 280 * scaleUnit
                     color: spellCard.availability.ready ? "#FFFFFF" : "#E1E1E1"
@@ -705,7 +711,7 @@ Repeater {
                             height: 42 * scaleUnit
                             color: spellCard.availability.ready ? "#171717" : "#D2D2D2"
                             border.color: spellCard.availability.ready ? "#222222" : "#888888"
-                            Text { anchors.centerIn: parent; color:spellCard.availability.ready ? "white" : "#444444"; font.bold:true; font.pixelSize: 22 * scaleUnit; text: spellCard.availability.label }
+                            Text { anchors.centerIn: parent; color:spellCard.availability.ready ? "white" : "#444444"; font.bold:true; font.pixelSize: 22 * scaleUnit; width:parent.width-12*scaleUnit;elide:Text.ElideRight;text: spellCard.availability.label+" · ATK "+signed(spellCard.spellNumbers.attack)+" · DC "+spellCard.spellNumbers.dc }
                         }
                         Row {
                             spacing: 12 * scaleUnit
@@ -1087,6 +1093,7 @@ Repeater {
                 visible: bag.editOpen
                 spacing: 16*scaleUnit
 
+            UiButton {objectName:"itemSpellSettingsButton";visible:bag.editIndex>=0;label:"SPELL BONUSES / ATTUNEMENT";width:parent.width;height:74*scaleUnit;fontSize:27*scaleUnit;onActivated:spellItemPopup.open(bag.editIndex)}
             EditLine {id:itemName;objectName:"itemNameField";width:parent.width;caption:"Name";textScale:scaleUnit}
             UiButton {visible:bag.editSlot==="armor"||bag.editSlot==="weapon";
                       label:"LOAD STANDARD SRD ITEM RULES";width:600*scaleUnit;height:78*scaleUnit;
@@ -1187,9 +1194,10 @@ Repeater {
                 }
             }
             UiButton {objectName:"levelProficiencyButton";label:"PROFICIENCY +"+Number(c.proficiencyBonus||0)+(c.proficiencyOverride?" · OVERRIDE":" · AUTOMATIC")+" · EDIT";width:parent.width;height:72*scaleUnit;fontSize:27*scaleUnit;onActivated:proficiencyPopup.open()}
+            UiButton {objectName:"levelSpellcastingButton";label:"SPELLCASTING · ATK "+signed(c.spellAttackBonus)+" · DC "+c.spellSaveDC+" · EDIT";width:parent.width;height:72*scaleUnit;fontSize:27*scaleUnit;onActivated:spellcastingPopup.open()}
             Text {text:"STATS · ENTER A VALUE AND SAVE";font.pixelSize:31*scaleUnit;font.bold:true}
             Repeater {
-                model:[{k:"maxHP",label:"Max HP"},{k:"armorClass",label:"Armor Class"},{k:"speed",label:"Speed (ft)"},{k:"spellSaveDC",label:"Spell Save DC"},{k:"spellAttackBonus",label:"Spell Attack"},{k:"pactLevel",label:"Pact Slot Level"},{k:"pactMax",label:"Pact Slot Count"}]
+                model:[{k:"maxHP",label:"Max HP"},{k:"armorClass",label:"Armor Class"},{k:"speed",label:"Speed (ft)"},{k:"pactLevel",label:"Pact Slot Level"},{k:"pactMax",label:"Pact Slot Count"}]
                 Row {visible:!c.genericCharacter||["pactLevel","pactMax"].indexOf(modelData.k)<0;spacing:15*scaleUnit
                     Text {text:modelData.label;width:430*scaleUnit;font.pixelSize:27*scaleUnit;verticalAlignment:Text.AlignVCenter}
                     EditLine {id:statField;caption:"";width:190*scaleUnit;textScale:scaleUnit;value:""+(c[modelData.k]||0)}

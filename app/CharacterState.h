@@ -12,6 +12,7 @@ class CharacterState : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QVariantMap character READ character NOTIFY changed)
+    Q_PROPERTY(QVariantMap spellcasting READ spellcasting NOTIFY changed)
     Q_PROPERTY(QVariantMap restSession READ restSession NOTIFY restChanged)
     Q_PROPERTY(QString restError READ restError NOTIFY restChanged)
     Q_PROPERTY(QVariantList featureEntries READ featureEntries NOTIFY changed)
@@ -98,6 +99,12 @@ public:
     Q_INVOKABLE void setCurrency(const QString &coin, int qty);
     Q_INVOKABLE void upsertSpell(int index, const QString &name, int level, const QString &time, const QString &range, const QString &duration, const QString &source, const QString &casting, bool concentration);
     Q_INVOKABLE void deleteSpell(int index);
+    QVariantMap spellcasting() const;
+    Q_INVOKABLE QVariantMap spellcastingForSpell(int index) const;
+    Q_INVOKABLE QVariantMap spellItemRules(const QString &name) const;
+    Q_INVOKABLE QVariantMap previewSpellcasting(const QString &json) const;
+    Q_INVOKABLE bool saveSpellcasting(const QString &json);
+    Q_INVOKABLE bool saveSpellItem(int index, const QString &json);
     Q_INVOKABLE bool setProficiencyOverride(bool enabled, int value);
     Q_INVOKABLE bool setSkillTraining(int index, int rank);
     Q_INVOKABLE bool setSaveTraining(int index, bool proficient);
@@ -205,6 +212,9 @@ private:
     QString m_restError;
     int multiclassLevel(const QString &identity) const;
     void normalizeProficiency();
+    void normalizeSpellcasting();
+    QVariantMap spellcastingNumbers(const QString &ability,const QString &cls,const QJsonObject &previewSettings = {}) const;
+    void initializeSpellcasting(const QJsonObject &draft,QJsonObject &data) const;
     void normalizeRecoveryState();
     QJsonObject buildRestResult(const QJsonObject &choices, QString &error) const;
     bool restFailure(const QString &error);
