@@ -29,3 +29,6 @@ target_link_libraries(diceleaf-catalog-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Te
 
 add_executable(diceleaf-deletion-tests deletion-tests.cpp)
 target_link_libraries(diceleaf-deletion-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)
+
+add_executable(diceleaf-spell-setup-tests spell-setup-tests.cpp)
+target_link_libraries(diceleaf-spell-setup-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)

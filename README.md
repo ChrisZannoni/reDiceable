@@ -139,3 +139,13 @@ Each card on Characters has a small Delete button. The dialog names the selected
 `diceleaf-deletion-tests` uses temporary saves to verify the card's hit target, confirmation and Cancel, inactive/active/last deletion, preservation of other characters, recovery copies, pending-save behavior and restart persistence.
 
 The Spells and Equipment & Items list headings have a top-right **+** button. Its popup offers **Add from Library** or **New Spell / New Item**. Spell Guide is available beside the spell-list heading and inside the New/Edit Spell screen; opening and closing the guide preserves the editor draft.
+
+## Guided spell setup during creation
+
+The Spells & Counters section now has its own numbered walkthrough. Next Spell Step and Back move through class-specific choices while preserving the draft. Cantrips and leveled spells have separate class/level-filtered pickers and selected/required counts. Spell slots are a separate step from spell choices. Warlocks get Pact Magic pools and level-appropriate Mystic Arcanum choices; Wizards get spellbook minimums and an initial prepared checklist. Sage/Acolyte backgrounds add Magic Initiate cantrip, level-1 spell, ability and free-use steps. Warlocks can enable the optional Pact of the Tome guide if that invocation was chosen; its ritual picker filters for level-1 rituals not already selected elsewhere. Bard 10+ class choices include the Magical Secrets lists.
+
+Other feat/species/subclass/invocation grants use the Extra Grants step. A spell can be linked to multiple grants without creating duplicate spell records. Review lists incomplete counts/counters but allows manual or campaign-specific completion. Manual Spells & Counters remains available. Changing class keeps selected spells as extras; changing background moves its previous feat selections to extras.
+
+Class slot/Pact counters and Magic Initiate uses remain manually tracked. Mystic Arcanum records use the existing resource-cast mode and spend their named Long Rest counter automatically. Initial Wizard preparation and Magic Initiate ability are saved in `spellSetup` and shown as reminders in the normal Spell Guide; current preparation, feat attack/save modifiers and spell effects remain manual. Full rules remain linked from the relevant step and each spell.
+
+`diceleaf-spell-setup-tests` checks guided navigation, class/level/ritual filters, separate grant counts, Pact and Magic Initiate counters, spellbook preparation, duplicate linking, all Arcanum levels, draft isolation and step pagination across classes and starting levels.

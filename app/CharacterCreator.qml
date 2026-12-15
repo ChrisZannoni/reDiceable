@@ -16,30 +16,38 @@ Rectangle {
     signal refreshRequested()
     signal ruleRequested(int page,string heading)
     signal catalogRequested(string kind,bool guideOnly)
+    signal guidedSpellsRequested(string bucket,string className,int minLevel,int maxLevel,string prompt)
     signal created()
     readonly property var packageData:game.startingPackages()
     readonly property var spellGuide:game.spellCreationGuide(draft.classChoice||"Custom",Number(draft.level)||1)
     function addCatalog(id,qty){if(id.indexOf("spell:")===0){var spells=(draft.catalogSpells||[]).slice();if(spells.indexOf(id)<0)spells.push(id);put("catalogSpells",spells)}else{var items=(draft.catalogItems||[]).slice(),found=false;for(var i=0;i<items.length;i++)if(items[i].id===id){items[i]={id:id,qty:items[i].qty+qty};found=true}if(!found)items.push({id:id,qty:qty});put("catalogItems",items)}}
-    function removeCatalog(key,index){var a=(draft[key]||[]).slice();a.splice(index,1);put(key,a)}
+    function spellGroupsFor(id){if(draft.spellGroups&&draft.spellGroups[id]!==undefined)return draft.spellGroups[id];if((draft.catalogSpells||[]).indexOf(id)<0)return [];var spell=game.catalogEntry(id);return (spell.classes||[]).indexOf(draft.classChoice)>=0?[Number(spell.level)===0?"cantrips":"class"]:["extra"]}
+    function groupIds(bucket){var list=draft.catalogSpells||[],out=[];for(var i=0;i<list.length;i++)if(spellGroupsFor(list[i]).indexOf(bucket)>=0)out.push(list[i]);return out}
+    function assignSpellGroup(id,bucket){var map=Object.assign({},draft.spellGroups||{}),groups=spellGroupsFor(id).slice();if(groups.indexOf(bucket)<0)groups.push(bucket);map[id]=groups;put("spellGroups",map)}
+    function removeSpellGroup(id,bucket){if(bucket==="class")put("wizardPrepared",(draft.wizardPrepared||[]).filter(function(s){return s!==id}));var map=Object.assign({},draft.spellGroups||{}),groups=spellGroupsFor(id).filter(function(g){return g!==bucket});if(groups.length){map[id]=groups;put("spellGroups",map)}else{var list=(draft.catalogSpells||[]).slice();removeCatalog("catalogSpells",list.indexOf(id))}}
+    function removeCatalog(key,index){var a=(draft[key]||[]).slice();if(index<0||index>=a.length)return;var id=a[index];a.splice(index,1);if(key==="catalogSpells"){var groups=Object.assign({},draft.spellGroups||{});delete groups[id];put("spellGroups",groups);put("wizardPrepared",(draft.wizardPrepared||[]).filter(function(s){return s!==id}))}put(key,a)}
+    function togglePrepared(id){var ids=(draft.wizardPrepared||[]).slice(),index=ids.indexOf(id);if(index<0)ids.push(id);else ids.splice(index,1);put("wizardPrepared",ids)}
+
     function addCounters(text){var current=String(draft.resources||""),rows=current.split("\n"),extra=text.split("\n");for(var i=0;i<extra.length;i++){var name=extra[i].split("|")[0].trim().toLowerCase(),found=false;for(var j=0;j<rows.length;j++)if(rows[j].split("|")[0].trim().toLowerCase()===name)found=true;if(!found)rows.push(extra[i])}put("resources",rows.filter(function(s){return s.trim().length}).join("\n"))}
     function packageOption(kind){var list=(packageData[kind==="class"?"classes":"backgrounds"]||{})[draft[kind==="class"?"classChoice":"background"]]||[];for(var i=0;i<list.length;i++)if(list[i].id===draft[kind+"Package"])return list[i];return ({})}
     function packageTotal(){return Number(packageOption("class").gold||0)+Number(packageOption("background").gold||0)+Number(draft.gold||0)}
     function packageText(option){var a=[];for(var i=0;i<(option.items||[]).length;i++){var r=option.items[i];a.push(r.qty+" × "+game.catalogEntry(r.id).name)}if(option.choice)a.push("Choose "+(option.choice==="holy"?"a holy symbol":option.choice==="gaming"?"a gaming set":option.choice==="instrument"?"a musical instrument":"an Artisan's Tool or musical instrument"));a.push(option.gold+" GP");return a.join(" · ")}
 
-    function put(key,value){if(draft[key]===value)return;var next=Object.assign({},draft);next[key]=value;draft=next}
+    function put(key,value){if(draft[key]===value)return;var next=Object.assign({},draft);if(key==="background"||key==="level"){next.spellGuideStep=0;next.spellGuideDone={};var groups=Object.assign({},draft.spellGroups||{});for(var id in groups){var extra=false;groups[id]=groups[id].filter(function(g){var remove=key==="background"?g.indexOf("feat")===0:g.indexOf("arcanum")===0&&Number(value)<11+2*(Number(g.substring(7))-6);if(remove)extra=true;return !remove});if(extra&&groups[id].indexOf("extra")<0)groups[id].push("extra")}next.spellGroups=groups;if(key==="background")next.magicInitiateAbility=""}next[key]=value;draft=next}
     function nested(key,name,value){var values=Object.assign({},draft[key]||{});if(values[name]===value)return;values[name]=value;put(key,values)}
     function toggleSave(name){var a=(draft.saveProficiencies||[]).slice(),i=a.indexOf(name);if(i<0)a.push(name);else a.splice(i,1);put("saveProficiencies",a)}
     function chooseClass(name){
-        put("classPackage","");put("classPackageChoice","");put("classChoice",name);if(name!=="Custom")put("className",name);else put("className","")
+        if(draft.classChoice&&draft.classChoice!==name){var groups={};for(var i=0;i<(draft.catalogSpells||[]).length;i++)groups[draft.catalogSpells[i]]=["extra"];put("spellGroups",groups);put("wizardPrepared",[])}
+        put("spellGuideStep",0);put("spellGuideDone",{});put("classPackage","");put("classPackageChoice","");put("classChoice",name);if(name!=="Custom")put("className",name);else put("className","")
         var chosen=guide;put("saveProficiencies",(chosen.saves||[]).slice());var armor={light:false,medium:false,heavy:false,shield:false};for(var i=0;i<(chosen.armor||[]).length;i++)armor[chosen.armor[i]]=true
         put("armorTraining",armor);put("weapons",chosen.weapons||"");put("tools",chosen.tools||"");put("features",chosen.features||"")
     }
-    function open(){draft={name:"",className:"Fighter",classChoice:"Fighter",level:"1",species:"",background:"",originNotes:"",languages:"Common",scores:{STR:"10",DEX:"10",CON:"10",INT:"10",WIS:"10",CHA:"10"},saveProficiencies:[],skillRanks:{},armorTraining:{},weapons:"",tools:"",bonus:"2",maxHP:"10",armorClass:"10",initiative:"0",speed:"30",spellAttackBonus:"0",spellSaveDC:"0",gold:"0",features:"",gear:"",spells:"",resources:"",creationNotes:"",catalogItems:[],catalogSpells:[],classPackage:"",backgroundPackage:"",classPackageChoice:"",backgroundPackageChoice:""};chooseClass("Fighter");step=0;error="";visible=true;refreshRequested()}
+    function open(){draft={name:"",className:"Fighter",classChoice:"Fighter",level:"1",species:"",background:"",originNotes:"",languages:"Common",scores:{STR:"10",DEX:"10",CON:"10",INT:"10",WIS:"10",CHA:"10"},saveProficiencies:[],skillRanks:{},armorTraining:{},weapons:"",tools:"",bonus:"2",maxHP:"10",armorClass:"10",initiative:"0",speed:"30",spellAttackBonus:"0",spellSaveDC:"0",gold:"0",features:"",gear:"",spells:"",resources:"",creationNotes:"",catalogItems:[],catalogSpells:[],spellGroups:{},wizardPrepared:[],spellGuideStep:0,spellGuideDone:{},magicInitiateAbility:"",classPackage:"",backgroundPackage:"",classPackageChoice:"",backgroundPackageChoice:""};chooseClass("Fighter");step=0;error="";visible=true;refreshRequested()}
     function close(){Qt.inputMethod.hide();root.forceActiveFocus();visible=false;refreshRequested()}
     function modifier(name){return Math.floor((Number((draft.scores||{})[name]||10)-10)/2)}
     function suggestStats(){var level=Math.max(1,Math.min(20,Number(draft.level)||1)),hit=Number(guide.hitDie||8),con=modifier("CON"),dex=modifier("DEX"),pb=2+Math.floor((level-1)/4);put("maxHP",String(Math.max(1,hit+con)+(level-1)*Math.max(1,hit/2+1+con)));put("bonus",String(pb));put("initiative",String(dex));put("armorClass",String(10+dex+(draft.classChoice==="Barbarian"?con:draft.classChoice==="Monk"?modifier("WIS"):0)));var ab=draft.classChoice==="Wizard"?"INT":["Cleric","Druid","Ranger"].indexOf(draft.classChoice)>=0?"WIS":"CHA";put("spellAttackBonus",String(pb+modifier(ab)));put("spellSaveDC",String(8+pb+modifier(ab)))}
     function validate(){error="";if(step===0){if(!String(draft.name||"").trim())error="Enter a character name.";else if(!String(draft.className||"").trim())error="Enter a custom class name.";else if(!/^\d+$/.test(String(draft.level))||Number(draft.level)<1||Number(draft.level)>20)error="Level must be 1 to 20."}if(step===7){for(var kind of ["class","background"]){var option=packageOption(kind);if(option.choice&&!(draft[kind+"PackageChoice"]||"").length)error="Choose the tool, instrument or holy symbol for the "+kind+" package."}}if(step===2){for(var i=0;i<abilityNames.length;i++){var v=String((draft.scores||{})[abilityNames[i]]);if(!/^\d+$/.test(v)||Number(v)<1||Number(v)>30)error="Ability scores must be whole numbers from 1 to 30."}}return !error.length}
-    function next(){Qt.inputMethod.hide();root.forceActiveFocus();if(!validate())return;if(step<9){step++;refreshRequested()}else if(game.createCharacter(JSON.stringify(draft))){close();created()}else error=game.characterError}
+    function next(){Qt.inputMethod.hide();root.forceActiveFocus();if(!validate())return;if(step===8&&stepLoader.item&&stepLoader.item.advanceMagic&&stepLoader.item.advanceMagic())return;if(step<9){step++;refreshRequested()}else if(game.createCharacter(JSON.stringify(draft))){close();created()}else error=game.characterError}
     onStepChanged:{error="";Qt.inputMethod.hide();if(pages)pages.contentY=0;refreshRequested()}
     Row {id:header;x:20*root.scaleUnit;y:12*root.scaleUnit;width:parent.width-40*root.scaleUnit;height:76*root.scaleUnit;spacing:16*root.scaleUnit
         UiButton {objectName:"creationCancel";label:"CANCEL";width:180*root.scaleUnit;height:parent.height;fontSize:26*root.scaleUnit;onActivated:root.close()}
@@ -52,9 +60,9 @@ Rectangle {
         Loader {id:stepLoader;width:pages.width;active:root.visible;sourceComponent:[identity,origin,scores,skills,training,stats,features,equipment,magic,review][root.step]}
     }
     Row {id:footer;x:24*root.scaleUnit;y:parent.height-height-18*root.scaleUnit;width:parent.width-48*root.scaleUnit;height:78*root.scaleUnit;spacing:20*root.scaleUnit
-        UiButton {objectName:"creationBack";label:"BACK";enabled:root.step>0;width:260*root.scaleUnit;height:parent.height;onActivated:root.step--}
+        UiButton {objectName:"creationBack";label:"BACK";enabled:root.step>0;width:260*root.scaleUnit;height:parent.height;onActivated:{if(root.step===8&&stepLoader.item&&stepLoader.item.backMagic&&stepLoader.item.backMagic())return;root.step--}}
         Text {text:root.game.hasCharacter?"Your current character stays saved.":"No character is saved until Create & Open.";width:parent.width-600*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:24*root.scaleUnit;wrapMode:Text.WordWrap}
-        UiButton {objectName:"creationNext";label:root.step===9?"CREATE & OPEN":"NEXT SECTION";dark:true;width:300*root.scaleUnit;height:parent.height;fontSize:27*root.scaleUnit;onActivated:root.next()}
+        UiButton {objectName:"creationNext";label:root.step===9?"CREATE & OPEN":root.step===8?(stepLoader.item&&stepLoader.item.magicLast?"REVIEW CHARACTER":"NEXT SPELL STEP"):"NEXT SECTION";dark:true;width:300*root.scaleUnit;height:parent.height;fontSize:27*root.scaleUnit;onActivated:root.next()}
     }
     component DraftField: ProfileField {
         property string draftKey:""
@@ -170,22 +178,27 @@ Rectangle {
         UiButton {label:"EQUIPMENT RULES";width:440*root.scaleUnit;height:76*root.scaleUnit;onActivated:root.ruleRequested(88,"Equipment")}
     }}
     Component {id:magic;Column {width:parent.width;spacing:20*root.scaleUnit
-        Hint {text:root.guide.spells}
-        Hint {text:"Base class totals at level "+root.draft.level+": "+root.spellGuide.cantrips+" cantrips · "+root.spellGuide.preparedSpells+" prepared leveled spells. Spellbook spells and always-prepared grants are separate. Open SPELL GUIDE for the steps and suggested slot counters."}
+        readonly property bool magicLast:spellWizard.atEnd
+        function advanceMagic(){if(spellWizard.atEnd){spellWizard.markReviewed();return false}spellWizard.nextStep();return true}
+        function backMagic(){if(spellWizard.stepIndex<=0)return false;spellWizard.previousStep();return true}
+        SpellSetupWizard {id:spellWizard;creator:root;game:root.game;scaleUnit:root.scaleUnit;width:parent.width;onRefreshRequested:{pages.contentY=0;root.refreshRequested()} onPickRequested:function(bucket,cls,minLevel,maxLevel,prompt){root.guidedSpellsRequested(bucket,cls,minLevel,maxLevel,prompt)};onRuleRequested:function(page,heading){root.ruleRequested(page,heading)}}
+        UiButton {objectName:"advancedSpellSetupToggle";label:root.draft.showAdvancedMagic?"HIDE MANUAL SPELLS & COUNTERS":"MANUAL SPELLS & COUNTERS";width:parent.width;height:72*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.put("showAdvancedMagic",!root.draft.showAdvancedMagic)}
+        Column {visible:!!root.draft.showAdvancedMagic;width:parent.width;spacing:20*root.scaleUnit
         Row {spacing:16*root.scaleUnit
-            UiButton {objectName:"creationSpellGuide";label:"SPELL GUIDE";width:350*root.scaleUnit;height:80*root.scaleUnit;onActivated:root.catalogRequested("spell",true)}
-            UiButton {objectName:"creationSpellLibrary";label:"ADD SPELLS FROM LIBRARY";width:720*root.scaleUnit;height:80*root.scaleUnit;onActivated:root.catalogRequested("spell",false)}
+            UiButton {objectName:"creationSpellGuide";label:"FULL CLASS GUIDE";width:350*root.scaleUnit;height:80*root.scaleUnit;onActivated:root.catalogRequested("spell",true)}
+            UiButton {objectName:"creationSpellLibrary";label:"OPEN SPELL LIBRARY";width:720*root.scaleUnit;height:80*root.scaleUnit;onActivated:root.catalogRequested("spell",false)}
         }
         CatalogSelections {selectionKey:"catalogSpells"}
         DraftField {draftKey:"spells";caption:"Spells — one per line: Name | level (0 = cantrip)";multiline:true}
         Hint {text:"Add slot pools and limited features below: Name | maximum | short or long. Example: Level 1 slots | 2 | long. Enter each spell level separately. Warlock Pact slots use short. Other recovery rules can be adjusted manually."}
         DraftField {draftKey:"resources";caption:"Slot / feature counters (one per line)";multiline:true}
         Hint {text:"New characters use manual slot tracking: casting a leveled spell logs it; tap USE on its slot counter separately. Cantrips are at will. After creation, edit spells to set timing, range, duration and concentration. Leave both fields blank if unused."}
+            }
     }}
     Component {id:review;Column {width:parent.width;spacing:24*root.scaleUnit
         Text {text:root.draft.name||"Unnamed character";font.pixelSize:42*root.scaleUnit;font.bold:true}
         Hint {text:root.draft.className+" "+root.draft.level+" · "+(root.draft.species||"Species not specified")+" · "+(root.draft.background||"Background not specified")}
-        Hint {text:"HP "+root.draft.maxHP+"   ·   AC "+root.draft.armorClass+"   ·   Initiative "+root.draft.initiative+"   ·   Speed "+root.draft.speed+" ft\nProficiency +"+root.draft.bonus+"   ·   Starting gold "+root.draft.gold+" GP"}
+        Hint {text:"HP "+root.draft.maxHP+"   ·   AC "+root.draft.armorClass+"   ·   Initiative "+root.draft.initiative+"   ·   Speed "+root.draft.speed+" ft\nProficiency +"+root.draft.bonus+"   ·   Starting gold "+root.packageTotal()+" GP"}
         Hint {text:"Scores: "+root.abilityNames.map(function(n){return n+" "+(root.draft.scores||{})[n]}).join("   ")}
         Hint {text:"Selected class package: "+(root.draft.classPackage||"Manual")+" · Background package: "+(root.draft.backgroundPackage||"Manual")+" · Extra library equipment: "+(root.draft.catalogItems||[]).length+" · Library spells: "+(root.draft.catalogSpells||[]).length}
         Hint {text:"Check your class and origin choices, final ability increases, trained skills and saves, starting equipment, spells and counters. Use BACK to change anything. CREATE & OPEN saves this as a separate character and opens its Sheet."}
