@@ -1307,7 +1307,7 @@ Repeater {
             }
             Text {text:libraryQuery.value.trim().length?"MATCHING HEADINGS (maximum 35)":"TYPE A HEADING TO SEARCH";font.pixelSize:27*scaleUnit;font.bold:true}
             Rectangle {
-                width: parent.width; height: 320*scaleUnit; color:"#eeeeea"; border.width: 2
+                width: parent.width; height: 920*scaleUnit; color:"#eeeeea"; border.width: 2
                 PagedView {
                     id: libraryList
                     onPageTurned: app.requestFullRefresh()
