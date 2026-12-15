@@ -12,7 +12,7 @@ Column {
         UiButton {objectName:"charactersAboutButton";label:"ABOUT / BACKUP";width:260*root.scaleUnit;height:76*root.scaleUnit;fontSize:24*root.scaleUnit;onActivated:root.aboutRequested()}
         UiButton {objectName:"newCharacterButton";label:"NEW CHARACTER";dark:true;width:360*root.scaleUnit;height:76*root.scaleUnit;fontSize:27*root.scaleUnit;onActivated:root.createRequested()}
     }
-    Text {text:"Choose a character to continue. Each character keeps its own sheet, inventory, spells and progress.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit}
+    Text {text:root.game.characters.length?"Choose a character to continue. Each character keeps its own sheet, inventory, spells and progress.":"No characters yet. Tap NEW CHARACTER to begin.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit}
     Text {visible:root.game.characterError.length>0;text:root.game.characterError;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;font.bold:true}
     Grid {objectName:"charactersGrid";width:parent.width;columns:2;columnSpacing:14*root.scaleUnit;rowSpacing:14*root.scaleUnit
         Repeater {model:root.game.characters

@@ -25,9 +25,9 @@ Column {
         }
     }
     Text {text:"BACKUP & IMPORT";font.pixelSize:33*root.scaleUnit;font.bold:true}
-    Text {text:"Active character: "+(root.game.character.name||"Adventurer");width:parent.width;elide:Text.ElideRight;font.pixelSize:29*root.scaleUnit}
+    Text {text:"Active character: "+(root.game.hasCharacter?root.game.character.name:"None yet");width:parent.width;elide:Text.ElideRight;font.pixelSize:29*root.scaleUnit}
     Row {width:parent.width;spacing:18*root.scaleUnit
-        UiButton {objectName:"exportCharacterButton";label:"EXPORT CHARACTER";width:(parent.width-18*root.scaleUnit)/2;height:86*root.scaleUnit;fontSize:28*root.scaleUnit;onActivated:{root.game.exportToFile();root.backupMessage=root.game.lastAction.message||""}}
+        UiButton {objectName:"exportCharacterButton";enabled:root.game.hasCharacter;label:"EXPORT CHARACTER";width:(parent.width-18*root.scaleUnit)/2;height:86*root.scaleUnit;fontSize:28*root.scaleUnit;onActivated:{root.game.exportToFile();root.backupMessage=root.game.lastAction.message||""}}
         UiButton {objectName:"importCharacterButton";label:"IMPORT CHARACTER";width:(parent.width-18*root.scaleUnit)/2;height:86*root.scaleUnit;fontSize:28*root.scaleUnit;onActivated:{root.game.importFromFile();root.backupMessage=root.game.lastAction.message||""}}
     }
     Text {text:"Export saves the active character to /home/root/diceleaf-export.json. To import, place a reDiceable character file at /home/root/diceleaf-import.json. Import replaces the active character; Undo can restore the previous state.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit}

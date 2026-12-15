@@ -43,7 +43,7 @@ Rectangle {
     }
     Row {id:footer;x:24*root.scaleUnit;y:parent.height-height-18*root.scaleUnit;width:parent.width-48*root.scaleUnit;height:78*root.scaleUnit;spacing:20*root.scaleUnit
         UiButton {objectName:"creationBack";label:"BACK";enabled:root.step>0;width:260*root.scaleUnit;height:parent.height;onActivated:root.step--}
-        Text {text:"Your current character stays saved.";width:parent.width-600*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:24*root.scaleUnit;wrapMode:Text.WordWrap}
+        Text {text:root.game.hasCharacter?"Your current character stays saved.":"No character is saved until Create & Open.";width:parent.width-600*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:24*root.scaleUnit;wrapMode:Text.WordWrap}
         UiButton {objectName:"creationNext";label:root.step===9?"CREATE & OPEN":"NEXT SECTION";dark:true;width:300*root.scaleUnit;height:parent.height;fontSize:27*root.scaleUnit;onActivated:root.next()}
     }
     component DraftField: ProfileField {
@@ -134,6 +134,6 @@ Rectangle {
         Hint {text:"HP "+root.draft.maxHP+"   ·   AC "+root.draft.armorClass+"   ·   Initiative "+root.draft.initiative+"   ·   Speed "+root.draft.speed+" ft\nProficiency +"+root.draft.bonus+"   ·   Starting gold "+root.draft.gold+" GP"}
         Hint {text:"Scores: "+root.abilityNames.map(function(n){return n+" "+(root.draft.scores||{})[n]}).join("   ")}
         Hint {text:"Check your class and origin choices, final ability increases, trained skills and saves, starting equipment, spells and counters. Use BACK to change anything. CREATE & OPEN saves this as a separate character and opens its Sheet."}
-        Hint {text:"Your existing characters stay in Characters. Native Notes continues to open the shared Diceleaf Notes notebook. Manual class features and spell-slot counters do not apply their effects automatically."}
+        Hint {text:"Your existing characters stay in Characters. Native Notes continues to open the shared reDiceable notebook. Manual class features and spell-slot counters do not apply their effects automatically."}
     }}
 }

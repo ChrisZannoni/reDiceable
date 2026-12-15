@@ -73,14 +73,16 @@ CharacterState::CharacterState(QObject *parent) : QObject(parent)
     QDir().mkpath(folder);
     m_path = folder + "/character.json";
 
+    bool loadedCharacter=false;
     QFile file(m_path);
-    if (!file.open(QIODevice::ReadOnly)) {
-        file.setFileName(":/data/default-character.json");
-        file.open(QIODevice::ReadOnly);
+    if(file.open(QIODevice::ReadOnly)){
+        auto saved=QJsonDocument::fromJson(file.readAll()).object();
+        if(!saved.value("name").toString().trimmed().isEmpty() && saved.value("abilities").toArray().size()==6){m_data=saved;loadedCharacter=true;}
     }
-    if (file.isOpen()) {
-        const QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
-        if (doc.isObject()) m_data = doc.object();
+    if(!loadedCharacter){
+        QFile defaults(":/data/default-character.json");
+        if(defaults.open(QIODevice::ReadOnly))m_data=QJsonDocument::fromJson(defaults.readAll()).object();
+        m_data.remove("characterId");
     }
     // Old page-text indexes caused mixed-column snippets and irrelevant hits.
     // Prefer the bundled heading index whenever a saved SRD index is legacy.
@@ -123,9 +125,9 @@ CharacterState::CharacterState(QObject *parent) : QObject(parent)
         m_data["profileReferenceVersion"]=1;
     }
     m_actionState=m_data;
-    if(QUuid(m_data.value("characterId").toString()).isNull())m_data["characterId"]=QUuid::createUuid().toString(QUuid::WithoutBraces);
+    if(loadedCharacter && QUuid(m_data.value("characterId").toString()).isNull())m_data["characterId"]=QUuid::createUuid().toString(QUuid::WithoutBraces);
     m_actionState=m_data;
-    save();
+    if(loadedCharacter)save();
 }
 
 // Keep equipment rules as a single source of truth for the native UI.
@@ -618,19 +620,25 @@ void CharacterState::rollEquipmentLightDamage(int index)
 }
 
 QString CharacterState::savePath() const { return m_path; }
-bool CharacterState::openNativeNotes() {
-    flushInk();
-    QString documentId;
-    QDir library("/home/root/.local/share/remarkable/xochitl");
+QString CharacterState::nativeNotebookId(const QString &title) const
+{
+    QDir library(qEnvironmentVariable("REDICEABLE_NOTEBOOK_DIR","/home/root/.local/share/remarkable/xochitl"));
     for(const auto &name:library.entryList({"*.metadata"},QDir::Files)){
         QFile file(library.filePath(name));if(!file.open(QIODevice::ReadOnly))continue;
         auto meta=QJsonDocument::fromJson(file.readAll()).object();
-        if(meta.value("visibleName").toString()!="Diceleaf Notes" || meta.value("deleted").toBool() || meta.value("parent").toString()=="trash")continue;
+        if(meta.value("visibleName").toString()!=title || meta.value("deleted").toBool() || meta.value("parent").toString()=="trash")continue;
         QString id=name.left(name.size()-9);
         QFile content(library.filePath(id+".content"));if(!content.open(QIODevice::ReadOnly))continue;
-        if(QJsonDocument::fromJson(content.readAll()).object().value("fileType").toString()!="notebook")continue;
-        documentId=id;break;
+        if(QJsonDocument::fromJson(content.readAll()).object().value("fileType").toString()=="notebook")return id;
     }
+    return {};
+}
+bool CharacterState::nativeNotebookExists() const { return !nativeNotebookId("reDiceable").isEmpty(); }
+bool CharacterState::legacyNativeNotebookExists() const { return !nativeNotebookId("Diceleaf Notes").isEmpty(); }
+bool CharacterState::openNativeNotes(bool legacy) {
+    flushInk();
+    const QString documentId=nativeNotebookId(legacy?"Diceleaf Notes":"reDiceable");
+    if(legacy && documentId.isEmpty()){finish("The earlier notebook was not found. Rename your notebook to reDiceable and try Notes again.");return false;}
     QList<QObject *> pending;
     for(auto window:QGuiApplication::allWindows())if(auto quick=qobject_cast<QQuickWindow *>(window))pending.append(quick->contentItem());
     QSet<QObject *> seen;
@@ -640,7 +648,7 @@ bool CharacterState::openNativeNotes() {
         if(!QString(object->metaObject()->className()).startsWith("Navigator_QML"))continue;
         QString script;
         if(documentId.isEmpty()){
-            script="windowNavigator.open('library-ui/window/create-notebook', { currentFolderId: explorer.currentFolderId, onCreated: (id) => { windowNavigator.open('legacydevice/window/main', {documentId:id}); }, openedFrom: 'Diceleaf' })";
+            script="windowNavigator.open('library-ui/window/create-notebook', { currentFolderId: explorer.currentFolderId, onCreated: (id) => { windowNavigator.open('legacydevice/window/main', {documentId:id}); }, openedFrom: 'reDiceable' })";
         } else {
             const QString quoted=QString::fromUtf8(QJsonDocument(QJsonArray{documentId}).toJson(QJsonDocument::Compact));
             script="windowNavigator.open('legacydevice/window/main', {documentId: "+quoted+"[0]})";
@@ -704,7 +712,7 @@ bool CharacterState::activateCharacter(const QJsonObject &data)
 {
     if(!save())return false; // Commit pending rolls, coins and ink to the character being left.
     const auto previous=m_data;m_data=data;normalizeEquipment(false);m_data["turn"]=turnState(m_data);
-    if(!save()){m_data=previous;return false;}
+    if(!save()){m_data=previous;emit charactersChanged();return false;}
     m_inkSaveTimer.stop();m_currencySaveTimer.stop();m_rollSaveTimer.stop();m_inkPending=false;
     m_undoStates.clear();m_actionState=m_data;m_characterError.clear();
     emit undoChanged();emit changed();emit charactersChanged();emit characterSwitched();return true;
@@ -879,6 +887,7 @@ int CharacterState::referencePage(const QString &name,const QString &kind) const
 
 bool CharacterState::save()
 {
+    if(!hasCharacter())return true;
     m_rollSaveTimer.stop();
     const QString id=activeCharacterId();
     if(QUuid(id).isNull())return characterFailure("Character has no valid identifier.");
@@ -1274,6 +1283,10 @@ bool CharacterState::importFromFile()
     const QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &error);
     if (!doc.isObject() || !doc.object().contains("name") || !doc.object().value("abilities").isArray()) {
         finish("Import failed: expected complete Diceleaf character JSON"); return false;
+    }
+    if(!hasCharacter()){
+        auto imported=doc.object();imported["characterId"]=QUuid::createUuid().toString(QUuid::WithoutBraces);imported["log"]="Character imported successfully";
+        return activateCharacter(imported);
     }
     const QString activeId=activeCharacterId();
     m_data = doc.object();m_data["characterId"]=activeId;

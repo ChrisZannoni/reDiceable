@@ -14,6 +14,7 @@ class CharacterState : public QObject
     Q_PROPERTY(QVariantMap character READ character NOTIFY changed)
     Q_PROPERTY(QVariantList featureEntries READ featureEntries NOTIFY changed)
     Q_PROPERTY(QVariantList characters READ characters NOTIFY charactersChanged)
+    Q_PROPERTY(bool hasCharacter READ hasCharacter NOTIFY charactersChanged)
     Q_PROPERTY(QString activeCharacterId READ activeCharacterId NOTIFY charactersChanged)
     Q_PROPERTY(QString characterError READ characterError NOTIFY charactersChanged)
     Q_PROPERTY(QVariantList creationClasses READ creationClasses CONSTANT)
@@ -34,6 +35,7 @@ public:
     Q_INVOKABLE int referencePage(const QString &name, const QString &kind) const;
     QVariantList featureEntries() const;
     QVariantList characters() const;
+    bool hasCharacter() const { return !activeCharacterId().isEmpty(); }
     QString activeCharacterId() const { return m_data.value("characterId").toString(); }
     QString characterError() const { return m_characterError; }
     QVariantList creationClasses() const { return m_creationClasses.toVariantList(); }
@@ -48,7 +50,9 @@ public:
     Q_INVOKABLE void setCarryingSettings(double multiplier, double extraWeight, bool useCustomLimit, double customLimit, bool includeCoins);
     Q_INVOKABLE void adjustCurrency(const QString &coin, int delta);
     Q_INVOKABLE void inspectNativeNotes();
-    Q_INVOKABLE bool openNativeNotes();
+    Q_INVOKABLE bool nativeNotebookExists() const;
+    Q_INVOKABLE bool legacyNativeNotebookExists() const;
+    Q_INVOKABLE bool openNativeNotes(bool legacy = false);
     QVariantMap character() const { return m_data.toVariantMap(); }
     QString savePath() const;
     QVariantList library() const { return m_library.toVariantList(); }
@@ -149,6 +153,7 @@ private:
     bool save();
     bool activateCharacter(const QJsonObject &data);
     bool characterFailure(const QString &message);
+    QString nativeNotebookId(const QString &title) const;
     void normalizeEquipment(bool legacy);
     void refreshArmorClass();
     int equippedWeaponHit(const QJsonObject &item) const;

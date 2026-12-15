@@ -13,7 +13,7 @@ An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a com
 - Spells, manual slot/feature counters, features and traits, training, and background details.
 - Automatic dice or Roll Your Own Dice instructions, roll feedback, and Undo for the last three actions in a session.
 - A searchable offline SRD library with full-page and enlarged column reading.
-- Native reMarkable handwriting through a dedicated **Diceleaf Notes** notebook, plus a separate Old Notes page for legacy notes.
+- Native reMarkable handwriting through a dedicated **reDiceable** notebook, plus a separate Old Notes page for legacy notes.
 - About/Backup with character JSON export/import and a repository QR code.
 
 Character creation provides class-specific prompts and original SRD page links. Final choices and values are manual. New characters log leveled spell casts; their slot counters are used separately. Class features and condition markers do not automatically apply all game effects. Higher starting levels require reviewing each intervening class/subclass choice.
@@ -22,7 +22,7 @@ Character creation provides class-specific prompts and original SRD page links. 
 
 Developed and tested on **reMarkable 2 with software 3.29.2.1**, using an existing **Xovi + AppLoad** installation. This is a community application, not an official reMarkable application. Other tablet models, firmware versions and launcher setups have not been verified.
 
-The repository contains source and the SRD reference PDF. It does not contain a firmware image, the proprietary SDK, preinstalled launcher components, personal saves, reference photographs, private backups, or native notebook contents. A neutral Sample Adventurer is included for first launch; create your own character from **… → Characters**.
+The repository contains source and the SRD reference PDF. It does not contain a firmware image, the proprietary SDK, preinstalled launcher components, personal saves, reference photographs, private backups, or native notebook contents. First launch opens an empty **Characters** screen. No sample character is saved automatically; choose **New Character** to begin.
 
 ## Build
 
@@ -72,7 +72,7 @@ Open **… → Characters** to switch characters or start the creation flow. Cha
 
 The compatibility data directory is `/home/root/.local/share/Diceleaf/Diceleaf/`. `character.json` is the active character and `characters/<UUID>.json` holds each saved character. Switching saves pending changes and clears the session Undo history. Character names may be duplicated; IDs identify their saves.
 
-**Notes** opens the native reMarkable writing interface. On first use, create a notebook named exactly **Diceleaf Notes**. Subsequent uses find it by name. This native notebook is shared across characters and is not part of the app's JSON export. Close it and reopen reDiceable from AppLoad to return to the app.
+**Notes** opens the native reMarkable writing interface. The first-use prompt explains how to create a notebook named exactly **reDiceable**. The app detects that notebook by name and skips the prompt once it exists. If you used the earlier **Diceleaf Notes** notebook, rename it to **reDiceable**; the setup prompt can open the earlier notebook for you. This native notebook is shared across characters and is not part of the app's JSON export. Close it and reopen reDiceable from AppLoad to return to the app.
 
 About/Backup exports the active character to `/home/root/diceleaf-export.json`. To import, place a complete character file at `/home/root/diceleaf-import.json`, then use Import Character. Import replaces the active character while retaining its ID. To back up all app characters, separately copy the compatibility data directory. Native notebooks should be backed up using your normal reMarkable workflow.
 
@@ -81,7 +81,7 @@ About/Backup exports the active character to `/home/root/diceleaf-export.json`. 
 The build provides:
 
 - `diceleaf-navigation-tests`: all thirteen UI pages and whole-block pagination.
-- `diceleaf-character-tests`: neutral starter migration, creation validation and class guidance, character switching, independent data and Undo, restart persistence, standalone Characters header, About navigation, and Old Notes separation.
+- `diceleaf-character-tests`: empty first-run startup, notebook setup/detection, creation validation and class guidance, character switching, independent data and Undo, restart persistence, standalone Characters header, About navigation, and Old Notes separation.
 - `diceleaf-input-tests`: legacy pen input and paginated navigation checks.
 - `diceleaf-appload-probe`: a load check against the installed app and current active character.
 

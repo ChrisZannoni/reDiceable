@@ -23,7 +23,7 @@ Rectangle {
     Connections {
         target: game
         function onCharacterSwitched() {
-            app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;app.inkDetails=false;app.inkIndex=0;app.navigate(0)
+            app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();app.inkDetails=false;app.inkIndex=0;app.navigate(0)
         }
         function onChanged() {
             var roll=game.character.lastRoll
@@ -31,7 +31,7 @@ Rectangle {
         }
     }
     function dismissKeyboard() { app.forceActiveFocus(); Qt.inputMethod.hide() }
-    Component.onCompleted: requestFullRefresh()
+    Component.onCompleted: {page=game.hasCharacter?0:11;requestFullRefresh()}
     Timer { id: refreshTimer; objectName:"ghostRefreshTimer"; interval: 160; onTriggered: app.clearGhosting() }
     onPageChanged: { moreOpen=false; repaintPaper=!repaintPaper; dismissKeyboard(); requestFullRefresh() }
     onInkIndexChanged: requestFullRefresh()
@@ -61,6 +61,8 @@ Rectangle {
     ProfileEditor {id:profileEditor;anchors.fill:parent;z:96;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     ProfileDetails {id:profileDetails;anchors.fill:parent;z:94;scaleUnit:app.scaleUnit;onEditRequested:function(kind,title,fields,index){profileEditor.openEditor(kind,title,fields,index)} onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     CharacterCreator {id:characterCreator;anchors.fill:parent;z:98;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()} onRuleRequested:function(page,heading){ruleReader.show(page,heading,"")} onCreated:app.navigate(0)}
+    NotesSetup {id:notesSetup;anchors.fill:parent;z:99;game:app.game;scaleUnit:app.scaleUnit;onOpened:app.close();onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
+    function openNotes(){dismissKeyboard();if(game.nativeNotebookExists()){if(game.openNativeNotes())app.close()}else notesSetup.open()}
     property real scaleUnit: Math.max(0.55, Math.min(width / 1404, height / 1872))
     property real pad: 36 * scaleUnit
     property var c: game.character
@@ -268,8 +270,7 @@ Rectangle {
                 fontSize: 22 * scaleUnit
                 onActivated: {
                     if (app.tabPages[index] === 7) {
-                        app.dismissKeyboard()
-                        if(game.openNativeNotes()) app.close()
+                        app.openNotes()
                         return
                     }
                     app.navigate(app.tabPages[index])
@@ -407,7 +408,7 @@ Rectangle {
                 width:parent.width;spacing:6*scaleUnit
                 Row {
                     width:parent.width;height:36*scaleUnit;spacing:12*scaleUnit
-                    Text {text:"CONDITIONS";width:parent.width-132*scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.bold:true;font.pixelSize:29*scaleUnit}
+                    Text {objectName:"conditionsHeading";text:"CONDITIONS";width:implicitWidth;height:parent.height;verticalAlignment:Text.AlignVCenter;font.bold:true;font.pixelSize:29*scaleUnit}
                     UiButton {objectName:"editConditionsButton";label:"EDIT";width:120*scaleUnit;height:parent.height;fontSize:22*scaleUnit;onActivated:conditionsPopup.open()}
                 }
                 Text {objectName:"conditionsSummary";text:(c.activeConditions||[]).join(", ")||"None";width:parent.width;elide:Text.ElideRight;font.pixelSize:24*scaleUnit}

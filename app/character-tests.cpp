@@ -14,13 +14,33 @@
 #include <functional>
 static QVariant variant(QVariant value){return value.metaType().id()==qMetaTypeId<QJSValue>()?value.value<QJSValue>().toVariant():value;}
 int main(int argc,char **argv){
- QGuiApplication app(argc,argv);QTemporaryDir folder;qputenv("DICELEAF_DATA_DIR",folder.path().toUtf8());
+ QGuiApplication app(argc,argv);QTemporaryDir folder,notebooks;qputenv("DICELEAF_DATA_DIR",folder.path().toUtf8());qputenv("REDICEABLE_NOTEBOOK_DIR",notebooks.path().toUtf8());
  QResource::registerResource("/home/root/xovi/exthome/appload/diceleaf/resources.rcc");QQmlEngine engine;bool warnings=false;
  QObject::connect(&engine,&QQmlEngine::warnings,&engine,[&](const QList<QQmlError>& errors){warnings=true;qWarning()<<errors;});
  QQmlComponent component(&engine,QUrl("qrc:/diceleaf-appload/Main.qml"));auto root=qobject_cast<QQuickItem *>(component.create());if(!root){qCritical()<<component.errors();return 1;}
  QQuickWindow window;window.resize(1404,1872);root->setParentItem(window.contentItem());root->setSize({1404,1872});
  QQmlComponent stub(&engine);stub.setData("import QtQml; QtObject { function refresh() {} }",QUrl());auto refresh=stub.create();root->setProperty("refreshService",QVariant::fromValue(refresh));window.show();QTest::qWait(120);
  auto game=root->property("game").value<QObject *>();if(!game)return 2;
+ if(game->property("hasCharacter").toBool()||!game->property("characters").toList().isEmpty()||root->property("page").toInt()!=11||QFile::exists(folder.path()+"/character.json"))return 40;
+ QMetaObject::invokeMethod(root->findChild<QObject *>("charactersAboutButton"),"activated");QTest::qWait(80);
+ if(root->findChild<QObject *>("exportCharacterButton")->property("enabled").toBool())return 41;
+ QMetaObject::invokeMethod(root->findChild<QObject *>("aboutBackButton"),"activated");
+ delete root;root=qobject_cast<QQuickItem *>(component.create());if(!root)return 42;
+ root->setParentItem(window.contentItem());root->setSize({1404,1872});root->setProperty("refreshService",QVariant::fromValue(stub.create()));QTest::qWait(100);game=root->property("game").value<QObject *>();
+ if(game->property("hasCharacter").toBool()||!game->property("characters").toList().isEmpty()||root->property("page").toInt()!=11)return 43;
+ auto notebook=[&](QString id,QString title,QString kind,bool deleted=false){QFile meta(notebooks.path()+"/"+id+".metadata");meta.open(QIODevice::WriteOnly);meta.write(QJsonDocument(QJsonObject{{"visibleName",title},{"deleted",deleted},{"parent",""}}).toJson());meta.close();QFile content(notebooks.path()+"/"+id+".content");content.open(QIODevice::WriteOnly);content.write(QJsonDocument(QJsonObject{{"fileType",kind}}).toJson());};
+ notebook("other","Other notebook","notebook");notebook("deleted","reDiceable","notebook",true);notebook("pdf","reDiceable","pdf");
+ bool found=true;QMetaObject::invokeMethod(game,"nativeNotebookExists",Q_RETURN_ARG(bool,found));if(found)return 44;
+ QMetaObject::invokeMethod(root,"openNotes");QTest::qWait(80);auto setup=root->findChild<QObject *>("notesSetup");if(!setup->property("visible").toBool()||root->findChild<QObject *>("notesNotebookName")->property("text").toString()!="reDiceable")return 45;
+ window.grabWindow().save("/home/root/apps/diceleaf/notes-setup.png");
+ QMetaObject::invokeMethod(root->findChild<QObject *>("notesSetupCancel"),"activated");if(setup->property("visible").toBool()||QFile::exists(folder.path()+"/character.json"))return 46;
+ notebook("legacy","Diceleaf Notes","notebook");QMetaObject::invokeMethod(root,"openNotes");QTest::qWait(60);if(!root->findChild<QObject *>("openLegacyNotebook")->property("visible").toBool())return 47;
+ QMetaObject::invokeMethod(root->findChild<QObject *>("notesSetupCancel"),"activated");notebook("legacy","reDiceable","notebook");
+ QMetaObject::invokeMethod(game,"nativeNotebookExists",Q_RETURN_ARG(bool,found));if(!found)return 48;
+ QMetaObject::invokeMethod(game,"legacyNativeNotebookExists",Q_RETURN_ARG(bool,found));if(found)return 49;
+ bool madeOriginal=false;QMetaObject::invokeMethod(game,"createCharacter",Q_RETURN_ARG(bool,madeOriginal),Q_ARG(QString,QString("{\"name\":\"Original Tester\",\"className\":\"Fighter\"}")));
+ if(!madeOriginal||!game->property("hasCharacter").toBool()||root->property("page").toInt()!=0)return 50;
+ qInfo()<<"PASS: empty/reopened installs start on Characters without a phantom save; Notes setup, deleted/PDF exclusion and renamed notebook detection";
  const QString originalId=game->property("activeCharacterId").toString();if(originalId.isEmpty()||game->property("characters").toList().size()!=1)return 3;
  QMetaObject::invokeMethod(game,"adjustCurrency",Q_ARG(QString,QString("GP")),Q_ARG(int,7));
  QMetaObject::invokeMethod(game,"rollD20",Q_ARG(int,5),Q_ARG(int,0));
