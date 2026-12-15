@@ -23,7 +23,7 @@ Rectangle {
     Connections {
         target: game
         function onCharacterSwitched() {
-            restWizard.close();exhaustionPopup.close();app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();catalogPicker.close();addEntryPopup.close();app.inkIndex=0;app.navigate(game.hasCharacter?0:11)
+            proficiencyPopup.close();restWizard.close();exhaustionPopup.close();app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();catalogPicker.close();addEntryPopup.close();app.inkIndex=0;app.navigate(game.hasCharacter?0:11)
         }
         function onChanged() {
             var roll=game.character.lastRoll
@@ -55,6 +55,7 @@ Rectangle {
     ArmorTrainingPopup {id:armorTrainingPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     CarryPopup {id:carryPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     HpPopup {id:hpPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
+    ProficiencyPopup {id:proficiencyPopup;anchors.fill:parent;z:97;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:app.requestFullRefresh()}
     RestWizard {id:restWizard;anchors.fill:parent;z:97;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:app.requestFullRefresh();onRuleRequested:function(page,heading){ruleReader.show(page,heading,"")}}
     ExhaustionPopup {id:exhaustionPopup;anchors.fill:parent;z:95;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:app.requestFullRefresh()}
     ConditionsPopup {id:conditionsPopup;onExhaustionRequested:exhaustionPopup.open();anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
@@ -1185,9 +1186,10 @@ Repeater {
                     UiButton {label:"+";width:120*scaleUnit;height:65*scaleUnit;onActivated:game.setAbility(index,modelData.score+1)}
                 }
             }
+            UiButton {objectName:"levelProficiencyButton";label:"PROFICIENCY +"+Number(c.proficiencyBonus||0)+(c.proficiencyOverride?" · OVERRIDE":" · AUTOMATIC")+" · EDIT";width:parent.width;height:72*scaleUnit;fontSize:27*scaleUnit;onActivated:proficiencyPopup.open()}
             Text {text:"STATS · ENTER A VALUE AND SAVE";font.pixelSize:31*scaleUnit;font.bold:true}
             Repeater {
-                model:[{k:"maxHP",label:"Max HP"},{k:"armorClass",label:"Armor Class"},{k:"speed",label:"Speed (ft)"},{k:"proficiencyBonus",label:"Proficiency"},{k:"spellSaveDC",label:"Spell Save DC"},{k:"spellAttackBonus",label:"Spell Attack"},{k:"pactLevel",label:"Pact Slot Level"},{k:"pactMax",label:"Pact Slot Count"}]
+                model:[{k:"maxHP",label:"Max HP"},{k:"armorClass",label:"Armor Class"},{k:"speed",label:"Speed (ft)"},{k:"spellSaveDC",label:"Spell Save DC"},{k:"spellAttackBonus",label:"Spell Attack"},{k:"pactLevel",label:"Pact Slot Level"},{k:"pactMax",label:"Pact Slot Count"}]
                 Row {visible:!c.genericCharacter||["pactLevel","pactMax"].indexOf(modelData.k)<0;spacing:15*scaleUnit
                     Text {text:modelData.label;width:430*scaleUnit;font.pixelSize:27*scaleUnit;verticalAlignment:Text.AlignVCenter}
                     EditLine {id:statField;caption:"";width:190*scaleUnit;textScale:scaleUnit;value:""+(c[modelData.k]||0)}
@@ -1314,7 +1316,7 @@ Repeater {
     Component {id:trainingPage
         TrainingPage {game:app.game;scaleUnit:app.scaleUnit
             onEditRequested:function(kind,title,fields,index){profileEditor.openEditor(kind,title,fields,index)}
-            onArmorEditRequested:armorTrainingPopup.open()
+            onArmorEditRequested:armorTrainingPopup.open();onProficiencyRequested:proficiencyPopup.open()
         }
     }
     Component {id:backgroundPage

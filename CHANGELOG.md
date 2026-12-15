@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1
+
+- Proficiency bonus now follows total character level automatically, including direct and guided leveling, creation, import and character switching.
+- Added an explicit special-rules override in Proficiencies & Training and the Level Up editor, with a return to automatic mode. Overrides persist per character and support Undo.
+- Proficient skills, Expertise, trained saves, equipment attacks and recorded spell attack/DC totals follow proficiency changes while retaining other entered adjustments. Unlinked custom attack totals stay manual.
+- Added skill/save training controls and review markers for ambiguous legacy totals; character creation uses automatic proficiency unless an override is explicitly selected.
+
 ## 1.2.0
 
 - Guided Short / Long Rest review: confirm eligibility, stage healing, review counters, make class choices, then apply as one undoable action. Cancel leaves the character unchanged.

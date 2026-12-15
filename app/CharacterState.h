@@ -98,6 +98,9 @@ public:
     Q_INVOKABLE void setCurrency(const QString &coin, int qty);
     Q_INVOKABLE void upsertSpell(int index, const QString &name, int level, const QString &time, const QString &range, const QString &duration, const QString &source, const QString &casting, bool concentration);
     Q_INVOKABLE void deleteSpell(int index);
+    Q_INVOKABLE bool setProficiencyOverride(bool enabled, int value);
+    Q_INVOKABLE bool setSkillTraining(int index, int rank);
+    Q_INVOKABLE bool setSaveTraining(int index, bool proficient);
     Q_INVOKABLE void setLevel(int level);
     Q_INVOKABLE void setStat(const QString &key, int value);
     Q_INVOKABLE void setAbility(int index, int score);
@@ -200,6 +203,8 @@ private:
     QJsonArray m_creationClasses;
     QJsonObject m_restDraft, m_restSnapshot;
     QString m_restError;
+    int multiclassLevel(const QString &identity) const;
+    void normalizeProficiency();
     void normalizeRecoveryState();
     QJsonObject buildRestResult(const QJsonObject &choices, QString &error) const;
     bool restFailure(const QString &error);

@@ -44,7 +44,7 @@ QVariantList CharacterState::levelSteps(int level) const {
         .arg(level==1?"Start with":"Add").arg(die).arg(level==1?"At level 1, HP is the maximum hit-die value + CON (minimum 1).":QString("Gain 1d%1 + CON HP (minimum 1), or the fixed %2 + CON.").arg(die).arg(die/2+1)).arg(con).arg(qMax(1,(level==1?die:die/2+1)+con)):
         "Use your class's Hit Die and HP rules. Enter the HP increase manually, including any retroactive adjustment from a changed Constitution modifier.");
     int proficiency=2+(level-1)/4;
-    step("prof","Proficiency and derived bonuses",QString("Proficiency bonus at this character level is +%1. Update it if it changed. Check saving throws, trained skills, attack bonuses and spell save DCs. New characters' trained skills/saves follow the entered proficiency bonus; other custom bonuses still need review.").arg(proficiency));
+    step("prof","Proficiency and derived bonuses",QString("Proficiency bonus at this character level is +%1. It follows your saved total character level automatically unless an override is enabled. Trained skills, saves, equipment attacks and recorded spellcasting totals follow changes; custom attack totals remain manual.").arg(proficiency));
     step("features","Class features",features.isEmpty()?"Review the chosen class's rules for new or improved features at this level. Add the appropriate entries in Features & Traits.":features+". Add or update these in Features & Traits. For a Subclass feature entry, use the separate subclass step. Open CLASS RULES for the complete effects and choices.");
     QStringList totals;for(auto metric:row.value("metrics").toArray()){auto m=metric.toObject();totals.append(m.value("name").toString()+": "+m.value("value").toString());}
     if(!totals.isEmpty()){
@@ -86,7 +86,7 @@ QVariantList CharacterState::levelSteps(int level) const {
         else body="Choose your subclass if this level grants it, or apply your chosen subclass's new benefits. The SRD subclass button offers a detailed reference option; leave My subclass / manual selected for other subclasses and follow their own rules.";
         step("subclass","Subclass features and spells",body);
     }
-    step("review","Review changes before finishing","Verify HP, Hit Dice, proficiency, features, feats, attacks, resource maxima, spells and slots. Mark every checklist step only after making its changes. Finish changes the level number only; it does not grant or apply the other benefits automatically.");
+    step("review","Review changes before finishing","Verify HP, Hit Dice, proficiency, features, feats, attacks, resource maxima, spells and slots. Mark every checklist step only after making its changes. Finish updates level and automatic proficiency; it does not grant or apply the other benefits automatically.");
     return result;
 }
 bool CharacterState::canFinishGuidedLevel(int level) const {

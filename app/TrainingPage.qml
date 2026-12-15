@@ -9,13 +9,14 @@ Column {
     spacing:14*scaleUnit
     signal editRequested(string kind,string title,var fields,int index)
     signal armorEditRequested()
-    function fields(){return [{key:"bonus",label:"Proficiency bonus",value:character.proficiencyBonus||0},{key:"weapons",label:"Weapon proficiencies",multiline:true,value:proficiencies.weapons||""},{key:"tools",label:"Tool proficiencies",multiline:true,value:proficiencies.tools||""},{key:"languages",label:"Languages",multiline:true,value:proficiencies.languages||""}]}
+    signal proficiencyRequested()
+    function fields(){return [{key:"weapons",label:"Weapon proficiencies",multiline:true,value:proficiencies.weapons||""},{key:"tools",label:"Tool proficiencies",multiline:true,value:proficiencies.tools||""},{key:"languages",label:"Languages",multiline:true,value:proficiencies.languages||""}]}
     function armorText(){var t=character.armorTraining||{},out=[];if(t.light)out.push("Light Armor");if(t.medium)out.push("Medium Armor");if(t.heavy)out.push("Heavy Armor");if(t.shield)out.push("Shields");return out.join(", ")||"None"}
     Text {text:"PROFICIENCIES & TRAINING";font.pixelSize:36*root.scaleUnit;font.bold:true}
     Rectangle {width:parent.width;height:104*root.scaleUnit;color:"white";radius:9*root.scaleUnit;border.color:"#222";border.width:2
         Row {anchors.fill:parent;anchors.margins:16*root.scaleUnit;spacing:16*root.scaleUnit
-            Text {text:"PROFICIENCY BONUS  +"+root.character.proficiencyBonus;width:parent.width-216*root.scaleUnit;height:parent.height;font.pixelSize:40*root.scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter}
-            UiButton {objectName:"editProficiencies";label:"EDIT";width:200*root.scaleUnit;height:parent.height;onActivated:root.editRequested("proficiencies","Proficiencies & Training",root.fields(),-1)}
+            Text {text:"PROFICIENCY +"+root.character.proficiencyBonus+(root.character.proficiencyOverride?" · OVERRIDE":" · AUTO");width:parent.width-216*root.scaleUnit;height:parent.height;font.pixelSize:40*root.scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter}
+            UiButton {objectName:"editProficiencies";label:"EDIT";width:200*root.scaleUnit;height:parent.height;onActivated:root.proficiencyRequested()}
         }
     }
     Grid {objectName:"trainingGrid";width:parent.width;columns:2;columnSpacing:12*root.scaleUnit;rowSpacing:12*root.scaleUnit

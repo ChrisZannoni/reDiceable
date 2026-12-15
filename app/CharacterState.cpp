@@ -189,6 +189,7 @@ static QJsonObject weaponRule(const QString &name)
 }
 void CharacterState::refreshArmorClass()
 {
+    normalizeProficiency();
     normalizeRecoveryState();
     const QJsonObject tr=m_data.value("armorTraining").toObject();
     const int dex=abilityModifier(m_data,"DEX");
@@ -769,11 +770,11 @@ bool CharacterState::createCharacter(const QString &json)
         if(!valid||value<minimum||value>maximum)problem=QString("%1 must be a whole number from %2 to %3.").arg(key).arg(minimum).arg(maximum);
         return value;
     };
-    int level=integer(draft,"level",1,20,1),bonus=integer(draft,"bonus",0,20,2+(level-1)/4);
+    int level=integer(draft,"level",1,20,1),bonus=draft["proficiencyOverride"].toBool()?integer(draft,"bonus",0,20,2+(level-1)/4):2+(level-1)/4;
     QJsonObject data{{"characterId",QUuid::createUuid().toString(QUuid::WithoutBraces)},{"genericCharacter",true},{"profileReferenceVersion",1},
         {"name",name},{"className",className},{"classLevel",className+" "+QString::number(level)},{"level",level},
         {"species",draft["species"].toString().trimmed().left(160)},{"background",draft["background"].toString().trimmed().left(160)},
-        {"proficiencyBonus",bonus},{"maxHP",integer(draft,"maxHP",1,9999,10)},{"speed",integer(draft,"speed",0,999,30)},
+        {"proficiencyBonus",bonus},{"proficiencyOverride",draft["proficiencyOverride"].toBool()},{"proficiencyOverrideValue",bonus},{"maxHP",integer(draft,"maxHP",1,9999,10)},{"speed",integer(draft,"speed",0,999,30)},
         {"initiative",integer(draft,"initiative",-99,99,0)},{"spellAttackBonus",integer(draft,"spellAttackBonus",-99,99,0)},
         {"spellSaveDC",integer(draft,"spellSaveDC",0,99,8)},{"pactLevel",0},{"pactMax",0},{"pactUsed",0},
         {"hitDiceNeedsReview",false},{"exhaustion",0},{"tempHP",0},{"deathSuccesses",0},{"deathFailures",0},{"concentration",""},{"manualDice",false},
@@ -864,7 +865,7 @@ bool CharacterState::saveProfileSection(const QString &section,const QString &js
     if(section=="identity"){
         const QString name=incoming.value("name").toString().trimmed(),identity=incoming.value("classLevel").toString().trimmed();
         if(name.isEmpty()||identity.isEmpty()||name.size()>100||identity.size()>100){finish("Enter a character name and class/level (up to 100 characters each)");return false;}
-        auto match=QRegularExpression("(\\d+)$").match(identity);int level=match.hasMatch()?match.captured(1).toInt():m_data.value("level").toInt(1);
+        auto match=QRegularExpression("(\\d+)$").match(identity);int level=match.hasMatch()?match.captured(1).toInt():m_data.value("level").toInt(1);if(multiclassLevel(identity)>0)level=multiclassLevel(identity);
         if(level<1||level>20){finish("Level must be from 1 to 20");return false;}
         QString label=identity;if(!match.hasMatch())label+=" "+QString::number(level);
         if(label!=m_data.value("classLevel").toString()){
@@ -881,13 +882,13 @@ bool CharacterState::saveProfileSection(const QString &section,const QString &js
         m_data["backgroundDetails"]=details;m_data["background"]=details["background"];
     }else if(section=="proficiencies"){
         auto details=m_data.value("proficiencies").toObject();for(const auto &key:{QString("weapons"),QString("tools"),QString("languages")})if(incoming.contains(key))details[key]=incoming[key].toString().trimmed().left(10000);
-        bool valid=false;int bonus=incoming["bonus"].toVariant().toString().toInt(&valid);if(!valid||bonus<0||bonus>20){finish("Enter a proficiency bonus from 0 to 20");return false;}
-        const int delta=bonus-m_data["proficiencyBonus"].toInt();
-        if(m_data["genericCharacter"].toBool()){
-            auto skills=m_data["skills"].toArray();for(int i=0;i<skills.size();++i){auto skill=skills[i].toObject();skill["bonus"]=skill["bonus"].toInt()+delta*skill["proficiencyRank"].toInt();skills[i]=skill;}m_data["skills"]=skills;
-            auto abilities=m_data["abilities"].toArray();for(int i=0;i<abilities.size();++i){auto ability=abilities[i].toObject();if(ability["saveProficient"].toBool())ability["save"]=ability["save"].toInt()+delta;abilities[i]=ability;}m_data["abilities"]=abilities;
+        // The text editor edits training lists only; proficiency mode has its own explicit controls.
+        m_data["proficiencies"]=details;
+        if(incoming.contains("bonus")){
+            bool valid=false;int bonus=incoming["bonus"].toVariant().toString().toInt(&valid);
+            if(!valid||bonus<0||bonus>20){finish("Enter a proficiency bonus from 0 to 20");return false;}
+            m_data["proficiencyOverride"]=true;m_data["proficiencyOverrideValue"]=bonus;
         }
-        m_data["proficiencies"]=details;m_data["proficiencyBonus"]=bonus;
     }else return false;
     finish("Saved "+section);return true;
 }
@@ -1433,11 +1434,11 @@ void CharacterState::upsertSpell(int index,const QString &name,int level,const Q
     m_data["spells"]=a;finish("Saved spell: "+name);
 }
 void CharacterState::deleteSpell(int index){QJsonArray a=m_data.value("spells").toArray();if(index<0||index>=a.size())return;a.removeAt(index);m_data["spells"]=a;finish("Spell removed");}
-void CharacterState::setLevel(int level){level=qBound(1,level,20);m_data["level"]=level;QString s=m_data.value("classLevel").toString();s.replace(QRegularExpression("\\d+$"),QString::number(level));m_data["classLevel"]=s;finish("Level changed to "+QString::number(level)+" — review class features manually");}
+void CharacterState::setLevel(int level){level=qBound(1,level,20);m_data["level"]=level;QString s=m_data.value("classLevel").toString();if(multiclassLevel(s)==0)s.replace(QRegularExpression("\\d+$"),QString::number(level));m_data["classLevel"]=s;finish("Level changed to "+QString::number(level)+" — review class features manually");}
 void CharacterState::setStat(const QString &key,int value){
     static const QStringList allowed={"maxHP","armorClass","initiative","speed","proficiencyBonus","spellAttackBonus","spellSaveDC","pactLevel","pactMax"};
     if(!allowed.contains(key))return;
-    if(key=="proficiencyBonus" && m_data.value("genericCharacter").toBool()){saveProfileSection("proficiencies",QString::fromUtf8(QJsonDocument(QJsonObject{{"bonus",value}}).toJson(QJsonDocument::Compact)));return;}
+    if(key=="proficiencyBonus"){setProficiencyOverride(true,value);return;}
     value=qBound(key=="maxHP"?1:(key=="initiative"||key=="spellAttackBonus"?-99:0),value,9999);
     if(key=="armorClass"){
         m_data["acAdjustment"]=0;refreshArmorClass();
