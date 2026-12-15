@@ -4,26 +4,30 @@ Column {
     objectName:"charactersPage"
     property var game
     property real scaleUnit:1
+    property string switchingId:""
+    signal refreshRequested()
+    function requestSwitch(id){if(switchingId.length)return;switchingId=id;switchDelay.restart();refreshRequested()}
+    Timer {id:switchDelay;interval:180;onTriggered:{if(!root.game.switchCharacter(root.switchingId)){root.switchingId="";root.refreshRequested()}}}
     signal createRequested()
     signal aboutRequested()
     signal deleteRequested(string characterId,string characterName)
     spacing:18*scaleUnit
     Row {width:parent.width;spacing:16*root.scaleUnit
         Text {text:"CHARACTERS";width:parent.width-652*root.scaleUnit;height:76*root.scaleUnit;font.pixelSize:36*root.scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter}
-        UiButton {objectName:"charactersAboutButton";label:"ABOUT / BACKUP";width:260*root.scaleUnit;height:76*root.scaleUnit;fontSize:24*root.scaleUnit;onActivated:root.aboutRequested()}
-        UiButton {objectName:"newCharacterButton";label:"NEW CHARACTER";dark:true;width:360*root.scaleUnit;height:76*root.scaleUnit;fontSize:27*root.scaleUnit;onActivated:root.createRequested()}
+        UiButton {objectName:"charactersAboutButton";enabled:!root.switchingId.length;label:"ABOUT / BACKUP";width:260*root.scaleUnit;height:76*root.scaleUnit;fontSize:24*root.scaleUnit;onActivated:root.aboutRequested()}
+        UiButton {objectName:"newCharacterButton";enabled:!root.switchingId.length;label:"NEW CHARACTER";dark:true;width:360*root.scaleUnit;height:76*root.scaleUnit;fontSize:27*root.scaleUnit;onActivated:root.createRequested()}
     }
     Text {text:root.game.characters.length?"Choose a character to continue. Each character keeps its own sheet, inventory, spells and progress.":"No characters yet. Tap NEW CHARACTER to begin.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit}
     Text {visible:root.game.characterError.length>0;text:root.game.characterError;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;font.bold:true}
     Grid {objectName:"charactersGrid";width:parent.width;columns:2;columnSpacing:14*root.scaleUnit;rowSpacing:14*root.scaleUnit
         Repeater {model:root.game.characters
             Rectangle {width:(parent.width-14*root.scaleUnit)/2;height:246*root.scaleUnit;color:modelData.active?"#ECECE7":"white";border.width:modelData.active?3:2;border.color:"#222";radius:9*root.scaleUnit
-                UiButton {objectName:"deleteCharacterButton";property string characterId:modelData.id;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:12*root.scaleUnit;z:2;label:"DELETE";width:130*root.scaleUnit;height:38*root.scaleUnit;fontSize:20*root.scaleUnit;onActivated:root.deleteRequested(modelData.id,modelData.name)}
+                UiButton {objectName:"deleteCharacterButton";enabled:!root.switchingId.length;property string characterId:modelData.id;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:12*root.scaleUnit;z:2;label:"DELETE";width:130*root.scaleUnit;height:38*root.scaleUnit;fontSize:20*root.scaleUnit;onActivated:root.deleteRequested(modelData.id,modelData.name)}
                 Column {anchors.fill:parent;anchors.margins:16*root.scaleUnit;spacing:10*root.scaleUnit
                     Text {text:modelData.name;width:parent.width-146*root.scaleUnit;font.pixelSize:32*root.scaleUnit;font.bold:true;elide:Text.ElideRight}
                     Text {text:modelData.classLevel+"  ·  "+(modelData.species||"Species not set");width:parent.width;font.pixelSize:25*root.scaleUnit;elide:Text.ElideRight}
                     Text {text:"HP "+modelData.hp+" / "+modelData.maxHP;font.pixelSize:27*root.scaleUnit}
-                    UiButton {objectName:"switchCharacterButton";property string characterId:modelData.id;label:modelData.active?"CURRENT CHARACTER":"SWITCH TO CHARACTER";selected:modelData.active;width:parent.width;height:70*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.game.switchCharacter(modelData.id)}
+                    UiButton {objectName:"switchCharacterButton";property string characterId:modelData.id;label:root.switchingId===modelData.id?"SWITCHING…":modelData.active?"CURRENT CHARACTER":"SWITCH TO CHARACTER";enabled:!root.switchingId.length;selected:modelData.active;width:parent.width;height:70*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.requestSwitch(modelData.id)}
                 }
             }
         }

@@ -30,3 +30,6 @@ diceleaf-export.json
 Thumbs.db
 
 preferences.json
+
+# Deliberate public compiled releases only
+!/dist/*.zip

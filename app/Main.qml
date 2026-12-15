@@ -57,8 +57,9 @@ Rectangle {
     HpPopup {id:hpPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     ConditionsPopup {id:conditionsPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     CoinPopup {id:coinPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
-    ProfileEditor {id:profileEditor;anchors.fill:parent;z:96;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
+    ProfileEditor {id:profileEditor;onNotebookRenameRequested:function(name){notebookRenameNotice.open(name)};anchors.fill:parent;z:96;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     ProfileDetails {id:profileDetails;anchors.fill:parent;z:94;scaleUnit:app.scaleUnit;onEditRequested:function(kind,title,fields,index){profileEditor.openEditor(kind,title,fields,index)} onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
+    NotebookRenameNotice {id:notebookRenameNotice;anchors.fill:parent;z:107;scaleUnit:app.scaleUnit;onRefreshRequested:app.requestFullRefresh()}
     DeleteCharacterDialog {id:deleteCharacterDialog;anchors.fill:parent;z:105;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:app.requestFullRefresh()}
     AddEntryPopup {id:addEntryPopup;anchors.fill:parent;z:102;scaleUnit:app.scaleUnit;onLibraryRequested:function(kind){app.openCatalog(kind,"")};onNewRequested:function(kind,owner){if(!owner)return;if(kind==="spell")owner.selectSpell(-1);else owner.editItem(-1)};onRefreshRequested:app.requestFullRefresh()}
     function catalogClass(){var name=c.className||c.classLevel||"Custom",classes=game.creationClasses;for(var i=0;i<classes.length;i++)if(name===classes[i].name||name.indexOf(classes[i].name+" ")===0)return classes[i].name;return "Custom"}
@@ -78,7 +79,10 @@ Rectangle {
     property var tabPages: [1,2,3,game.typedNotesOnNav?13:7]
     property bool moreOpen: false
     function flushTypedDraft(){return app.page!==13||!screenLoader.item||!screenLoader.item.saveDraft||screenLoader.item.saveDraft()}
-    function navigate(target) { if(!flushTypedDraft())return;moreOpen=false; dismissKeyboard(); page=target; scroller.contentY=0; requestFullRefresh() }
+    property bool openingLibrary:false
+    Timer {id:libraryNavigationDelay;interval:180;onTriggered:{app.page=5;scroller.contentY=0;app.openingLibrary=false;app.requestFullRefresh()}}
+    Rectangle {objectName:"openingLibraryNotice";visible:app.openingLibrary;anchors.fill:parent;z:106;color:"#F7F7F2";Text {anchors.centerIn:parent;text:"OPENING LIBRARY…";font.pixelSize:40*app.scaleUnit;font.bold:true} MouseArea {anchors.fill:parent}}
+    function navigate(target) { if(!flushTypedDraft())return;if(target===5){moreOpen=false;dismissKeyboard();openingLibrary=true;libraryNavigationDelay.restart();requestFullRefresh();return}libraryNavigationDelay.stop();openingLibrary=false;moreOpen=false; dismissKeyboard(); page=target; scroller.contentY=0; requestFullRefresh() }
     property int aboutReturnPage:0
     function openAbout() { aboutReturnPage=page; navigate(12) }
     function openOldNotes() { if(!flushTypedDraft())return;moreOpen=false; notesReturnPage=page;page=7 }
@@ -413,7 +417,7 @@ Rectangle {
                     }
                 }
             }
-            Text { text: "SKILL CHECKS  ·  ? FOR RULES"; font.bold: true; font.pixelSize: 30 * scaleUnit }
+            Text {objectName:"skillChecksHeading"; text: "SKILL CHECKS  ·  TAP TO ROLL  ·  ? FOR RULES"; font.bold: true; font.pixelSize: 30 * scaleUnit }
             Grid {
                 width: parent.width
                 columns: 2
@@ -477,14 +481,15 @@ Rectangle {
 Repeater {
                 model:bonusSpellEntries()
                 Rectangle {
-                    width:(parent.width-12*scaleUnit)/2;height:190*scaleUnit
+                    width:(parent.width-12*scaleUnit)/2;height:Math.max(190*scaleUnit,bonusActionBody.implicitHeight+18*scaleUnit)
                     color:app.spellStatus(modelData.spell).ready?"white":"#dededb"
                     border.width:2;border.color:"#222222"
                     UiButton {objectName:"ruleHelp";visible:game.referencePage(modelData.spell.name,"spell")>0;label:"?";anchors.right:parent.right;anchors.top:parent.top;anchors.margins:6*scaleUnit;width:56*scaleUnit;height:56*scaleUnit;fontSize:30*scaleUnit;z:5;onActivated:app.openRule(modelData.spell.name,"spell")}
                     Column {
+                        id:bonusActionBody
                         width:parent.width-30*scaleUnit
                         x:15*scaleUnit;y:9*scaleUnit;spacing:8*scaleUnit
-                        Text {text:modelData.spell.name+" · "+app.spellStatus(modelData.spell).label;elide:Text.ElideRight;width:parent.width-68*scaleUnit;font.pixelSize:26*scaleUnit;font.bold:true}
+                        Text {objectName:"combatActionTitle";text:modelData.spell.name+" · "+app.spellStatus(modelData.spell).label;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight;width:parent.width-68*scaleUnit;font.pixelSize:26*scaleUnit;font.bold:true}
                         Text {text:modelData.spell.duration+" · "+modelData.spell.source;elide:Text.ElideRight;width:parent.width;font.pixelSize:21*scaleUnit}
                         UiButton {label:modelData.spell.casting==="resource"?"FREE CAST":modelData.spell.casting==="atwill"?"CAST AT WILL":(modelData.spell.casting==="manual"?"CAST · MANUAL":"CAST · PACT");enabled:app.spellStatus(modelData.spell).primaryReady;width:330*scaleUnit;height:65*scaleUnit;dark:true;onActivated:game.castSpell(modelData.index,false)}
                     }
@@ -522,15 +527,16 @@ Repeater {
                     id: combatGear
                     property bool activeWeapon: modelData.equipSlot === "weapon" && modelData.equipped && modelData.qty > 0
                     width: (parent.width-12*scaleUnit)/2
-                    height: activeWeapon ? ((modelData.equippedHands||[]).indexOf("off")>=0 && c.lightExtraAvailable ? 440 : 320) * scaleUnit : 0
+                    height: activeWeapon ? Math.max(((modelData.equippedHands||[]).indexOf("off")>=0 && c.lightExtraAvailable ? 440 : 320)*scaleUnit,combatWeaponBody.implicitHeight+34*scaleUnit) : 0
                     visible: activeWeapon
                     Rectangle {
                         anchors.fill: parent
                         color: "#eeeeeb"; border.color:"#151515"; border.width:3*scaleUnit; radius:8
                         UiButton {objectName:"ruleHelp";visible:game.referencePage(modelData.name,"item")>0;label:"?";anchors.right:parent.right;anchors.top:parent.top;anchors.margins:6*scaleUnit;width:56*scaleUnit;height:56*scaleUnit;fontSize:30*scaleUnit;z:5;onActivated:app.openRule(modelData.name,"item")}
                         Column {
+                            id:combatWeaponBody
                             anchors.fill:parent; anchors.margins:17*scaleUnit; spacing:12*scaleUnit
-                            Text {text:"EQUIPPED "+((modelData.equippedHands||[]).join(" + ").toUpperCase())+" · "+modelData.name+"   "+signed(hitFromWeapon(modelData))+" TO HIT"+(weaponDisadv(modelData)?" · DISADV.":"")+(isWeaponBlocked(modelData)?" · BLOCKED":"");font.pixelSize:30*scaleUnit;font.bold:true;width:parent.width-68*scaleUnit;elide:Text.ElideRight}
+                            Text {objectName:"combatWeaponTitle";text:"EQUIPPED "+((modelData.equippedHands||[]).join(" + ").toUpperCase())+" · "+modelData.name+"   "+signed(hitFromWeapon(modelData))+" TO HIT"+(weaponDisadv(modelData)?" · DISADV.":"")+(isWeaponBlocked(modelData)?" · BLOCKED":"");font.pixelSize:30*scaleUnit;font.bold:true;width:parent.width-68*scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}
                             Text {text:mainDamage(modelData)+" "+(modelData.damageType||"")+(modelData.extraDamage?"   +   "+modelData.extraDamage+" "+(modelData.extraType||"extra"):"");font.pixelSize:26*scaleUnit;width:parent.width;elide:Text.ElideRight}
                             Flow {width:parent.width;spacing:14*scaleUnit
                                 UiButton {label:"ROLL ATTACK";dark:true;enabled:!isWeaponBlocked(modelData);width:295*scaleUnit;height:67*scaleUnit;fontSize:23*scaleUnit;rollFeedback:true;onActivated:game.rollEquipmentAttack(index)}
@@ -555,7 +561,7 @@ Repeater {
                 model: c.attacks || []
                 Rectangle {
                     width: (parent.width-12*scaleUnit)/2
-                    height: !c.genericCharacter&&modelData.name==="Produce Flame"?0:350 * scaleUnit
+                    height: !c.genericCharacter&&modelData.name==="Produce Flame"?0:Math.max(350*scaleUnit,combatAttackBody.implicitHeight+26*scaleUnit)
                     UiButton {objectName:"ruleHelp";visible:game.referencePage(modelData.name,"spell")>0;label:"?";anchors.right:parent.right;anchors.top:parent.top;anchors.margins:6*scaleUnit;width:56*scaleUnit;height:56*scaleUnit;fontSize:30*scaleUnit;z:5;onActivated:app.openRule(modelData.name,"spell")}
                     visible: c.genericCharacter||modelData.name!=="Produce Flame"
                     color: "white"
@@ -563,10 +569,11 @@ Repeater {
                     border.width: 2
                     radius: 9
                     Column {
+                        id:combatAttackBody
                         width:parent.width-40*scaleUnit
                         x: 20 * scaleUnit; y: 13 * scaleUnit
                         spacing: 11 * scaleUnit
-                        Text { text: modelData.name + "    " + signed(modelData.hit) + " to hit"; font.bold: true; font.pixelSize: 34 * scaleUnit; width:parent.width-68*scaleUnit;wrapMode:Text.WordWrap }
+                        Text {objectName:"combatAttackTitle"; text: modelData.name + "    " + signed(modelData.hit) + " to hit"; font.bold: true; font.pixelSize: 34 * scaleUnit; width:parent.width-68*scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight }
                         Text { text: modelData.damage + " " + modelData.type + (modelData.extraDamage ? "  ·  extra " + modelData.extraDamage : ""); font.pixelSize: 26 * scaleUnit }
                         Flow {width:parent.width;
                             spacing: 15 * scaleUnit
@@ -1313,7 +1320,7 @@ Repeater {
     }
 
     Component {id:charactersPage
-        CharactersPage {game:app.game;scaleUnit:app.scaleUnit;onCreateRequested:characterCreator.open();onAboutRequested:app.openAbout();onDeleteRequested:function(id,name){deleteCharacterDialog.open(id,name)}}
+        CharactersPage {game:app.game;scaleUnit:app.scaleUnit;onCreateRequested:characterCreator.open();onAboutRequested:app.openAbout();onRefreshRequested:app.requestFullRefresh();onDeleteRequested:function(id,name){deleteCharacterDialog.open(id,name)}}
     }
     Component {id:aboutPage
         AboutPage {game:app.game;scaleUnit:app.scaleUnit}

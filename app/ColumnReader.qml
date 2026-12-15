@@ -41,7 +41,9 @@ Rectangle {
     onColumnsChanged:reset()
     onHeightChanged:partIndex=0
     onWidthChanged:partIndex=0
+    readonly property bool loading:columnImage.status===Image.Loading
     Image {
+        id:columnImage
         objectName:"columnPageImage"
         x:Math.max(0,(root.width-width)/2);y:0
         width:root.column[2]*root.factor;height:root.part.height*root.factor

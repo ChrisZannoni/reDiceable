@@ -54,15 +54,15 @@ Rectangle {
         Text {text:"CREATE CHARACTER  ·  "+(root.step+1)+" / 10";width:parent.width-416*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:32*root.scaleUnit;font.bold:true}
         UiButton {label:"CLASS RULES";width:204*root.scaleUnit;height:parent.height;fontSize:24*root.scaleUnit;onActivated:{Qt.inputMethod.hide();root.ruleRequested(Number(root.guide.page)||22,root.draft.className||"Character creation")}}
     }
-    Text {id:stepTitle;x:24*root.scaleUnit;anchors.top:header.bottom;anchors.topMargin:14*root.scaleUnit;text:root.titles[root.step];font.pixelSize:38*root.scaleUnit;font.bold:true}
-    Text {id:errorText;x:24*root.scaleUnit;anchors.top:stepTitle.bottom;width:parent.width-48*root.scaleUnit;height:root.error.length?76*root.scaleUnit:12*root.scaleUnit;text:root.error;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;font.bold:true}
-    PagedView {id:pages;objectName:"creationViewport";anchors{top:errorText.bottom;bottom:footer.top;left:parent.left;right:parent.right;margins:24*root.scaleUnit} contentWidth:width;contentHeight:stepLoader.item?stepLoader.item.implicitHeight+24*root.scaleUnit:0;showControls:contentHeight>height;onPageTurned:{Qt.inputMethod.hide();root.refreshRequested()}
-        Loader {id:stepLoader;width:pages.width;active:root.visible;sourceComponent:[identity,origin,scores,skills,training,stats,features,equipment,magic,review][root.step]}
-    }
-    Row {id:footer;x:24*root.scaleUnit;y:parent.height-height-18*root.scaleUnit;width:parent.width-48*root.scaleUnit;height:78*root.scaleUnit;spacing:20*root.scaleUnit
+    Row {id:creationNav;objectName:"creationNavigation";x:24*root.scaleUnit;anchors.top:header.bottom;anchors.topMargin:12*root.scaleUnit;width:parent.width-48*root.scaleUnit;height:78*root.scaleUnit;spacing:20*root.scaleUnit
         UiButton {objectName:"creationBack";label:"BACK";enabled:root.step>0;width:260*root.scaleUnit;height:parent.height;onActivated:{if(root.step===8&&stepLoader.item&&stepLoader.item.backMagic&&stepLoader.item.backMagic())return;root.step--}}
         Text {text:root.game.hasCharacter?"Your current character stays saved.":"No character is saved until Create & Open.";width:parent.width-600*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:24*root.scaleUnit;wrapMode:Text.WordWrap}
         UiButton {objectName:"creationNext";label:root.step===9?"CREATE & OPEN":root.step===8?(stepLoader.item&&stepLoader.item.magicLast?"REVIEW CHARACTER":"NEXT SPELL STEP"):"NEXT SECTION";dark:true;width:300*root.scaleUnit;height:parent.height;fontSize:27*root.scaleUnit;onActivated:root.next()}
+    }
+    Text {id:stepTitle;x:24*root.scaleUnit;anchors.top:creationNav.bottom;anchors.topMargin:14*root.scaleUnit;text:root.titles[root.step];font.pixelSize:38*root.scaleUnit;font.bold:true}
+    Text {id:errorText;x:24*root.scaleUnit;anchors.top:stepTitle.bottom;width:parent.width-48*root.scaleUnit;height:root.error.length?76*root.scaleUnit:12*root.scaleUnit;text:root.error;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;font.bold:true}
+    PagedView {id:pages;objectName:"creationViewport";anchors{top:errorText.bottom;bottom:parent.bottom;left:parent.left;right:parent.right;margins:24*root.scaleUnit} contentWidth:width;contentHeight:stepLoader.item?stepLoader.item.implicitHeight+24*root.scaleUnit:0;showControls:contentHeight>height;onPageTurned:{Qt.inputMethod.hide();root.refreshRequested()}
+        Loader {id:stepLoader;width:pages.width;active:root.visible;sourceComponent:[identity,origin,scores,skills,training,stats,features,equipment,magic,review][root.step]}
     }
     component DraftField: ProfileField {
         property string draftKey:""

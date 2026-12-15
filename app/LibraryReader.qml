@@ -15,7 +15,14 @@ Rectangle {
     readonly property var readingColumns:Crops.columns[documentPage]||[[crop[0],crop[1],crop[2],crop[3],[0,crop[3]]]]
     readonly property var crop: Crops.rectangles[documentPage] || [0,0,1058,1394,1058,1394]
     signal refreshRequested()
-    function show(page,title,message) {documentPage=Math.max(1,Math.min(364,page));heading=title;explanation=message||"";zoom=1;visible=true;viewport.contentX=0;viewport.contentY=0;columnView.reset();refreshRequested()}
+    property int requestedPage:1
+    readonly property bool opening:openDelay.running||(columnMode?columnView.loading:pageImage.status===Image.Loading)
+    Timer {id:openDelay;interval:140;onTriggered:{reader.documentPage=reader.requestedPage;viewport.contentX=0;viewport.contentY=0;columnView.reset();reader.refreshRequested()}}
+    function show(page,title,message){requestedPage=Math.max(1,Math.min(364,page));heading=title;explanation=message||"";zoom=1;visible=true;openDelay.restart();refreshRequested()}
+    onOpeningChanged:refreshRequested()
+    onVisibleChanged:if(!visible)openDelay.stop()
+    Rectangle {objectName:"readerOpeningNotice";visible:reader.opening;anchors.centerIn:parent;width:650*reader.scaleUnit;height:120*reader.scaleUnit;color:"#F7F7F2";border.width:2;radius:10*reader.scaleUnit;z:10;Text {anchors.centerIn:parent;text:"OPENING…";font.pixelSize:38*reader.scaleUnit;font.bold:true}}
+
     function next(){if(columnMode)columnView.next();else if(documentPage<364)documentPage++}
     function previous(){if(columnMode)columnView.previous();else if(documentPage>1)documentPage--}
     function toggleReading(){columnMode=!columnMode;columnView.reset();refreshRequested()}
@@ -43,7 +50,7 @@ Rectangle {
     }
     PagedView {
         id:viewport
-        visible:!reader.columnMode
+        visible:!reader.columnMode&&!openDelay.running
         objectName:"libraryViewport"
         showControls:false
         anchors {left:parent.left;right:toolbar.left;top:info.bottom;bottom:parent.bottom;leftMargin:4*reader.scaleUnit;rightMargin:8*reader.scaleUnit;topMargin:4*reader.scaleUnit;bottomMargin:4*reader.scaleUnit}
@@ -64,7 +71,7 @@ Rectangle {
     }
     ColumnReader {
         id:columnView
-        visible:reader.columnMode
+        visible:reader.columnMode&&!openDelay.running
         anchors.fill:viewport
         scaleUnit:reader.scaleUnit;columns:reader.readingColumns
         assetDirectory:reader.libraryDirectory+"-columns";documentPage:reader.documentPage

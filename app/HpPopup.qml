@@ -21,8 +21,8 @@ Item {
             }
             Text {width:parent.width;text:root.health.hp+" / "+root.health.maxHP+" HP   ·   TEMP "+root.health.tempHP;font.pixelSize:42*root.scaleUnit;font.bold:true}
             Row {width:parent.width;spacing:12*root.scaleUnit
-                Repeater {model:[{t:"−1 HP",v:1},{t:"−5 HP",v:5},{t:"−10 HP",v:10},{t:"+1 HP",v:-1},{t:"+5 HP",v:-5}]
-                    UiButton {objectName:"hpAdjustment";property int delta:modelData.v;label:modelData.t;width:(parent.width-48*root.scaleUnit)/5;height:86*root.scaleUnit;fontSize:27*root.scaleUnit;onActivated:{if(modelData.v>0)root.game.damage(modelData.v);else root.game.heal(-modelData.v)}}
+                Repeater {model:[{t:"−1 HP",v:1},{t:"−5 HP",v:5},{t:"−10 HP",v:10},{t:"+1 HP",v:-1},{t:"+5 HP",v:-5},{t:"+10 HP",v:-10}]
+                    UiButton {objectName:"hpAdjustment";property int delta:modelData.v;label:modelData.t;width:(parent.width-60*root.scaleUnit)/6;height:86*root.scaleUnit;fontSize:27*root.scaleUnit;onActivated:{if(modelData.v>0)root.game.damage(modelData.v);else root.game.heal(-modelData.v)}}
                 }
             }
             Row {width:parent.width;spacing:12*root.scaleUnit
