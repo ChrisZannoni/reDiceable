@@ -129,7 +129,7 @@ bool CharacterState::saveLevelResources(const QString &json){
         QString name=fields[0].trimmed(),recharge=fields.size()>2?fields[2].trimmed().toLower():"long";bool maxOk=false,usedOk=true;int maximum=fields[1].trimmed().toInt(&maxOk),used=0;
         for(auto old:m_data.value("resources").toArray())if(old.toObject().value("name").toString()==name)used=old.toObject().value("used").toInt();
         if(fields.size()>3)used=fields[3].trimmed().toInt(&usedOk);
-        if(!maxOk||!usedOk||maximum<1||maximum>9999||used<0||used>maximum||!(recharge=="short"||recharge=="long")||names.contains(name.toCaseFolded())){finish("Check counter names, maxima, used values and short/long recovery");return false;}
+        if(!maxOk||!usedOk||maximum<1||maximum>9999||used<0||used>maximum||!QStringList{"short","long","dawn","manual"}.contains(recharge)||names.contains(name.toCaseFolded())){finish("Check counter names, maxima, used values and short/long/dawn/manual recovery");return false;}
         names.insert(name.toCaseFolded());counters.append(QJsonObject{{"name",name.left(160)},{"max",maximum},{"used",used},{"recharge",recharge}});
     }
     m_data["resources"]=counters;finish("Saved slot and feature counters");return true;

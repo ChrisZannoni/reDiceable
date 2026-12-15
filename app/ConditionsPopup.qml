@@ -7,6 +7,7 @@ Item {
     property real scaleUnit:1
     readonly property var conditionState:visible?game.character:({conditions:[],activeConditions:[]})
     signal refreshRequested()
+    signal exhaustionRequested()
     function open(){Qt.inputMethod.hide();root.forceActiveFocus();visible=true;refreshRequested()}
     function close(){visible=false;refreshRequested()}
     MouseArea {anchors.fill:parent;onClicked:root.close()}
@@ -23,10 +24,10 @@ Item {
             Text {width:parent.width;text:"Active: "+((root.conditionState.activeConditions||[]).join(", ")||"None");font.pixelSize:26*root.scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:3;elide:Text.ElideRight}
             Grid {objectName:"conditionsGrid";width:parent.width;columns:3;columnSpacing:12*root.scaleUnit;rowSpacing:12*root.scaleUnit
                 Repeater {model:root.conditionState.conditions||[]
-                    UiButton {objectName:"conditionChoice";label:modelData;selected:(root.conditionState.activeConditions||[]).indexOf(modelData)>=0;width:(parent.width-24*root.scaleUnit)/3;height:78*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.game.toggleCondition(modelData)}
+                    UiButton {objectName:"conditionChoice";label:modelData;selected:(root.conditionState.activeConditions||[]).indexOf(modelData)>=0;width:(parent.width-24*root.scaleUnit)/3;height:78*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:{if(modelData==="Exhaustion")root.exhaustionRequested();else root.game.toggleCondition(modelData)}}
                 }
             }
-            Text {width:parent.width;text:"Tap to toggle. Changes apply immediately. Condition markers are reminders; roll modifiers are not automatically applied.";font.pixelSize:24*root.scaleUnit;wrapMode:Text.WordWrap}
+            Text {width:parent.width;text:"Tap to toggle. Changes apply immediately. Exhaustion has a level and applies D20 / Speed penalties automatically. Other markers are reminders; apply their effects manually.";font.pixelSize:24*root.scaleUnit;wrapMode:Text.WordWrap}
         }
     }
 }

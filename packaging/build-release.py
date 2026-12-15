@@ -7,7 +7,7 @@ def build():
  native=(ROOT/'build/native/libdiceleafnative.so').read_bytes()
  assert native[:4]==b'\x7fELF' and native[4]==1 and struct.unpack_from('<H',native,18)[0]==40,'Expected ARM32 ELF module'
  files={
- 'Install.ps1':ROOT/'packaging/Install.ps1','INSTALL.md':ROOT/'INSTALL.md','NOTICE.md':ROOT/'NOTICE.md','CHANGELOG.md':ROOT/'CHANGELOG.md',
+ 'RESTS.md':ROOT/'docs/rests.md','Install.ps1':ROOT/'packaging/Install.ps1','INSTALL.md':ROOT/'INSTALL.md','NOTICE.md':ROOT/'NOTICE.md','CHANGELOG.md':ROOT/'CHANGELOG.md',
  'app/resources.rcc':ROOT/'app/resources.rcc','app/native/libdiceleafnative.so':ROOT/'build/native/libdiceleafnative.so',
  'app/native/qmldir':ROOT/'app/qmldir','app/manifest.json':ROOT/'app/manifest.json','app/icon.png':ROOT/'app/icon.png',
  'app/rules/SRD_CC_v5.2.1.pdf':ROOT/'app/rules/SRD_CC_v5.2.1.pdf','app/PageCrops.js':ROOT/'app/PageCrops.js',
@@ -21,6 +21,6 @@ def build():
   for name,data in sorted(payload.items()):
    info=zipfile.ZipInfo(f'reDiceable-{version}/'+name,(2000,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;info.external_attr=(0o100755 if name.endswith('.so') else 0o100644)<<16;z.writestr(info,data)
  checksum=hashlib.sha256(archive.read_bytes()).hexdigest()
- (out/'SHA256SUMS').write_text(f'{checksum}  {archive.name}\n',encoding='ascii')
+ (out/'SHA256SUMS').write_text(''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n' for p in sorted(out.glob('reDiceable-*.zip'))),encoding='ascii')
  print(f'{archive.name}: {archive.stat().st_size:,} bytes; {len(payload)} allowlisted files; SHA256 {checksum}')
 if __name__=='__main__':build()

@@ -189,6 +189,7 @@ static QJsonObject weaponRule(const QString &name)
 }
 void CharacterState::refreshArmorClass()
 {
+    normalizeRecoveryState();
     const QJsonObject tr=m_data.value("armorTraining").toObject();
     const int dex=abilityModifier(m_data,"DEX");
     int score=10+dex,shield=0, speedPenalty=0;
@@ -247,7 +248,7 @@ void CharacterState::refreshArmorClass()
     m_data["lightExtraAvailable"]=lightExtra;
     m_data["twoWeaponFightingStyle"]=fightingStyle;
     m_data["armorClass"]=qMax(0,score+shield+m_data.value("acAdjustment").toInt());
-    m_data["effectiveSpeed"]=qMax(0,m_data.value("speed").toInt()-speedPenalty);
+    m_data["effectiveSpeed"]=qMax(0,m_data.value("speed").toInt()-speedPenalty-5*m_data["exhaustion"].toInt());
     m_data["armorCheckDisadvantage"]=armorUntrained;
     m_data["stealthDisadvantage"]=stealthDisadv||armorUntrained;
     m_data["spellcastingBlocked"]=armorUntrained;
@@ -775,7 +776,7 @@ bool CharacterState::createCharacter(const QString &json)
         {"proficiencyBonus",bonus},{"maxHP",integer(draft,"maxHP",1,9999,10)},{"speed",integer(draft,"speed",0,999,30)},
         {"initiative",integer(draft,"initiative",-99,99,0)},{"spellAttackBonus",integer(draft,"spellAttackBonus",-99,99,0)},
         {"spellSaveDC",integer(draft,"spellSaveDC",0,99,8)},{"pactLevel",0},{"pactMax",0},{"pactUsed",0},
-        {"tempHP",0},{"deathSuccesses",0},{"deathFailures",0},{"concentration",""},{"manualDice",false},
+        {"hitDiceNeedsReview",false},{"exhaustion",0},{"tempHP",0},{"deathSuccesses",0},{"deathFailures",0},{"concentration",""},{"manualDice",false},
         {"activeConditions",QJsonArray{}},{"attacks",QJsonArray{}},{"notes",""},{"turn",defaultTurn()},
         {"equipmentVersion",1},{"equipmentRulesVersion",2},{"features",QJsonArray{}},{"featureDetails",QJsonObject{}},
         {"inkPages",QJsonArray{QJsonObject{{"title","Session notes"},{"strokes",QJsonArray{}}}}},
@@ -819,7 +820,7 @@ bool CharacterState::createCharacter(const QString &json)
     for(const auto &line:lines(draft["resources"])){
         auto parts=line.split('|');if(parts.size()<2||parts[0].trimmed().isEmpty())return characterFailure("Use this counter format: Name | maximum | short or long.");
         QJsonObject raw{{"counter maximum",parts[1].trimmed()}};int maximum=integer(raw,"counter maximum",1,9999,1);
-        QString recharge=parts.size()>2?parts[2].trimmed().toLower():"long";if(recharge!="short"&&recharge!="long")return characterFailure("Counter recovery must be short or long.");
+        QString recharge=parts.size()>2?parts[2].trimmed().toLower():"long";if(!QStringList{"short","long","dawn","manual"}.contains(recharge))return characterFailure("Counter recovery must be short, long, dawn or manual.");
         resources.append(QJsonObject{{"name",parts[0].trimmed().left(160)},{"max",maximum},{"used",0},{"recharge",recharge}});
     }
     data["resources"]=resources;data["currency"]=QJsonObject{{"CP",0},{"SP",0},{"EP",0},{"GP",integer(draft,"gold",0,100000000,0)},{"PP",0}};
@@ -954,6 +955,11 @@ void CharacterState::finish(const QString &message, const QJsonObject &roll)
 
 void CharacterState::finishRoll(const QString &message, int total, int kept, const QString &label, int secondary)
 {
+    QString shownMessage=message;
+    bool d20Test=false;for(auto die:m_rollDice)if(die.toObject()["sides"].toInt()==20&&kept>=0)d20Test=true;
+    const int exhaustion=qBound(0,m_data["exhaustion"].toInt(),6);
+    if(d20Test&&exhaustion>=6){m_rollDice={};finish("Exhaustion 6: character is dead; resolve revival with the GM before D20 tests.");return;}
+    if(d20Test&&exhaustion){total-=2*exhaustion;shownMessage+=QString(" · Exhaustion -%1 → %2").arg(2*exhaustion).arg(total);}
     if(m_rollDice.isEmpty()){finish(message);return;}
     if(manualDice()){
         auto formula=[&](int start,int end){
@@ -985,7 +991,7 @@ void CharacterState::finishRoll(const QString &message, int total, int kept, con
     if(secondary>=0){for(int i=0;i<m_rollDice.size();++i){auto die=m_rollDice[i].toObject();die["kept"]=true;m_rollDice[i]=die;}}
     QJsonObject roll{{"dice",m_rollDice},{"total",total},{"modifier",total-sum},{"label",label},
         {"natural",natural},{"selection",kept>=0 && secondary<0 && m_rollDice.size()==2}, {"secondary",secondary}};
-    finish(message,roll);
+    finish(shownMessage,roll);
 }
 
 void CharacterState::damage(int amount)
@@ -1049,6 +1055,7 @@ void CharacterState::useResource(int index)
 
 void CharacterState::toggleCondition(const QString &name)
 {
+    if(name=="Exhaustion"){setExhaustion(m_data["exhaustion"].toInt()?0:1,m_data["exhaustionRecoveryBlocked"].toBool());return;}
     const QJsonArray existing = m_data.value("activeConditions").toArray();
     QJsonArray updated;
     bool found = false;
@@ -1074,37 +1081,8 @@ void CharacterState::clearConcentration()
     finish("Concentration ended");
 }
 
-void CharacterState::shortRest()
-{
-    m_data["turn"]=defaultTurn();
-    m_data["pactUsed"] = 0;
-    QJsonArray resources = m_data.value("resources").toArray();
-    for (int i = 0; i < resources.size(); ++i) {
-        QJsonObject r = resources.at(i).toObject();
-        if (textVal(r, "recharge") == "short") {
-            r["used"] = 0; resources.replace(i, r);
-        }
-    }
-    m_data["resources"] = resources;
-    finish(m_data["genericCharacter"].toBool()?"Short rest: short-rest counters restored; adjust partial recoveries and hit dice manually":"Short rest: Pact Magic and short-rest resources restored; hit dice not automated");
-}
-
-void CharacterState::longRest()
-{
-    m_data["turn"]=defaultTurn();
-    m_data["hp"] = val(m_data, "maxHP");
-    m_data["tempHP"] = 0;
-    m_data["pactUsed"] = 0;
-    m_data["deathSuccesses"] = 0;
-    m_data["deathFailures"] = 0;
-    m_data["concentration"] = "";
-    QJsonArray resources = m_data.value("resources").toArray();
-    for (int i = 0; i < resources.size(); ++i) {
-        QJsonObject r = resources.at(i).toObject(); r["used"] = 0; resources.replace(i, r);
-    }
-    m_data["resources"] = resources;
-    finish("Long rest: HP, slots and limited-use resources restored");
-}
+void CharacterState::shortRest() { beginRest(false); }
+void CharacterState::longRest() { beginRest(true); }
 
 int CharacterState::rollOne(int faces) const
 {
@@ -1215,6 +1193,8 @@ void CharacterState::castSpell(int index, bool freeCast)
     const auto spells=m_data.value("spells").toArray();
     if(index<0||index>=spells.size())return;
     const auto spell=spells.at(index).toObject();
+    if(spell.contains("prepared")&&!spell["prepared"].toBool()){finish("This spell is not prepared. Use the rest preparation choices or cast it as a ritual when allowed.");return;}
+    if(m_data["exhaustion"].toInt()>=6){finish("Exhaustion 6: character is dead.");return;}
     const QString casting=textVal(spell,"casting"),name=textVal(spell,"name");
     const auto timing=spellTiming(spell);auto turn=turnState(m_data);
     if(timing=="bonus" && turn.value("bonusUsed").toBool()){
@@ -1446,7 +1426,9 @@ void CharacterState::upsertSpell(int index,const QString &name,int level,const Q
     if(name.trimmed().isEmpty())return;
     QJsonArray a=m_data.value("spells").toArray();
     const QString mode=QStringList{"atwill","pact","free-or-pact","resource","manual"}.contains(casting)?casting:"pact";
-    QJsonObject e{{"name",name.left(120)},{"level",qBound(0,level,9)},{"time",time.left(120)},{"range",range.left(120)},{"duration",duration.left(160)},{"source",source.left(120)},{"casting",mode},{"concentration",concentration}};
+    QJsonObject e=(index>=0&&index<a.size()&&a[index].toObject()["name"].toString().compare(name,Qt::CaseInsensitive)==0)?a[index].toObject():QJsonObject{};
+    const QJsonObject edited{{"name",name.left(120)},{"level",qBound(0,level,9)},{"time",time.left(120)},{"range",range.left(120)},{"duration",duration.left(160)},{"source",source.left(120)},{"casting",mode},{"concentration",concentration}};
+    for(auto it=edited.begin();it!=edited.end();++it)e[it.key()]=it.value();
     if(index>=0&&index<a.size())a.replace(index,e);else a.append(e);
     m_data["spells"]=a;finish("Saved spell: "+name);
 }

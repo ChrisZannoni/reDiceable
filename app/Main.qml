@@ -23,7 +23,7 @@ Rectangle {
     Connections {
         target: game
         function onCharacterSwitched() {
-            app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();catalogPicker.close();addEntryPopup.close();app.inkIndex=0;app.navigate(game.hasCharacter?0:11)
+            restWizard.close();exhaustionPopup.close();app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();catalogPicker.close();addEntryPopup.close();app.inkIndex=0;app.navigate(game.hasCharacter?0:11)
         }
         function onChanged() {
             var roll=game.character.lastRoll
@@ -55,7 +55,9 @@ Rectangle {
     ArmorTrainingPopup {id:armorTrainingPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     CarryPopup {id:carryPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     HpPopup {id:hpPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
-    ConditionsPopup {id:conditionsPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
+    RestWizard {id:restWizard;anchors.fill:parent;z:97;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:app.requestFullRefresh();onRuleRequested:function(page,heading){ruleReader.show(page,heading,"")}}
+    ExhaustionPopup {id:exhaustionPopup;anchors.fill:parent;z:95;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:app.requestFullRefresh()}
+    ConditionsPopup {id:conditionsPopup;onExhaustionRequested:exhaustionPopup.open();anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     CoinPopup {id:coinPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     ProfileEditor {id:profileEditor;onNotebookRenameRequested:function(name){notebookRenameNotice.open(name)};anchors.fill:parent;z:96;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     ProfileDetails {id:profileDetails;anchors.fill:parent;z:94;scaleUnit:app.scaleUnit;onEditRequested:function(kind,title,fields,index){profileEditor.openEditor(kind,title,fields,index)} onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
@@ -113,7 +115,7 @@ Rectangle {
     }
     function signed(v) { return v >= 0 ? "+" + v : "" + v }
     function abilityModifier(ab) {var a=c.abilities||[];for(var i=0;i<a.length;i++)if(a[i].name===ab)return Number(a[i].modifier||0);return 0}
-    function hitFromWeapon(it) {return abilityModifier(it.attackAbility||"STR")+(it.proficient?Number(c.proficiencyBonus||0):0)+Number(it.attackBonus||0)}
+    function hitFromWeapon(it) {return abilityModifier(it.attackAbility||"STR")+(it.proficient?Number(c.proficiencyBonus||0):0)+Number(it.attackBonus||0)-Number(c.exhaustionD20Penalty||0)}
     function mainDamage(it) {var x=(it.damageAbility?abilityModifier(it.attackAbility||"STR"):0)+Number(it.damageBonus||0);return (it.damageDice||"1d6")+(x?signed(x):"")}
     function hasHand(item, hand) {return (item.equippedHands||[]).indexOf(hand)>=0}
     function equippedName(slot, hand) {var items=c.inventory||[];for(var i=0;i<items.length;i++)if(items[i].equipSlot===slot&&items[i].equipped&&items[i].qty>0&&(slot!=="weapon"||hasHand(items[i],hand||"main")))return items[i].name;return "None"}
@@ -141,6 +143,7 @@ Rectangle {
         return null;
     }
     function spellStatus(s) {
+        if(s.prepared===false)return {ready:false,primaryReady:false,freeReady:false,label:"NOT PREPARED"};
         var mode = s.casting || "pact", res = freeSpellResource(s);
         var freeRemaining = res ? Math.max(0, Number(res.max)-Number(res.used)) : 0;
         var freeMax = res ? Number(res.max) : 0;
@@ -342,7 +345,7 @@ Rectangle {
                     model: [
                         {label:"HIT POINTS", value:c.hp + " / " + c.maxHP},
                         {label:"ARMOR", value:c.armorClass},
-                        {label:"INIT", value:signed(c.initiative)},
+                        {label:"INIT", value:signed(Number(c.initiative||0)-Number(c.exhaustionD20Penalty||0))},
                         {label:"SPEED", value:(c.effectiveSpeed===undefined?c.speed:c.effectiveSpeed) + " ft"}
                     ]
                     Rectangle {
@@ -384,8 +387,9 @@ Rectangle {
                     width:parent.width;height:36*scaleUnit;spacing:12*scaleUnit
                     Text {objectName:"conditionsHeading";text:"CONDITIONS";width:implicitWidth;height:parent.height;verticalAlignment:Text.AlignVCenter;font.bold:true;font.pixelSize:29*scaleUnit}
                     UiButton {objectName:"editConditionsButton";label:"EDIT";width:120*scaleUnit;height:parent.height;fontSize:22*scaleUnit;onActivated:conditionsPopup.open()}
+                    UiButton {objectName:"sheetExhaustion";label:"EXHAUSTION "+Number(c.exhaustion||0);selected:Number(c.exhaustion||0)>0;width:280*scaleUnit;height:parent.height;fontSize:22*scaleUnit;onActivated:exhaustionPopup.open()}
                 }
-                Text {objectName:"conditionsSummary";text:(c.activeConditions||[]).join(", ")||"None";width:parent.width;elide:Text.ElideRight;font.pixelSize:24*scaleUnit}
+                Text {objectName:"conditionsSummary";text:(c.activeConditions||[]).map(function(n){return n==="Exhaustion"?"Exhaustion "+c.exhaustion+(Number(c.exhaustion)===6?" (dead)":""):n}).join(", ")||"None";width:parent.width;elide:Text.ElideRight;font.pixelSize:24*scaleUnit}
             }
             Text { text: "ABILITIES  ·  TAP TO ROLL"; font.bold: true; font.pixelSize: 30 * scaleUnit }
             Grid {
@@ -447,10 +451,10 @@ Rectangle {
             Text { text: "REST & RECOVERY"; font.bold: true; font.pixelSize: 30 * scaleUnit }
             Row {
                 spacing: 15 * scaleUnit
-                UiButton { label: "SHORT REST"; width: 380 * scaleUnit; height: 90 * scaleUnit; onActivated: game.shortRest() }
-                UiButton { label: "LONG REST"; width: 380 * scaleUnit; height: 90 * scaleUnit; dark: true; onActivated: game.longRest() }
+                UiButton { label: "SHORT REST"; width: 380 * scaleUnit; height: 90 * scaleUnit; onActivated: restWizard.open(false) }
+                UiButton { label: "LONG REST"; width: 380 * scaleUnit; height: 90 * scaleUnit; dark: true; onActivated: restWizard.open(true) }
             }
-            Text { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 24 * scaleUnit; text: "Rest buttons immediately update your character. Short rest does not automatically spend hit dice. Long rest resets tracked resources." }
+            Text { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 24 * scaleUnit; text: "Rest opens a guided review for healing, Hit Dice, resources and class choices. Apply when ready; Undo reverses the whole rest." }
         }
     }
 
@@ -722,6 +726,7 @@ Repeater {
                                 fontSize: 23 * scaleUnit
                                 onActivated: game.castSpell(index,true)
                             }
+                            UiButton {label:"RITUAL";visible:game.canCastRitual(index);width:130*scaleUnit;height:69*scaleUnit;fontSize:22*scaleUnit;onActivated:game.castRitual(index)}
                             UiButton {
                                 label: "EDIT"
                                 width: 100 * scaleUnit; height: 69 * scaleUnit; fontSize: 23 * scaleUnit

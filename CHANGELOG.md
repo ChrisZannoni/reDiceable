@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- Guided Short / Long Rest review: confirm eligibility, stage healing, review counters, make class choices, then apply as one undoable action. Cancel leaves the character unchanged.
+- Track single-class or custom multiclass Hit Dice pools. Short Rest healing supports automatic or physical dice and the 2024 minimum of 1 HP; Long Rest restores all spent Hit Dice.
+- Correct one-use Short Rest recoveries for Rage, Second Wind, Channel Divinity and Wild Shape; Bard level-5 Font recovery; daily Arcane / Natural Recovery and Sorcerous Restoration choices. Dawn/manual counters stay unchanged.
+- Rest preparation choices for full-list casters and Wizards, one-spell swaps for Paladins/Rangers and Wizard Memorize Spell, optional Tome replacement and Fiendish Resilience selection. Record other class/subclass choices as reminders.
+- Exhaustion level editor beside Sheet Conditions. Apply −2 per level to D20 Tests and −5 ft per level to Speed; eligible Long Rest removes one, as does Ranger 10+ Tireless on Short Rest. A recovery-blocked cause must be resolved; level 6 cannot be revived by resting.
+- Restore reduced maximum HP / ability scores explicitly; preserve other conditions. Prepared status survives spell editing, and eligible rituals can be cast without consuming a slot.
+
 ## 1.1.0 — 2026-12-15
 
 - Guided, class-aware spell setup with cantrip/spell counts, Pact slots, Wizard books/preparation, Magic Initiate, optional Tome rituals and Mystic Arcanum.

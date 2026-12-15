@@ -12,6 +12,8 @@ class CharacterState : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QVariantMap character READ character NOTIFY changed)
+    Q_PROPERTY(QVariantMap restSession READ restSession NOTIFY restChanged)
+    Q_PROPERTY(QString restError READ restError NOTIFY restChanged)
     Q_PROPERTY(QVariantList featureEntries READ featureEntries NOTIFY changed)
     Q_PROPERTY(QVariantList characters READ characters NOTIFY charactersChanged)
     Q_PROPERTY(bool hasCharacter READ hasCharacter NOTIFY charactersChanged)
@@ -118,6 +120,18 @@ public:
     Q_INVOKABLE void toggleCondition(const QString &name);
     Q_INVOKABLE void changeDeathSave(bool success, int delta);
     Q_INVOKABLE void clearConcentration();
+    QVariantMap restSession() const { return m_restDraft.toVariantMap(); }
+    QString restError() const { return m_restError; }
+    Q_INVOKABLE bool setExhaustion(int level, bool recoveryBlocked = false);
+    Q_INVOKABLE bool beginRest(bool longRest);
+    Q_INVOKABLE void cancelRest();
+    Q_INVOKABLE bool stageRestHitDice(const QString &pools);
+    Q_INVOKABLE bool rollRestHitDie(int index, int manualRoll = -1);
+    Q_INVOKABLE bool stageRestVitals(int normalMaxHP, const QString &scoresJson);
+    Q_INVOKABLE QVariantMap previewRest(const QString &choicesJson) const;
+    Q_INVOKABLE bool completeRest(const QString &choicesJson);
+    Q_INVOKABLE bool canCastRitual(int index) const;
+    Q_INVOKABLE void castRitual(int index);
     Q_INVOKABLE void shortRest();
     Q_INVOKABLE void longRest();
     Q_INVOKABLE bool manualDice() const { return m_data.value("manualDice").toBool(); }
@@ -148,6 +162,7 @@ public:
 signals:
     void typedNotesChanged();
     void settingsChanged();
+    void restChanged();
     void charactersChanged();
     void characterSwitched();
     void currencyChanged();
@@ -183,6 +198,11 @@ private:
     bool guideStepDone(int level,const QString &id) const;
     bool canFinishGuidedLevel(int level) const;
     QJsonArray m_creationClasses;
+    QJsonObject m_restDraft, m_restSnapshot;
+    QString m_restError;
+    void normalizeRecoveryState();
+    QJsonObject buildRestResult(const QJsonObject &choices, QString &error) const;
+    bool restFailure(const QString &error);
     QString m_characterError;
     QString m_path;
     bool save();
