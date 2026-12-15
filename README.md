@@ -2,7 +2,7 @@
 
 An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a compact interface designed for an e-ink screen.
 
-**Version:** 0.12.0
+**Version:** 1.0.0
 **Creator:** Chris Stagg
 **Co-Creator:** Codex (GPT-6.1 sol)
 
