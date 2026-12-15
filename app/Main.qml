@@ -23,7 +23,7 @@ Rectangle {
     Connections {
         target: game
         function onCharacterSwitched() {
-            app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();app.inkIndex=0;app.navigate(0)
+            app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();catalogPicker.close();app.inkIndex=0;app.navigate(0)
         }
         function onChanged() {
             var roll=game.character.lastRoll
@@ -59,7 +59,10 @@ Rectangle {
     CoinPopup {id:coinPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     ProfileEditor {id:profileEditor;anchors.fill:parent;z:96;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     ProfileDetails {id:profileDetails;anchors.fill:parent;z:94;scaleUnit:app.scaleUnit;onEditRequested:function(kind,title,fields,index){profileEditor.openEditor(kind,title,fields,index)} onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
-    CharacterCreator {id:characterCreator;anchors.fill:parent;z:98;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()} onRuleRequested:function(page,heading){ruleReader.show(page,heading,"")} onCreated:app.navigate(0)}
+    function catalogClass(){var name=c.className||c.classLevel||"Custom",classes=game.creationClasses;for(var i=0;i<classes.length;i++)if(name===classes[i].name||name.indexOf(classes[i].name+" ")===0)return classes[i].name;return "Custom"}
+    function openCatalog(kind,query){catalogPicker.open(kind,catalogClass(),Number(c.level)||1,false,query||"")}
+    CatalogPicker {id:catalogPicker;anchors.fill:parent;z:99;game:app.game;scaleUnit:app.scaleUnit;selectedIds:characterCreator.draft.catalogSpells||[];onPicked:function(id,quantity){characterCreator.addCatalog(id,quantity)};onCountersRequested:function(text){characterCreator.addCounters(text)};onRuleRequested:function(page,heading){ruleReader.show(page,heading,"")};onRefreshRequested:app.requestFullRefresh()}
+    CharacterCreator {id:characterCreator;anchors.fill:parent;z:98;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()} onRuleRequested:function(page,heading){ruleReader.show(page,heading,"")} onCreated:app.navigate(0);onCatalogRequested:function(kind,guideOnly){catalogPicker.open(kind,characterCreator.draft.classChoice,Number(characterCreator.draft.level)||1,true,"");catalogPicker.showGuide=guideOnly}}
     NotesSetup {id:notesSetup;anchors.fill:parent;z:99;game:app.game;scaleUnit:app.scaleUnit;onOpened:app.exitApp();onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     function exitApp(){if(flushTypedDraft())app.close()}
     function editCharacterDetails(){if(!flushTypedDraft())return;dismissKeyboard();profileEditor.openEditor("identity","Character details",[{key:"name",label:"Character name",value:c.name||""},{key:"classLevel",label:"Class and level (e.g., Wizard 3)",value:c.classLevel||""},{key:"species",label:"Species",value:c.species||""}],-1)}
@@ -716,6 +719,7 @@ Repeater {
             }
             }
             Text { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 24 * scaleUnit; text: "Availability reflects recorded resources and Pact slot level only, not turn timing, conditions or components. Concentration replaces the reminder; spell effects are not automated." }
+            Row {spacing:14*scaleUnit;UiButton {objectName:"spellLibraryButton";label:"ADD FROM LIBRARY";width:420*scaleUnit;height:80*scaleUnit;fontSize:26*scaleUnit;onActivated:app.openCatalog("spell","")} UiButton {label:"SPELL GUIDE";width:320*scaleUnit;height:80*scaleUnit;onActivated:{app.openCatalog("spell","");catalogPicker.showGuide=true}}}
             UiButton { label:"NEW SPELL"; width: 330 * scaleUnit; height: 80 * scaleUnit; onActivated: spellRoot.selectSpell(-1) }
             Column {
                 parent: editorOverlay.host
@@ -1055,6 +1059,7 @@ Repeater {
                     }
                 }
             }
+            UiButton {objectName:"inventoryLibraryButton";label:"ADD FROM LIBRARY";width:440*scaleUnit;height:78*scaleUnit;fontSize:26*scaleUnit;onActivated:app.openCatalog("item","")}
             UiButton {label:"NEW ITEM";width:280*scaleUnit;height:78*scaleUnit;onActivated:bag.editItem(-1)}
             Column {
                 parent: editorOverlay.host
@@ -1215,6 +1220,7 @@ Repeater {
             property int selectedPage: 0
             property string category: "All"
             property real zoom: 1.0
+            Row {spacing:14*scaleUnit;UiButton {label:"ADD SPELLS";width:400*scaleUnit;height:76*scaleUnit;onActivated:app.openCatalog("spell","")} UiButton {label:"ADD EQUIPMENT";width:440*scaleUnit;height:76*scaleUnit;onActivated:app.openCatalog("item","")}}
             Text {text:"RULES LIBRARY — ORIGINAL SRD PAGES";font.pixelSize:34*scaleUnit;font.bold:true}
             Text {width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:24*scaleUnit;text:"Search headings by name, not every mention in the text. Exact names come first. Choose a heading to open the original formatted SRD page."}
             EditLine {id:libraryQuery;caption:"Search spells, monsters, rules, items";width:parent.width;textScale:scaleUnit}
@@ -1259,10 +1265,11 @@ Repeater {
                         MouseArea {anchors.fill:parent;onClicked:ruleReader.show(Number(modelData.page)||1,modelData.name,"")}
                         Row {
                             anchors.fill:parent;anchors.margins:8*scaleUnit;spacing:10*scaleUnit
-                            Column {width:parent.width-200*scaleUnit;spacing:2*scaleUnit
+                            Column {width:parent.width-390*scaleUnit;spacing:2*scaleUnit
                                 Text {width:parent.width;text:modelData.name;maximumLineCount:1;elide:Text.ElideRight;font.pixelSize:24*scaleUnit;font.bold:true}
                                 Text {width:parent.width;text:(modelData.kind||modelData.category)+" • Page "+modelData.page;elide:Text.ElideRight;font.pixelSize:19*scaleUnit;color:"#555"}
                             }
+                            UiButton {visible:modelData.kind==="Spell"||modelData.category==="Equipment"||modelData.kind==="Magic item";label:"+ ADD";width:170*scaleUnit;height:65*scaleUnit;onActivated:app.openCatalog(modelData.kind==="Spell"?"spell":"item",modelData.name)}
                             UiButton {label:"VIEW";width:170*scaleUnit;height:65*scaleUnit;onActivated:ruleReader.show(Number(modelData.page)||1,modelData.name,"")}
                         }
                     }

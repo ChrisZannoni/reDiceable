@@ -73,6 +73,13 @@ public:
     Q_INVOKABLE void finishGuidedLevel(int level);
     Q_INVOKABLE QVariantList searchLibrary(const QString &query, const QString &category) const;
     Q_INVOKABLE bool importLibrary();
+    Q_INVOKABLE QVariantList catalogEntries(const QString &kind, const QString &query, const QString &className, int maxLevel) const;
+    Q_INVOKABLE QVariantMap catalogEntry(const QString &id) const;
+    Q_INVOKABLE QVariantMap startingPackages() const;
+    Q_INVOKABLE QVariantMap spellCreationGuide(const QString &className, int level) const;
+    Q_INVOKABLE bool addCatalogEntry(const QString &id, int quantity = 1);
+    QJsonObject catalogObject(const QString &id) const;
+    bool applyCreationCatalog(const QJsonObject &draft, QJsonObject &data, QString &error) const;
     Q_INVOKABLE void upsertInventory(int index, const QString &name, int qty, double weight, const QString &category, const QString &description);
     Q_INVOKABLE bool deleteInventory(int index);
     Q_INVOKABLE void changeInventoryQty(int index, int delta);

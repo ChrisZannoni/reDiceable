@@ -823,6 +823,7 @@ bool CharacterState::createCharacter(const QString &json)
         resources.append(QJsonObject{{"name",parts[0].trimmed().left(160)},{"max",maximum},{"used",0},{"recharge",recharge}});
     }
     data["resources"]=resources;data["currency"]=QJsonObject{{"CP",0},{"SP",0},{"EP",0},{"GP",integer(draft,"gold",0,100000000,0)},{"PP",0}};
+    QString catalogError;if(!applyCreationCatalog(draft,data,catalogError))return characterFailure(catalogError);
     data["creationNotes"]=draft["creationNotes"].toString().left(16000);
     if(!data["creationNotes"].toString().trimmed().isEmpty()){
         auto f=data["features"].toArray();if(!f.contains("Creation choices"))f.append("Creation choices");data["features"]=f;
