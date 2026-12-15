@@ -23,7 +23,7 @@ Rectangle {
     Connections {
         target: game
         function onCharacterSwitched() {
-            app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();catalogPicker.close();app.inkIndex=0;app.navigate(game.hasCharacter?0:11)
+            app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();catalogPicker.close();addEntryPopup.close();app.inkIndex=0;app.navigate(game.hasCharacter?0:11)
         }
         function onChanged() {
             var roll=game.character.lastRoll
@@ -33,7 +33,7 @@ Rectangle {
     function dismissKeyboard() { app.forceActiveFocus(); Qt.inputMethod.hide() }
     Component.onCompleted: {page=game.hasCharacter?0:11;requestFullRefresh()}
     Timer { id: refreshTimer; objectName:"ghostRefreshTimer"; interval: 160; onTriggered: app.clearGhosting() }
-    onPageChanged: { moreOpen=false; repaintPaper=!repaintPaper; dismissKeyboard(); requestFullRefresh() }
+    onPageChanged: { addEntryPopup.close();moreOpen=false; repaintPaper=!repaintPaper; dismissKeyboard(); requestFullRefresh() }
     onInkIndexChanged: requestFullRefresh()
     visible: true
     width: Screen.width
@@ -60,6 +60,7 @@ Rectangle {
     ProfileEditor {id:profileEditor;anchors.fill:parent;z:96;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     ProfileDetails {id:profileDetails;anchors.fill:parent;z:94;scaleUnit:app.scaleUnit;onEditRequested:function(kind,title,fields,index){profileEditor.openEditor(kind,title,fields,index)} onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     DeleteCharacterDialog {id:deleteCharacterDialog;anchors.fill:parent;z:105;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:app.requestFullRefresh()}
+    AddEntryPopup {id:addEntryPopup;anchors.fill:parent;z:102;scaleUnit:app.scaleUnit;onLibraryRequested:function(kind){app.openCatalog(kind,"")};onNewRequested:function(kind,owner){if(!owner)return;if(kind==="spell")owner.selectSpell(-1);else owner.editItem(-1)};onRefreshRequested:app.requestFullRefresh()}
     function catalogClass(){var name=c.className||c.classLevel||"Custom",classes=game.creationClasses;for(var i=0;i<classes.length;i++)if(name===classes[i].name||name.indexOf(classes[i].name+" ")===0)return classes[i].name;return "Custom"}
     function openCatalog(kind,query){catalogPicker.open(kind,catalogClass(),Number(c.level)||1,false,query||"")}
     CatalogPicker {id:catalogPicker;anchors.fill:parent;z:99;game:app.game;scaleUnit:app.scaleUnit;selectedIds:characterCreator.draft.catalogSpells||[];onPicked:function(id,quantity){characterCreator.addCatalog(id,quantity)};onCountersRequested:function(text){characterCreator.addCounters(text)};onRuleRequested:function(page,heading){ruleReader.show(page,heading,"")};onRefreshRequested:app.requestFullRefresh()}
@@ -657,7 +658,11 @@ Repeater {
                     }
                 }
             }
-            Text { text: "SPELL LIST · AVAILABILITY"; font.bold: true; font.pixelSize: 34 * scaleUnit }
+            Row {width:parent.width;spacing:12*scaleUnit
+                Text {text:"SPELL LIST · AVAILABILITY";width:parent.width-356*scaleUnit;height:68*scaleUnit;verticalAlignment:Text.AlignVCenter;font.bold:true;font.pixelSize:34*scaleUnit}
+                UiButton {objectName:"spellListGuideButton";label:"SPELL GUIDE";width:260*scaleUnit;height:68*scaleUnit;fontSize:24*scaleUnit;onActivated:{app.openCatalog("spell","");catalogPicker.showGuide=true}}
+                UiButton {objectName:"addSpellButton";label:"+";width:72*scaleUnit;height:68*scaleUnit;fontSize:40*scaleUnit;onActivated:addEntryPopup.open("spell",spellRoot)}
+            }
             Text { text: "READY means the spell has resources and the required action remains. Grey spells cannot be used now; Next Turn refreshes actions, not slots. Free and Pact casts are separate."; width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 24 * scaleUnit }
             Grid {
                 width: parent.width
@@ -720,14 +725,15 @@ Repeater {
             }
             }
             Text { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 24 * scaleUnit; text: "Availability reflects recorded resources and Pact slot level only, not turn timing, conditions or components. Concentration replaces the reminder; spell effects are not automated." }
-            Row {spacing:14*scaleUnit;UiButton {objectName:"spellLibraryButton";label:"ADD FROM LIBRARY";width:420*scaleUnit;height:80*scaleUnit;fontSize:26*scaleUnit;onActivated:app.openCatalog("spell","")} UiButton {label:"SPELL GUIDE";width:320*scaleUnit;height:80*scaleUnit;onActivated:{app.openCatalog("spell","");catalogPicker.showGuide=true}}}
-            UiButton { label:"NEW SPELL"; width: 330 * scaleUnit; height: 80 * scaleUnit; onActivated: spellRoot.selectSpell(-1) }
             Column {
                 parent: editorOverlay.host
                 width: editorOverlay.host.width
                 visible: spellRoot.editOpen
                 spacing: 16*scaleUnit
-            Text { text: "ADD / EDIT SPELL"; font.bold: true; font.pixelSize: 33 * scaleUnit }
+            Row {width:parent.width;spacing:16*scaleUnit
+                Text {text:spellRoot.editIndex<0?"NEW SPELL":"EDIT SPELL";width:parent.width-336*scaleUnit;height:72*scaleUnit;verticalAlignment:Text.AlignVCenter;font.bold:true;font.pixelSize:33*scaleUnit}
+                UiButton {objectName:"newSpellGuideButton";label:"SPELL GUIDE";width:320*scaleUnit;height:72*scaleUnit;fontSize:26*scaleUnit;onActivated:{app.openCatalog("spell","");catalogPicker.showGuide=true}}
+            }
 
             EditLine { id:spName; objectName:"spellNameField"; width: parent.width; caption:"Spell name"; textScale:scaleUnit }
             Row { spacing: 12 * scaleUnit
@@ -1025,8 +1031,9 @@ Repeater {
                 }
             }
             Row {width:parent.width;spacing:12*scaleUnit
-                Text {text:"EQUIPMENT & ITEMS";width:440*scaleUnit;height:68*scaleUnit;verticalAlignment:Text.AlignVCenter;font.pixelSize:31*scaleUnit;font.bold:true}
-                UiButton {objectName:"carryingButton";label:Number(game.carrying.weight).toFixed(2).replace(/\.00$/,"").replace(/(\.\d)0$/,"$1")+" / "+game.carrying.limit+" lb · "+(game.carrying.encumbered?"Encumbered":"Unencumbered")+" · EDIT";width:parent.width-452*scaleUnit;height:68*scaleUnit;fontSize:24*scaleUnit;dark:game.carrying.encumbered;onActivated:carryPopup.open()}
+                Text {text:"EQUIPMENT & ITEMS";width:400*scaleUnit;height:68*scaleUnit;verticalAlignment:Text.AlignVCenter;font.pixelSize:31*scaleUnit;font.bold:true}
+                UiButton {objectName:"carryingButton";label:Number(game.carrying.weight).toFixed(2).replace(/\.00$/,"").replace(/(\.\d)0$/,"$1")+" / "+game.carrying.limit+" lb · "+(game.carrying.encumbered?"Encumbered":"Unencumbered")+" · EDIT";width:parent.width-496*scaleUnit;height:68*scaleUnit;fontSize:24*scaleUnit;dark:game.carrying.encumbered;onActivated:carryPopup.open()}
+                UiButton {objectName:"addInventoryButton";label:"+";width:72*scaleUnit;height:68*scaleUnit;fontSize:40*scaleUnit;onActivated:addEntryPopup.open("item",bag)}
             }
             Text {text:"Use MAIN and OFF to equip two separate weapons. A stack of two daggers can fill both. Off-hand equipment replaces a shield and updates AC.";font.pixelSize:22*scaleUnit;width:parent.width;wrapMode:Text.WordWrap;color:"#444"}
             Grid {
@@ -1060,8 +1067,6 @@ Repeater {
                     }
                 }
             }
-            UiButton {objectName:"inventoryLibraryButton";label:"ADD FROM LIBRARY";width:440*scaleUnit;height:78*scaleUnit;fontSize:26*scaleUnit;onActivated:app.openCatalog("item","")}
-            UiButton {label:"NEW ITEM";width:280*scaleUnit;height:78*scaleUnit;onActivated:bag.editItem(-1)}
             Column {
                 parent: editorOverlay.host
                 width: editorOverlay.host.width

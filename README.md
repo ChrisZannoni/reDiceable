@@ -137,3 +137,5 @@ Rebuild the catalog with `python app/tools/build-catalog.py` and validate it wit
 Each card on Characters has a small Delete button. The dialog names the selected character and enables Delete Character only after typing lowercase `delete`; Cancel clears the confirmation. Deleting the active character returns to Characters without automatically opening another character. Pending saves and Undo cannot bring it back. Native notebooks are kept. A private recovery copy is moved to `deleted-characters/<character-id>.json` beside the app's data directory; these copies are excluded from the character list.
 
 `diceleaf-deletion-tests` uses temporary saves to verify the card's hit target, confirmation and Cancel, inactive/active/last deletion, preservation of other characters, recovery copies, pending-save behavior and restart persistence.
+
+The Spells and Equipment & Items list headings have a top-right **+** button. Its popup offers **Add from Library** or **New Spell / New Item**. Spell Guide is available beside the spell-list heading and inside the New/Edit Spell screen; opening and closing the guide preserves the editor draft.
