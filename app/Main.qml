@@ -256,7 +256,7 @@ Rectangle {
                 onPageTurned: app.requestFullRefresh()
         id: scroller
         objectName: "mainViewport"
-        contentTopMargin:app.page===2?18*scaleUnit:0
+        contentTopMargin:(app.page===2||app.page===4)?18*scaleUnit:0
         showControls: (page!==0&&page!==11&&page!==12) || contentHeight>height
         visible: app.page !== 7
         anchors.top: (app.page===11||app.page===12)?standaloneHeader.bottom:tabs.bottom
@@ -271,7 +271,7 @@ Rectangle {
         Column {
             id: body
             x: pad
-            y:app.page===2?0:pad/2
+            y:(app.page===2||app.page===4)?0:pad/2
             width: scroller.width - 2 * pad
             spacing: 12 * scaleUnit
             Loader { id:screenLoader; width: parent.width; sourceComponent: page===0?sheetPage:page===1?combatPage:page===2?spellsPage:page===3?inventoryPage:page===4?advancementPage:page===5?libraryPage:page===6?dicePage:page===8?featuresPage:page===9?trainingPage:page===10?backgroundPage:page===11?charactersPage:page===12?aboutPage:null }
@@ -307,7 +307,7 @@ Rectangle {
                 UiButton {objectName:"libraryMenuItem";selected:app.page===5;label:"LIBRARY";width:parent.width;height:74*scaleUnit;onActivated:app.navigate(5)}
                 Item {objectName:"menuSectionDivider";width:parent.width;height:24*scaleUnit;Rectangle {anchors.verticalCenter:parent.verticalCenter;width:parent.width;height:2*scaleUnit;color:"#555"}}
                 UiButton {objectName:"manualDiceMenuItem";label:"ROLL YOUR OWN DICE"+(c.manualDice?" ✓":"");selected:!!c.manualDice;width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:{game.setManualDice(!c.manualDice);app.moreOpen=false;app.requestFullRefresh()}}
-                UiButton {objectName:"oldNotesMenuItem";selected:app.page===7;label:"OLD NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openOldNotes()}
+                UiButton {objectName:"oldNotesMenuItem";selected:app.page===7;label:"BETA IN-APP NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openOldNotes()}
                 UiButton {objectName:"aboutMenuItem";selected:app.page===12;label:"ABOUT / BACKUP";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openAbout()}
                 UiButton {objectName:"undoMenuItem";label:"UNDO LAST ACTION"+(game.undoCount?" ("+game.undoCount+")":"");enabled:game.undoCount>0;width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:{game.undoLastAction();app.moreOpen=false;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
                 Item {objectName:"menuSectionDivider";width:parent.width;height:24*scaleUnit;Rectangle {anchors.verticalCenter:parent.verticalCenter;width:parent.width;height:2*scaleUnit;color:"#555"}}
@@ -792,7 +792,7 @@ Repeater {
                 Text {
                     width: notesHeader.width - 240*scaleUnit - 290*scaleUnit - 28*scaleUnit
                     height: parent.height
-                    text: app.inkDetails ? "OLD NOTES · TYPED" : "OLD NOTES · HANDWRITING"
+                    text: app.inkDetails ? "BETA IN-APP NOTES · TYPED" : "BETA IN-APP NOTES · HANDWRITING"
                     font.pixelSize: 32 * scaleUnit; font.bold: true
                     horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
@@ -809,11 +809,18 @@ Repeater {
                     }
                 }
             }
+            Text {
+                id:betaNotesNotice
+                objectName:"betaNotesNotice"
+                width:parent.width
+                text:"BETA: In-app notes are experimental and do not work very well yet. For smoother handwriting, go Back and use NOTES."
+                wrapMode:Text.WordWrap;font.pixelSize:26*scaleUnit;font.bold:true;color:"#333333"
+            }
             Column {
                 id: inkWriting
                 visible: !app.inkDetails
                 width: parent.width
-                height: parent.height - notesHeader.height - parent.spacing
+                height: parent.height - notesHeader.height - betaNotesNotice.height - parent.spacing*2
                 spacing: 9 * scaleUnit
                 Row {
                     id: inkToolbar
@@ -915,7 +922,7 @@ Repeater {
                 id: notesDetailsScroller
                 visible: app.inkDetails
                 width: parent.width
-                height: parent.height - notesHeader.height - parent.spacing
+                height: parent.height - notesHeader.height - betaNotesNotice.height - parent.spacing*2
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 contentWidth: width

@@ -14,7 +14,7 @@ An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a com
 - Spells, manual slot/feature counters, features and traits, training, and background details.
 - Automatic dice or Roll Your Own Dice instructions, roll feedback, and Undo for the last three actions in a session.
 - A searchable offline SRD library with full-page and enlarged column reading.
-- Native reMarkable handwriting through a dedicated **reDiceable** notebook, plus a separate Old Notes page for legacy notes.
+- Native reMarkable handwriting through a dedicated **reDiceable** notebook, plus a separate Beta in-app notes page for legacy notes.
 - About/Backup with character JSON export/import and a repository QR code.
 
 Character creation provides class-specific prompts and original SRD page links. Final choices and values are manual. New characters log leveled spell casts; their slot counters are used separately. Class features and condition markers do not automatically apply all game effects. Higher starting levels require reviewing each intervening class/subclass choice.
@@ -69,7 +69,7 @@ For an app that is already open, upload replacement resources/native modules to 
 
 ## Characters and notes
 
-Open **… → Characters** to switch characters or start the creation flow. Characters has a standalone Return to reMarkable header and an About/Backup button. About/Backup is also available in the ellipsis menu; Old Notes is a separate destination.
+Open **… → Characters** to switch characters or start the creation flow. Characters has a standalone Return to reMarkable header and an About/Backup button. About/Backup is also available in the ellipsis menu; Beta in-app notes is a separate destination.
 
 The compatibility data directory is `/home/root/.local/share/Diceleaf/Diceleaf/`. `character.json` is the active character and `characters/<UUID>.json` holds each saved character. Switching saves pending changes and clears the session Undo history. Character names may be duplicated; IDs identify their saves.
 
@@ -82,7 +82,7 @@ About/Backup exports the active character to `/home/root/diceleaf-export.json`. 
 The build provides:
 
 - `diceleaf-navigation-tests`: all thirteen UI pages and whole-block pagination.
-- `diceleaf-character-tests`: empty first-run startup, notebook setup/detection, creation validation and class guidance, character switching, independent data and Undo, restart persistence, standalone Characters header, About navigation, and Old Notes separation.
+- `diceleaf-character-tests`: empty first-run startup, notebook setup/detection, creation validation and class guidance, character switching, independent data and Undo, restart persistence, standalone Characters header, About navigation, and Beta in-app notes separation.
 - `diceleaf-input-tests`: legacy pen input and paginated navigation checks.
 - `diceleaf-appload-probe`: a load check against the installed app and current active character.
 
@@ -92,7 +92,7 @@ The UI test programs expect the app resource/native plugin to be installed at th
 
 See [NOTICE.md](NOTICE.md) for SRD attribution and licensing. No general open-source license has been selected for the application code in this initial upload. Publishing the repository does not change the separate license of the included SRD material.
 
-The ellipsis menu is grouped with dividers: Characters; character features/training/background/level/library; Roll Your Own Dice/Old Notes/About/Undo; Return to reMarkable.
+The ellipsis menu is grouped with dividers: Characters; character features/training/background/level/library; Roll Your Own Dice/Beta in-app notes/About/Undo; Return to reMarkable.
 
 ## Class leveling guides
 
@@ -110,3 +110,5 @@ python app/tools/test-leveling-data.py
 ```
 
 `diceleaf-leveling-tests` checks all twelve classes and 240 selectable reference levels, incomplete/complete advancement, cross-class and subclass progress isolation, manual-only changes, counter validation, persistence and UI pagination using temporary characters.
+
+Beta in-app notes displays a persistent experimental-feature notice above both typed and handwriting modes. Level Up uses the same top content inset as Spells on every paginated screen.
