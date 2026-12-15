@@ -7,11 +7,12 @@ Item {
     property real scaleUnit:1
     readonly property var health:visible?game.character:({hp:0,maxHP:0,tempHP:0})
     signal refreshRequested()
+    signal deathSaveRequested()
     function open(){Qt.inputMethod.hide();root.forceActiveFocus();visible=true;refreshRequested()}
     function close(){visible=false;refreshRequested()}
     MouseArea {anchors.fill:parent;onClicked:root.close()}
     Rectangle {
-        anchors.centerIn:parent;width:1100*root.scaleUnit;height:520*root.scaleUnit
+        anchors.centerIn:parent;width:1100*root.scaleUnit;height:610*root.scaleUnit
         color:"#F7F7F2";radius:12*root.scaleUnit;border.color:"#171717";border.width:3*root.scaleUnit
         MouseArea {anchors.fill:parent}
         Column {anchors.fill:parent;anchors.margins:24*root.scaleUnit;spacing:24*root.scaleUnit
@@ -31,6 +32,7 @@ Item {
                 UiButton {visible:!root.health.genericCharacter||(root.health.features||[]).indexOf("Dark One's Blessing")>=0;label:"BLESSING +5";width:(parent.width-36*root.scaleUnit)/4;height:78*root.scaleUnit;fontSize:24*root.scaleUnit;onActivated:root.game.applyBlessing()}
                 UiButton {label:"UNDO"+(root.game.undoCount?" "+root.game.undoCount:"");enabled:root.game.undoCount>0;width:(parent.width-36*root.scaleUnit)/4;height:78*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:{root.game.undoLastAction();root.refreshRequested()}}
             }
+            UiButton {objectName:"hpDeathSave";label:"ROLL DEATH SAVING THROW";enabled:root.health.hp===0;width:parent.width;height:70*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:{root.close();root.deathSaveRequested()}}
             Text {text:"Changes apply immediately.";font.pixelSize:24*root.scaleUnit;color:"#444444"}
         }
     }

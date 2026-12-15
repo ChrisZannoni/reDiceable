@@ -10,7 +10,7 @@ Older unexplained spell bonuses are retained as Other adjustments and marked for
 
 ## Magic items
 
-Add the item to inventory, then use **Inventory → Edit item → Spell bonuses / attunement**. Recognized items also appear in the Spellcasting editor. Confirm that you completed attunement and are holding/wearing the item as its rules require. Items are inactive by default. Confirming Active does not allocate a hand; check free hands and other equipment. Items stored as armor, shield or weapon also need to be equipped. Quantity zero, removal, deactivation, unmet class requirements or missing required attunement prevent the bonus.
+Add the item to inventory, then use **Inventory → Edit item → Magic effects / attunement**. Recognized items also appear in the Spellcasting editor. Confirm that you completed attunement and are holding/wearing the item as its rules require. Items are unequipped by default. Confirming Equipped does not allocate a hand; check free hands and other equipment. Items stored as armor, shield or weapon also need to be equipped. Quantity zero, removal, deactivation, unmet class requirements or missing required attunement prevent the bonus.
 
 Recognized spell-bonus rules:
 
@@ -24,6 +24,6 @@ Recognized spell-bonus rules:
 
 Generic library entries listing all three variants require choosing the actual variant. Staff/Robe attunement requires Sorcerer, Warlock or Wizard; the Rod requires Warlock; the Wand requires spellcasting. Distinct eligible items add; copies/variants of the same item family use the highest bonus, and quantity never multiplies it. Attunement defaults to three configured items; a feature allowing more can change that limit in Other Settings.
 
-For an unrecognized or house-rule item, enter explicit custom spell attack/DC bonuses, attunement requirements and spell-class restrictions. A weapon's +1/+2/+3 does not grant a spell bonus. Item spells with fixed DCs, ability-score-changing items, charges, AC/saving-throw bonuses and other magical properties remain manual. This feature automates the supported spell bonuses, not every magic-item property.
+For an unrecognized or house-rule item, enter explicit custom spell attack/DC bonuses, attunement requirements and spell-class restrictions. A weapon's +1/+2/+3 does not grant a spell bonus. Item spells with fixed DCs, ability-score changes, charges and other item powers remain manual. Supported automatic AC/saving-throw effects are described in DEFENSES.md.
 
 Rules references: [Spellcasting](https://www.dndbeyond.com/sources/dnd/br-2024/spells), [SRD magic items](https://www.dndbeyond.com/sources/dnd/br-2024/magic-items-a-z), [Rod of the Pact Keeper](https://www.aidedd.org/magic-item/rod-of-the-pact-keeper). The public bundled library remains the SRD 5.2.1; items outside it can be entered manually.

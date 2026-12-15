@@ -23,7 +23,7 @@ Rectangle {
     Connections {
         target: game
         function onCharacterSwitched() {
-            spellcastingPopup.close();spellItemPopup.close();proficiencyPopup.close();restWizard.close();exhaustionPopup.close();app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();catalogPicker.close();addEntryPopup.close();app.inkIndex=0;app.navigate(game.hasCharacter?0:11)
+            defensePopup.close();savingThrowPopup.close();spellcastingPopup.close();spellItemPopup.close();proficiencyPopup.close();restWizard.close();exhaustionPopup.close();app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();catalogPicker.close();addEntryPopup.close();app.inkIndex=0;app.navigate(game.hasCharacter?0:11)
         }
         function onChanged() {
             var roll=game.character.lastRoll
@@ -54,7 +54,9 @@ Rectangle {
     LibraryReader {id:ruleReader;anchors.fill:parent;z:100;scaleUnit:app.scaleUnit;libraryDirectory:game.libraryPageDirectory;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     ArmorTrainingPopup {id:armorTrainingPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
     CarryPopup {id:carryPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
-    HpPopup {id:hpPopup;anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
+    HpPopup {id:hpPopup;onDeathSaveRequested:savingThrowPopup.open(-1);anchors.fill:parent;z:90;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:{app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
+    DefensePopup {id:defensePopup;anchors.fill:parent;z:97;game:app.game;scaleUnit:app.scaleUnit;onItemRequested:function(index){spellItemPopup.open(index)};onRefreshRequested:app.requestFullRefresh()}
+    SavingThrowPopup {id:savingThrowPopup;anchors.fill:parent;z:98;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:app.requestFullRefresh()}
     SpellcastingPopup {id:spellcastingPopup;anchors.fill:parent;z:97;game:app.game;scaleUnit:app.scaleUnit;onItemRequested:function(index){spellItemPopup.open(index)};onRefreshRequested:app.requestFullRefresh()}
     SpellItemPopup {id:spellItemPopup;anchors.fill:parent;z:99;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:app.requestFullRefresh()}
     ProficiencyPopup {id:proficiencyPopup;anchors.fill:parent;z:97;game:app.game;scaleUnit:app.scaleUnit;onRefreshRequested:app.requestFullRefresh()}
@@ -120,6 +122,7 @@ Rectangle {
     function abilityModifier(ab) {var a=c.abilities||[];for(var i=0;i<a.length;i++)if(a[i].name===ab)return Number(a[i].modifier||0);return 0}
     function hitFromWeapon(it) {return abilityModifier(it.attackAbility||"STR")+(it.proficient?Number(c.proficiencyBonus||0):0)+Number(it.attackBonus||0)-Number(c.exhaustionD20Penalty||0)}
     function mainDamage(it) {var x=(it.damageAbility?abilityModifier(it.attackAbility||"STR"):0)+Number(it.damageBonus||0);return (it.damageDice||"1d6")+(x?signed(x):"")}
+    function itemNeedsAttunement(item){var settings=item.spellBonus||{},rules=game.spellItemRules(item.name||"");return settings.custom?settings.attunementRequired===true:rules.attunementRequired===true}
     function hasHand(item, hand) {return (item.equippedHands||[]).indexOf(hand)>=0}
     function equippedName(slot, hand) {var items=c.inventory||[];for(var i=0;i<items.length;i++)if(items[i].equipSlot===slot&&items[i].equipped&&items[i].qty>0&&(slot!=="weapon"||hasHand(items[i],hand||"main")))return items[i].name;return "None"}
     function isWeaponBlocked(it) {return !!it.twoHandedWeapon&&(equippedName("shield")!=="None"||equippedName("weapon","off")!=="None")}
@@ -374,7 +377,10 @@ Rectangle {
                     }
                 }
             }
-            Text { text: "EQUIPMENT EFFECTS"; font.bold:true; font.pixelSize:29*scaleUnit }
+            Row {width:parent.width;spacing:12*scaleUnit;height:36*scaleUnit
+                Text {text:"EQUIPMENT EFFECTS";font.bold:true;font.pixelSize:29*scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter}
+                UiButton {objectName:"sheetDefenseEdit";label:"EDIT";width:120*scaleUnit;height:parent.height;fontSize:22*scaleUnit;onActivated:defensePopup.open()}
+            }
             Text { width:parent.width; wrapMode:Text.WordWrap; font.pixelSize:24*scaleUnit;
                    text: "Stealth: " + (c.stealthDisadvantage?"DISADVANTAGE":"normal") +
                          "   |   Spellcasting: " + (c.spellcastingBlocked?"BLOCKED":"allowed") +
@@ -394,7 +400,7 @@ Rectangle {
                 }
                 Text {objectName:"conditionsSummary";text:(c.activeConditions||[]).map(function(n){return n==="Exhaustion"?"Exhaustion "+c.exhaustion+(Number(c.exhaustion)===6?" (dead)":""):n}).join(", ")||"None";width:parent.width;elide:Text.ElideRight;font.pixelSize:24*scaleUnit}
             }
-            Text { text: "ABILITIES  ·  TAP TO ROLL"; font.bold: true; font.pixelSize: 30 * scaleUnit }
+            Text { text: "ABILITIES · TAP TO ROLL · TAP SAVE FOR SAVING THROW"; font.bold: true; font.pixelSize: 30 * scaleUnit }
             Grid {
                 width: parent.width
                 columns: 6
@@ -417,8 +423,9 @@ Rectangle {
                             spacing: 4 * scaleUnit
                             Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.name; font.pixelSize:27*scaleUnit;font.bold:true;color:abilityCard.rolling?"white":"#171717" }
                             Text { anchors.horizontalCenter: parent.horizontalCenter; text:abilityCard.rolling?"ROLLING…":modelData.score+"    "+signed(modelData.modifier);font.pixelSize:(abilityCard.rolling?27:40)*scaleUnit;color:abilityCard.rolling?"white":"#171717" }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "SAVE " + signed(modelData.save) + (c.armorCheckDisadvantage && (modelData.name==="STR" || modelData.name==="DEX") ? "  DISADV" : ""); font.pixelSize: 23 * scaleUnit; color:abilityCard.rolling?"white":"#555" }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "SAVE " + signed(Number(modelData.effectiveSave===undefined?modelData.save:modelData.effectiveSave)-Number(c.exhaustionD20Penalty||0)) + (c.armorCheckDisadvantage && (modelData.name==="STR" || modelData.name==="DEX") ? "  DISADV" : ""); font.pixelSize: 23 * scaleUnit; color:abilityCard.rolling?"white":"#555" }
                         }
+                        MouseArea {objectName:"abilitySaveTap";property int abilityIndex:index;z:3;anchors{left:parent.left;right:parent.right;bottom:parent.bottom}height:46*scaleUnit;onClicked:savingThrowPopup.open(index)}
                         MouseArea { anchors.fill: parent; onPressed:abilityFeedback.restart();onClicked:{abilityFeedback.restart();game.rollD20(modelData.modifier,
                             c.armorCheckDisadvantage&&(modelData.name==="STR"||modelData.name==="DEX")?-1:0)} }
                     }
@@ -1069,7 +1076,7 @@ Repeater {
                             Column {
                                 width:parent.width-itemActions.width-12*scaleUnit;anchors.verticalCenter:parent.verticalCenter;spacing:4*scaleUnit
                                 Text {text:modelData.name;font.pixelSize:25*scaleUnit;font.bold:true;elide:Text.ElideRight;width:parent.width}
-                                Text {text:modelData.category+(modelData.equipped?" · "+(modelData.equipSlot==="weapon"?(modelData.equippedHands||[]).join(" + ").toUpperCase():"EQUIPPED"):"");font.pixelSize:23*scaleUnit;elide:Text.ElideRight;width:parent.width}
+                                Text {text:modelData.category+(modelData.equipped?" · "+(modelData.equipSlot==="weapon"?(modelData.equippedHands||[]).join(" + ").toUpperCase():"EQUIPPED"):"")+(itemNeedsAttunement(modelData)?((modelData.spellBonus||{}).attuned?" · ATTUNED":" · NOT ATTUNED"):"");font.pixelSize:23*scaleUnit;elide:Text.ElideRight;width:parent.width}
                                 Text {objectName:"inventoryMetrics";text:(modelData.weight||0)+" lb · "+(modelData.cost||game.itemCost(modelData.name)||"cost unset")+" each";font.pixelSize:22*scaleUnit;elide:Text.ElideRight;width:parent.width}
                             }
                             Row {
@@ -1079,7 +1086,7 @@ Repeater {
                                 UiButton {label:"+";width:72*scaleUnit;height:64*scaleUnit;fontSize:25*scaleUnit;onActivated:game.changeInventoryQty(index,1)}
                                 UiButton {label:hasHand(modelData,"main")?"✓ MAIN":"MAIN";visible:modelData.equipSlot==="weapon";enabled:modelData.qty>0;width:136*scaleUnit;height:64*scaleUnit;fontSize:22*scaleUnit;selected:hasHand(modelData,"main");onActivated:game.toggleEquipHand(index,"main")}
                                 UiButton {label:hasHand(modelData,"off")?"✓ OFF":"OFF";visible:modelData.equipSlot==="weapon";enabled:modelData.qty>0;width:124*scaleUnit;height:64*scaleUnit;fontSize:22*scaleUnit;selected:hasHand(modelData,"off");onActivated:game.toggleEquipHand(index,"off")}
-                                UiButton {label:modelData.equipped?"UNEQUIP":modelData.equipSlot==="armor"&&modelData.armorCategory==="medium"&&!(c.armorTraining&&c.armorTraining.medium)?"UNTRAINED":"EQUIP";visible:modelData.equipSlot==="armor"||modelData.equipSlot==="shield";enabled:modelData.qty>0&&(modelData.equipped||modelData.equipSlot!=="armor"||modelData.armorCategory!=="medium"||!!(c.armorTraining&&c.armorTraining.medium));width:170*scaleUnit;height:64*scaleUnit;fontSize:23*scaleUnit;dark:modelData.equipped;onActivated:game.toggleEquip(index)}
+                                UiButton {label:modelData.equipped?"UNEQUIP":modelData.equipSlot==="armor"&&modelData.armorCategory==="medium"&&!(c.armorTraining&&c.armorTraining.medium)?"UNTRAINED":"EQUIP";visible:modelData.equipSlot==="armor"||modelData.equipSlot==="shield"||(modelData.equipSlot==="gear"&&modelData.magicEquippable===true);enabled:modelData.qty>0&&(modelData.equipped||modelData.equipSlot!=="armor"||modelData.armorCategory!=="medium"||!!(c.armorTraining&&c.armorTraining.medium));width:170*scaleUnit;height:64*scaleUnit;fontSize:23*scaleUnit;dark:modelData.equipped;onActivated:game.toggleEquip(index)}
                                 UiButton {label:"EDIT";width:100*scaleUnit;height:64*scaleUnit;fontSize:22*scaleUnit;onActivated:bag.editItem(index)}
                                 UiButton {objectName:"ruleHelp";visible:game.referencePage(modelData.name,"item")>0;label:"?";width:56*scaleUnit;height:64*scaleUnit;fontSize:30*scaleUnit;onActivated:app.openRule(modelData.name,"item")}
                             }
@@ -1093,7 +1100,7 @@ Repeater {
                 visible: bag.editOpen
                 spacing: 16*scaleUnit
 
-            UiButton {objectName:"itemSpellSettingsButton";visible:bag.editIndex>=0;label:"SPELL BONUSES / ATTUNEMENT";width:parent.width;height:74*scaleUnit;fontSize:27*scaleUnit;onActivated:spellItemPopup.open(bag.editIndex)}
+            UiButton {objectName:"itemSpellSettingsButton";visible:bag.editIndex>=0;label:"MAGIC EFFECTS / ATTUNEMENT";width:parent.width;height:74*scaleUnit;fontSize:27*scaleUnit;onActivated:spellItemPopup.open(bag.editIndex)}
             EditLine {id:itemName;objectName:"itemNameField";width:parent.width;caption:"Name";textScale:scaleUnit}
             UiButton {visible:bag.editSlot==="armor"||bag.editSlot==="weapon";
                       label:"LOAD STANDARD SRD ITEM RULES";width:600*scaleUnit;height:78*scaleUnit;

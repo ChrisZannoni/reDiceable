@@ -54,8 +54,8 @@ Rectangle {
     }
     Text {width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit;text:"The main totals use this source. Individual spells use a recorded class or Magic Initiate ability when available. Multiclass and custom sources require review. This does not grant class features or item eligibility."}
    }
-   Text {text:"MAGIC-ITEM SPELL BONUSES";font.pixelSize:30*root.scaleUnit;font.bold:true}
-   Text {width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit;text:"Add the item to inventory first. Mark attunement and confirm holding/wearing it as required. Only eligible active bonuses apply; identical item types use the highest bonus. Weapon +1/+2/+3 does not automatically improve spells. Item charges, other properties and free hands still need checking."}
+   Text {text:"MAGIC-ITEM EFFECTS";font.pixelSize:30*root.scaleUnit;font.bold:true}
+   Text {width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit;text:"Add the item to inventory first. Mark attunement and confirm holding/wearing it as required. Only eligible active bonuses apply; identical item types use the highest bonus. Weapon +1/+2/+3 does not automatically improve spells. AC and saving-throw effects are listed under Equipment Effects → Edit. Item charges, other properties and free hands still need checking."}
    Repeater {model:root.preview.items||[]
     Column {width:body.width;spacing:10*root.scaleUnit
      Row {width:parent.width;spacing:12*root.scaleUnit
@@ -65,7 +65,7 @@ Rectangle {
      Text {text:"Attack +"+modelData.attack+" · DC +"+modelData.dc+" · "+modelData.reason;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit}
     }
    }
-   Text {visible:!(root.preview.items||[]).length;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;text:"No recognized spell-bonus items. For a custom item, use Inventory → Edit item → Spell bonuses / attunement."}
+   Text {visible:!(root.preview.items||[]).length;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;text:"No recognized spell-bonus items. For a custom item, use Inventory → Edit item → Magic effects / attunement."}
   }
  }
 }

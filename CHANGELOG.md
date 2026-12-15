@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0
+
+- Automatic equipped/attuned AC and all-saving-throw bonuses for protection cloaks/rings, Staff of Power, Bracers of Defense and Ioun Stone of Protection; the Robe's alternative unarmored AC and spell/magic save advantage are also handled.
+- Recognized magic accessories now support EQUIP / UNEQUIP. Prior held/worn confirmations migrate once, and attunement remains shared with spell bonuses.
+- Item save bonuses are derived separately from base saves/proficiency, preventing repeated additions. An Equipment Effects editor shows the breakdown and preserves reviewable manual AC/ability-save adjustments.
+- Tap SAVE on a Sheet ability to roll a saving throw with item bonuses, exhaustion and applicable armor/item advantage rules. HP controls offer death-save rolls with flat item bonuses; outcome markers/HP remain manual.
+- Custom magic-item AC/save bonuses and no-armor/no-shield restrictions; highest-only duplicate bonuses, item removal/Undo and existing spell-bonus behavior are retained.
+
 ## 1.3.0
 
 - Automatic spell attack and save DC from casting ability, proficiency, eligible item bonuses and other adjustments; independent final overrides and a calculation breakdown.

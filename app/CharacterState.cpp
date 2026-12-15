@@ -189,6 +189,7 @@ static QJsonObject weaponRule(const QString &name)
 }
 void CharacterState::refreshArmorClass()
 {
+    normalizeMagicEquipment();
     normalizeProficiency();
     normalizeRecoveryState();
     normalizeSpellcasting();
@@ -249,7 +250,12 @@ void CharacterState::refreshArmorClass()
     }
     m_data["lightExtraAvailable"]=lightExtra;
     m_data["twoWeaponFightingStyle"]=fightingStyle;
-    m_data["armorClass"]=qMax(0,score+shield+m_data.value("acAdjustment").toInt());
+    const auto magical=itemDefenseBonuses();
+    if(wornArmor.isEmpty()&&magical.value("baseAC").toInt()>0)score=qMax(score,magical.value("baseAC").toInt()+dex);
+    m_data["itemACBonus"]=magical.value("ac");m_data["itemSaveBonus"]=magical.value("saves");
+    m_data["itemSpellSaveAdvantage"]=magical.value("spellAdvantage");m_data["itemMagicSaveAdvantage"]=magical.value("magicAdvantage");
+    applyItemSaveBonuses(magical.value("saves").toInt());
+    m_data["armorClass"]=qMax(0,score+shield+m_data.value("acAdjustment").toInt()+magical.value("ac").toInt());
     m_data["effectiveSpeed"]=qMax(0,m_data.value("speed").toInt()-speedPenalty-5*m_data["exhaustion"].toInt());
     m_data["armorCheckDisadvantage"]=armorUntrained;
     m_data["stealthDisadvantage"]=stealthDisadv||armorUntrained;
@@ -422,7 +428,12 @@ void CharacterState::toggleEquip(int index)
     QJsonArray a=m_data.value("inventory").toArray(); if(index<0||index>=a.size())return;
     QJsonObject e=a.at(index).toObject(); const QString slot=slotOf(e);
     if(slot=="weapon"){toggleEquipHand(index,"main");return;}
-    if(slot=="gear"||e.value("qty").toInt()<1)return;
+    if(e.value("qty").toInt()<1)return;
+    if(slot=="gear"){
+        if(spellItemRules(e.value("name").toString()).isEmpty()&&!e.value("spellBonus").isObject())return;
+        const bool active=!e.value("equipped").toBool();e["equipped"]=active;auto settings=e.value("spellBonus").toObject();settings["active"]=active;e["spellBonus"]=settings;e["magicEquipmentVersion"]=1;a[index]=e;m_data["inventory"]=a;
+        finish((active?"Equipped ":"Unequipped ")+e.value("name").toString()+"; magic-item bonuses updated");return;
+    }
     const bool active=!e.value("equipped").toBool();
     if(active&&slot=="armor"&&e.value("armorCategory").toString()=="medium"&&!m_data.value("armorTraining").toObject().value("medium").toBool()){
         finish("Medium armor training required before equipping");return;
@@ -541,9 +552,9 @@ bool CharacterState::upsertEquipment(int index, const QString &itemJson)
         }
     }
     if(name.compare(old.value("name").toString(),Qt::CaseInsensitive)==0){
-        for(QString key:{"id","page","weightUnknown","spellBonus"})if(old.contains(key))e[key]=old.value(key);
+        for(QString key:{"id","page","weightUnknown","spellBonus","magicEquipmentVersion"})if(old.contains(key))e[key]=old.value(key);
         if(e.value("weight")!=old.value("weight"))e["weightUnknown"]=false;
-    }
+    }else if(old.value("magicEquippable").toBool()||old.contains("spellBonus"))e["equipped"]=false;
     if(slot=="armor"&&e.value("armorCategory").toString()=="medium"&&!m_data.value("armorTraining").toObject().value("medium").toBool())e["equipped"]=false;
     if(index>=0&&index<a.size())a.replace(index,e);else a.append(e);
     m_data["inventory"]=a;finish("Saved equipment: "+name);return true;
