@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.4 / Paper Pro beta 4
+
+- Fixed the typed notes editor collapsing when the keyboard reports local coordinates. Keyboard overlap now uses its height and accounts for a resized app window only once. Added coverage for overlay, zero-origin and resized keyboard layouts, focus retention and restored editor size.
+
+
 ## 1.4.3 / Paper Pro beta 3
 
 - Moved the main-navigation checkbox beside the Typed Notes heading, removing its separate row and giving that space to the editor.

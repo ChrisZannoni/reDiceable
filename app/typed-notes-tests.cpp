@@ -45,7 +45,15 @@ int main(int argc,char **argv){
  QTest::qWait(850);if(refresh->property("count").toInt()!=refreshBefore||!body->property("activeFocus").toBool())return 28;
  if(game->property("typedNotesPages").toList()[0].toMap()["text"].toString()!=original+" typing test")return 29;
  auto textViewport=qobject_cast<QQuickItem*>(root->findChild<QObject*>("typedTextViewport"));if(!textViewport||textViewport->height()<window.height()*.70)return 30;
- auto fullHeight=textViewport->height();typed->setProperty("keyboardInset",500);QTest::qWait(100);if(textViewport->height()>=fullHeight-450||!body->property("activeFocus").toBool())return 31;typed->setProperty("keyboardInset",0);QTest::qWait(100);
+ auto fullHeight=textViewport->height();
+ typed->setProperty("keyboardGeometry",QRectF(0,0,1404,600));typed->setProperty("keyboardVisible",true);QTest::qWait(100);
+ const auto overlayHeight=textViewport->height();if(overlayHeight>=fullHeight-500||overlayHeight<350||!body->property("activeFocus").toBool())return 31;
+ typed->setProperty("keyboardGeometry",QRectF(0,1272,1404,600));QTest::qWait(60);if(qAbs(textViewport->height()-overlayHeight)>1)return 33;
+ window.resize(1404,1272);root->setSize({1404,1272});QTest::qWait(120);
+ if(typed->property("keyboardInset").toReal()>1||textViewport->height()<350||!body->property("activeFocus").toBool())return 34;
+ window.resize(1404,1872);root->setSize({1404,1872});typed->setProperty("keyboardVisible",false);QTest::qWait(120);
+ if(qAbs(textViewport->height()-fullHeight)>1)return 35;
+
  title->setProperty("text","Session one");body->setProperty("text","Autosaved on page one.");QTest::qWait(850);pages=game->property("typedNotesPages").toList();if(pages[0].toMap()["text"].toString()!="Autosaved on page one.")return 11;
  QMetaObject::invokeMethod(root->findChild<QObject *>("addTypedPage"),"activated");QTest::qWait(80);if(game->property("typedNotesPages").toList().size()!=2||typed->property("pageIndex").toInt()!=1)return 12;
  body->setProperty("text","Second page must survive navigation.");QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,0));QTest::qWait(50);pages=game->property("typedNotesPages").toList();if(pages[1].toMap()["text"].toString()!="Second page must survive navigation.")return 13;

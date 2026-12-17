@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 Item {
     id:root
     objectName:"typedNotesPage"
@@ -11,10 +12,19 @@ Item {
     property bool loading:true
     property bool dirty:false
     property string error:""
-    // Qt reports keyboard geometry in window coordinates. Keep the cursor above it
-    // without taking focus or requesting a full display refresh.
-    property real keyboardInset: Qt.inputMethod.visible && Qt.inputMethod.keyboardRectangle.height>0
-        ? Math.max(0,root.mapToItem(null,0,root.height).y-Qt.inputMethod.keyboardRectangle.y) : 0
+    // Some tablet keyboards report a local rectangle at y=0. Use its height,
+    // anchored to the original window bottom, and count window resizing once.
+    property bool keyboardVisible:Qt.inputMethod.visible
+    property rect keyboardGeometry:Qt.inputMethod.keyboardRectangle
+    readonly property real windowHeight:root.Window.window?root.Window.window.height:root.height
+    property real fullWindowHeight:0
+    function rememberWindowHeight(){if(!keyboardVisible)fullWindowHeight=Math.max(fullWindowHeight,windowHeight)}
+    onWindowHeightChanged:rememberWindowHeight()
+    onKeyboardVisibleChanged:if(!keyboardVisible)rememberWindowHeight()
+    readonly property real visibleWindowBottom:Math.min(windowHeight,
+        Math.max(0,(fullWindowHeight||windowHeight)-(keyboardVisible?Math.max(0,keyboardGeometry.height):0)))
+    readonly property real keyboardInset:keyboardVisible
+        ? Math.max(0,root.mapToItem(null,0,root.height).y-visibleWindowBottom):0
     signal refreshRequested()
     width:parent.width;height:viewportHeight;implicitHeight:height
     function findPage(id){for(var i=0;i<pages.length;i++)if(pages[i].id===id)return i;return Math.min(pageIndex,Math.max(0,pages.length-1))}
@@ -26,7 +36,7 @@ Item {
     function addPage(){if(!saveDraft())return;loading=true;var id=game.addTypedPage();loading=false;if(id.length){loadPage(findPage(id));refreshRequested()}}
     Timer {id:autosave;interval:700;onTriggered:root.saveDraft()}
     Connections {target:root.game;function onTypedNotesChanged(){if(!root.loading&&!root.dirty&&!bodyInput.activeFocus&&!titleInput.activeFocus)root.loadPage(root.findPage(root.loadedId))}}
-    Component.onCompleted:loadPage(0)
+    Component.onCompleted:{rememberWindowHeight();loadPage(0)}
     Column {
         id:toolbar;width:parent.width;spacing:8*root.scaleUnit
         Row {width:parent.width;spacing:8*root.scaleUnit
