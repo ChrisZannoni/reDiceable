@@ -25,6 +25,19 @@ int main(int argc,char**argv){
  auto proxy=[&](const char*name){return root->findChild<QObject*>(QString(name)+"Loader");};
  const QList<QByteArray> names={"editorOverlay","ruleReader","armorTrainingPopup","carryPopup","hpPopup","defensePopup","savingThrowPopup","spellcastingPopup","spellItemPopup","proficiencyPopup","restWizard","exhaustionPopup","conditionsPopup","coinPopup","profileEditor","profileDetails","notebookRenameNotice","deleteCharacterDialog","addEntryPopup","catalogPicker","characterCreator","notesSetup","rollDetails"};
  for(const auto&name:names){CHECK(proxy(name));CHECK(!proxy(name)->property("item").value<QObject*>());}
+ // Prioritize the three main play tabs before any catalog or secondary pane.
+ auto coordinator=root->findChild<QObject*>("screenLoader");auto preloadTimer=root->findChild<QObject*>("backgroundPreloadTimer");CHECK(coordinator&&preloadTimer);
+ for(int expected:{1,2,3}){
+  CHECK(QMetaObject::invokeMethod(preloadTimer,"stop"));root->setProperty("lastActivity",0);
+  CHECK(QMetaObject::invokeMethod(coordinator,"preloadNext"));
+  CHECK(await([&](){auto pane=root->findChild<QObject*>("cachedScreen"+QString::number(expected));return pane&&pane->property("status").toInt()==1;}));
+  CHECK(QMetaObject::invokeMethod(preloadTimer,"stop"));
+  CHECK(!proxy("catalogPicker")->property("item").value<QObject*>());
+  for(int later=expected+1;later<=3;later++)CHECK(!root->findChild<QObject*>("cachedScreen"+QString::number(later)));
+  CHECK(!root->findChild<QObject*>("cachedScreen6"));CHECK(!root->findChild<QObject*>("cachedScreen14"));
+ }
+ CHECK(QMetaObject::invokeMethod(root,"pauseBackground"));
+ qInfo()<<"PASS: background preload priority is Combat, Spells, Inventory before catalog and secondary pages";
  auto createButton=root->findChild<QQuickItem*>("newCharacterButton");if(!createButton){for(int i=0;i<15;i++){auto pane=root->findChild<QObject*>("cachedScreen"+QString::number(i));qInfo()<<"pane"<<i<<pane<<(pane?pane->property("status"):QVariant())<<(pane?pane->property("item"):QVariant());}qInfo()<<"page state"<<root->property("page")<<root->property("navigationBusy")<<root->property("loadingMessage");}CHECK(createButton);QTest::mouseClick(&window,Qt::LeftButton,{},createButton->mapToScene({createButton->width()/2,createButton->height()/2}).toPoint());CHECK(createButton->property("loading").toBool());CHECK(root->property("loadingMessage").toString().contains("CHARACTER CREATION"));waitForUi(root);
  auto creator=proxy("characterCreator")->property("item").value<QObject*>();CHECK(creator&&creator->property("visible").toBool());CHECK(!createButton->property("loading").toBool());
  QQmlExpression choose(qmlContext(creator),creator,"chooseClass('Wizard')");choose.evaluate();CHECK(!choose.hasError());

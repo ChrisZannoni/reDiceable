@@ -26,7 +26,7 @@ Demonstration character, captured from the compiled app on reMarkable 2. Click a
 
 ## Features
 
-- Fast startup with tabs preloaded quietly in the background and retained for direct switching.
+- Fast startup with tabs preloaded quietly in the background and retained for direct switching. Combat, Spells and Inventory warm first, before catalogs and secondary pages.
 
 - Separate characters with guided manual creation for the twelve SRD classes and a Custom option.
 - Guided level 1–20 advancement for all twelve classes, including saved checklists, class totals, spell slots, and SRD subclass references.
