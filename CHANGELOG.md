@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1
+
+- Repaint the complete opaque page background on tab changes, including the empty area below Inventory after Combat or Spells. Preserve the selected screen-clearing policy and avoid additional clearing flashes.
+
 ## 1.6.0 / Paper Pro beta 12
 
 - Split About and Settings / Backup into separate destinations, available from Characters and the ellipsis menu.

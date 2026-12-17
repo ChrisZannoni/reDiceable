@@ -3,7 +3,9 @@ import QtQuick
 Rectangle {
     id: root
     property bool repaintPaper: false
-    color: repaintPaper ? "#F7F7F2" : "#F7F7F3"
+    property bool backgroundPhase: false
+    // Independent channels prevent a scroll reset from cancelling a tab repaint.
+    color: Qt.rgba(247/255, (repaintPaper ? 246 : 247)/255, (backgroundPhase ? 242 : 243)/255, 1)
     objectName: "pagedView"
     default property alias pageContents: pageContent.data
     property alias contentY: viewport.contentY

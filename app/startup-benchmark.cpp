@@ -44,6 +44,15 @@ int main(int argc,char**argv){
  auto viewport=main->findChild<QObject*>("mainViewport");CHECK(viewport);
  for(int i=0;i<2;i++){CHECK(QMetaObject::invokeMethod(viewport,"rebuildPages"));QTest::qWait(220);}
  CHECK(refreshStub->property("count").toInt()==1);qInfo()<<"PASS: Sheet opens with one clearing refresh; later layout rebuilds do not repeat it";
+ for(int source:{1,2}){
+  CHECK(QMetaObject::invokeMethod(main,"navigate",Q_ARG(QVariant,source)));waitForUi(main,100);QTest::qWait(250);
+  viewport->setProperty("contentY",viewport->property("maxY"));QTest::qWait(250);
+  auto oldColor=viewport->property("color");refreshStub->setProperty("count",0);
+  CHECK(QMetaObject::invokeMethod(main,"navigate",Q_ARG(QVariant,3)));waitForUi(main,100);QTest::qWait(250);
+  CHECK(viewport->property("color")!=oldColor);CHECK(refreshStub->property("count").toInt()==1);
+  auto inventory=main->findChild<QQuickItem*>("inventoryScreen");CHECK(inventory&&inventory->isVisible());
+ }
+ qInfo()<<"PASS: Combat/Spells to Inventory repaint the opaque viewport with one clearing refresh";
  const QList<QPair<int,QString>> destinations={{8,"featuresMenuItem"},{9,"trainingMenuItem"},{10,"backgroundMenuItem"},{4,"levelUpMenuItem"},{5,"libraryMenuItem"},{13,"typedNotesMenuItem"},{11,"charactersMenuItem"},{12,"aboutMenuItem"},{14,"settingsMenuItem"},{7,"oldNotesMenuItem"}};
  for(const auto&destination:destinations){
   CHECK(QMetaObject::invokeMethod(main,"navigate",Q_ARG(QVariant,0)));waitForUi(main,100);QTest::qWait(250);refreshStub->setProperty("count",0);
