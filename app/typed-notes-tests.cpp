@@ -13,12 +13,13 @@
 #include <functional>
 #include <cmath>
 #include <QJSValue>
+#include <QInputMethodEvent>
 static QString encoded(QJsonObject data){return QString::fromUtf8(QJsonDocument(data).toJson(QJsonDocument::Compact));}
 int main(int argc,char **argv){
  QGuiApplication app(argc,argv);QTemporaryDir folder,notebooks;qputenv("DICELEAF_DATA_DIR",folder.path().toUtf8());qputenv("REDICEABLE_NOTEBOOK_DIR",notebooks.path().toUtf8());qputenv("DICELEAF_PEN_INPUT","/dev/null");
- QResource::registerResource("/home/root/xovi/exthome/appload/diceleaf/resources.rcc");QQmlEngine engine;bool warnings=false;
+ QResource::registerResource(qEnvironmentVariable("REDICEABLE_RESOURCE_FILE","/home/root/xovi/exthome/appload/diceleaf/resources.rcc"));QQmlEngine engine;bool warnings=false;
  QObject::connect(&engine,&QQmlEngine::warnings,&engine,[&](const QList<QQmlError>& e){warnings=true;qWarning()<<e;});
- QQmlComponent component(&engine,QUrl("qrc:/diceleaf-appload/Main.qml")),stub(&engine);stub.setData("import QtQml; QtObject { function refresh() {} }",QUrl());
+ QQmlComponent component(&engine,QUrl("qrc:/diceleaf-appload/Main.qml")),stub(&engine);stub.setData("import QtQml; QtObject { property int count:0; function refresh() {count++} }",QUrl());
  QQuickWindow window;window.resize(1404,1872);QQuickItem *root=nullptr;QObject *game=nullptr;
  auto open=[&](){root=qobject_cast<QQuickItem *>(component.create());if(!root){qCritical()<<component.errors();return false;}root->setParentItem(window.contentItem());root->setSize({1404,1872});root->setProperty("refreshService",QVariant::fromValue(stub.create()));game=root->property("game").value<QObject *>();window.show();QTest::qWait(100);return game!=nullptr;};
  auto writeJson=[&](QString path,QJsonObject data){QFile file(path);if(!file.open(QIODevice::WriteOnly))return false;file.write(QJsonDocument(data).toJson());return true;};
@@ -35,6 +36,16 @@ int main(int argc,char **argv){
  QMetaObject::invokeMethod(game,"undoLastAction");if(game->property("character").toMap()!=beforeEdit)return 8;
  QMetaObject::invokeMethod(root->findChild<QObject *>("typedNotesMenuItem"),"activated");QTest::qWait(120);if(root->property("page").toInt()!=13||root->findChild<QObject *>("betaNotesNotice")->property("visible").toBool())return 9;
  auto typed=root->findChild<QObject *>("typedNotesPage"),body=root->findChild<QObject *>("typedPageBody"),title=root->findChild<QObject *>("typedPageTitle");if(!typed||!body||body->property("text").toString()!="Legacy typed notes\nSecond line.")return 10;
+ // Regression: input method commits and automatic text-section changes must
+ // retain focus and never request the full-screen refresh that dismisses the keyboard.
+ window.grabWindow();QTest::qWait(300);auto refresh=root->property("refreshService").value<QObject*>();
+ auto bodyItem=qobject_cast<QQuickItem*>(body);bodyItem->forceActiveFocus();QTest::qWait(40);int refreshBefore=refresh->property("count").toInt();
+ const auto original=body->property("text").toString();body->setProperty("cursorPosition",original.size());
+ for(QChar ch:QString(" typing test")){QInputMethodEvent commit;commit.setCommitString(QString(ch));QGuiApplication::sendEvent(body,&commit);QTest::qWait(50);if(!body->property("activeFocus").toBool())return 27;}
+ QTest::qWait(850);if(refresh->property("count").toInt()!=refreshBefore||!body->property("activeFocus").toBool())return 28;
+ if(game->property("typedNotesPages").toList()[0].toMap()["text"].toString()!=original+" typing test")return 29;
+ auto textViewport=qobject_cast<QQuickItem*>(root->findChild<QObject*>("typedTextViewport"));if(!textViewport||textViewport->height()<window.height()*.70)return 30;
+ auto fullHeight=textViewport->height();typed->setProperty("keyboardInset",500);QTest::qWait(100);if(textViewport->height()>=fullHeight-450||!body->property("activeFocus").toBool())return 31;typed->setProperty("keyboardInset",0);QTest::qWait(100);
  title->setProperty("text","Session one");body->setProperty("text","Autosaved on page one.");QTest::qWait(850);pages=game->property("typedNotesPages").toList();if(pages[0].toMap()["text"].toString()!="Autosaved on page one.")return 11;
  QMetaObject::invokeMethod(root->findChild<QObject *>("addTypedPage"),"activated");QTest::qWait(80);if(game->property("typedNotesPages").toList().size()!=2||typed->property("pageIndex").toInt()!=1)return 12;
  body->setProperty("text","Second page must survive navigation.");QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,0));QTest::qWait(50);pages=game->property("typedNotesPages").toList();if(pages[1].toMap()["text"].toString()!="Second page must survive navigation.")return 13;
@@ -43,9 +54,10 @@ int main(int argc,char **argv){
  if(!game->property("typedNotesOnNav").toBool()||root->property("tabNames").value<QJSValue>().toVariant().toList().last().toString()!="TYPED NOTES"||root->findChild<QObject *>("typedNotesMenuItem")->property("visible").toBool()||!root->findChild<QObject *>("nativeNotesMenuItem")->property("visible").toBool())return 14;
  root->setProperty("moreOpen",false);
  body=root->findChild<QObject *>("typedPageBody");QString longText;for(int i=0;i<70;++i)longText+="Typed line "+QString::number(i)+"\n";body->setProperty("text",longText);qobject_cast<QQuickItem *>(body)->forceActiveFocus();body->setProperty("cursorPosition",longText.size());QTest::qWait(300);
- auto viewport=root->findChild<QObject *>("typedTextViewport");QMetaObject::invokeMethod(viewport,"rebuildPages");int expected=int(std::ceil(viewport->property("contentHeight").toDouble()/viewport->property("availableHeight").toDouble()));
+ auto viewport=root->findChild<QObject *>("typedTextViewport");QMetaObject::invokeMethod(viewport,"rebuildPages");int expected=int(std::ceil(viewport->property("contentHeight").toDouble()/viewport->property("pageStep").toDouble()));
  qInfo()<<"Typed pagination"<<expected<<viewport->property("pageCount")<<viewport->property("pageNumber")<<body->property("activeFocus")<<body->property("cursorRectangle");
- if(viewport->property("pageCount").toInt()!=expected||viewport->property("pageNumber").toInt()<2)return 15;
+ if(viewport->property("pageCount").toInt()!=expected||viewport->property("pageNumber").toInt()<2||!body->property("activeFocus").toBool())return 15;
+ QTest::qWait(900);refreshBefore=refresh->property("count").toInt();QInputMethodEvent nextCommit;nextCommit.setCommitString(" more");QGuiApplication::sendEvent(body,&nextCommit);QTest::qWait(900);if(refresh->property("count").toInt()!=refreshBefore||!body->property("activeFocus").toBool())return 32;
  window.grabWindow().save("/home/root/apps/diceleaf/typed-notes-preview.png");QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,0));
  auto notebook=[&](QString id,QString name,bool deleted=false){writeJson(notebooks.path()+"/"+id+".metadata",{{"visibleName",name},{"deleted",deleted},{"parent","some-folder"}});writeJson(notebooks.path()+"/"+id+".content",{{"fileType","notebook"}});};
  QString doc1="11111111-1111-4111-8111-111111111111",doc2="22222222-2222-4222-8222-222222222222";notebook(doc1,"  aStEr  ");bool found=false;

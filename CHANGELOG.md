@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.2 / Paper Pro beta 2
+
+- Typed notes no longer use page-turn refreshes for cursor movement or reflow. Input and autosave retain focus; text sections advance instantly without dismissing the keyboard.
+- Compact notes controls and title, plus reduced margins, give more space to text while preserving the existing character/dice header and navigation. The editor adjusts above the on-screen keyboard.
+
+
 ## Paper Pro 1.4.1 beta 1
 
 - Added a separate ARM64 ferrari-SDK build, model-specific Windows installers, checksum-pinned aarch64 launcher downloads and Developer Mode/backup instructions. Physical Paper Pro testing is still pending; package validation uses ARM64 emulation and a 1620 × 2160 offscreen UI.

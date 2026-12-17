@@ -24,9 +24,14 @@ run() {
   -E QT_QPA_PLATFORM=offscreen -E QT_QUICK_BACKEND=software \
   -E REDICEABLE_WIDTH=1620 -E REDICEABLE_HEIGHT=2160 "$@"
 }
-for target in diceleaf-rest-tests diceleaf-proficiency-tests diceleaf-spellcasting-tests diceleaf-defense-tests rediceable-paperpro-input-tests; do
+targets=(diceleaf-rest-tests diceleaf-proficiency-tests diceleaf-spellcasting-tests diceleaf-defense-tests rediceable-paperpro-input-tests diceleaf-typed-notes-tests)
+if (( $# )); then targets=("$@"); fi
+for target in "${targets[@]}"; do
  run "$repo/build-paperpro/$target" > "build-paperpro/validation/$target.log" 2>&1
  tail -2 "build-paperpro/validation/$target.log"
 done
+if (( $# == 0 )); then
 run "$repo/build-paperpro/rediceable-screenshots" "$repo/build-paperpro/validation" > build-paperpro/validation/screenshots.log 2>&1
 tail -4 build-paperpro/validation/screenshots.log
+
+fi

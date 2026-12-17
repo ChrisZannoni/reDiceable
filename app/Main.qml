@@ -12,6 +12,7 @@ Rectangle {
     property var refreshService: null
     function clearGhosting() {
         if (!app.visible || !app.Window.window || !app.Window.window.visible) return
+        if (app.page===13 && Qt.inputMethod.visible) return
         try {
             if (!refreshService)
                 refreshService = Qt.createQmlObject('import QtQuick; import com.remarkable 1.0; QtObject { function refresh() { EPFramebuffer.clearGhosting(); console.log("Diceleaf: native full ghost-clearing refresh") } }', app, "DiceleafRefreshService")
@@ -274,11 +275,11 @@ Rectangle {
     }
 
     PagedView {
-                onPageTurned: app.requestFullRefresh()
+                onPageTurned: if(app.page!==13) app.requestFullRefresh()
         id: scroller
         objectName: "mainViewport"
         contentTopMargin:(app.page===2||app.page===4)?18*scaleUnit:0
-        showControls: (page!==0&&page!==11&&page!==12&&page!==13) || contentHeight>height
+        showControls: page!==13&&((page!==0&&page!==11&&page!==12) || contentHeight>height)
         visible: app.page !== 7
         anchors.top: (app.page===11||app.page===12)?standaloneHeader.bottom:tabs.bottom
         anchors.left: parent.left
@@ -286,14 +287,14 @@ Rectangle {
         anchors.bottom: parent.bottom
         clip: true
         contentWidth: width
-        contentHeight:body.implicitHeight+(app.page===0?pad:pad*2)
+        contentHeight:app.page===13?height:body.implicitHeight+(app.page===0?pad:pad*2)
         flickableDirection: Flickable.VerticalFlick
         boundsBehavior: Flickable.StopAtBounds
         Column {
             id: body
-            x: pad
-            y:(app.page===2||app.page===4)?0:pad/2
-            width: scroller.width - 2 * pad
+            x: app.page===13?12*scaleUnit:pad
+            y:app.page===13?12*scaleUnit:(app.page===2||app.page===4)?0:pad/2
+            width: scroller.width - 2 * (app.page===13?12*scaleUnit:pad)
             spacing: 12 * scaleUnit
             Loader { id:screenLoader; width: parent.width; sourceComponent: page===0?sheetPage:page===1?combatPage:page===2?spellsPage:page===3?inventoryPage:page===4?advancementPage:page===5?libraryPage:page===6?dicePage:page===8?featuresPage:page===9?trainingPage:page===10?backgroundPage:page===11?charactersPage:page===12?aboutPage:page===13?typedNotesPage:null }
         }
@@ -1354,6 +1355,6 @@ Repeater {
         AboutPage {game:app.game;scaleUnit:app.scaleUnit}
     }
     Component {id:typedNotesPage
-        TypedNotes {game:app.game;scaleUnit:app.scaleUnit;width:parent.width;viewportHeight:scroller.availableHeight;onRefreshRequested:app.requestFullRefresh()}
+        TypedNotes {game:app.game;scaleUnit:app.scaleUnit;width:parent.width;viewportHeight:scroller.height-24*scaleUnit;onRefreshRequested:app.requestFullRefresh()}
     }
 }
