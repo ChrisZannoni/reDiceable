@@ -53,6 +53,12 @@ int main(int argc,char**argv){
   auto inventory=main->findChild<QQuickItem*>("inventoryScreen");CHECK(inventory&&inventory->isVisible());
  }
  qInfo()<<"PASS: Combat/Spells to Inventory repaint the opaque viewport with one clearing refresh";
+ CHECK(QMetaObject::invokeMethod(main,"navigate",Q_ARG(QVariant,0)));waitForUi(main,100);QTest::qWait(250);auto sheetBefore=window.grabWindow();
+ CHECK(QMetaObject::invokeMethod(main,"navigate",Q_ARG(QVariant,6)));waitForUi(main,100);QTest::qWait(250);int paintsBefore=viewport->property("settledPaintCount").toInt();refreshStub->setProperty("count",0);
+ CHECK(QMetaObject::invokeMethod(main,"navigate",Q_ARG(QVariant,0)));waitForUi(main,100);QTest::qWait(250);auto sheetAfter=window.grabWindow();CHECK(viewport->property("settledPaintCount").toInt()>paintsBefore);CHECK(refreshStub->property("count").toInt()==1);
+ auto viewItem=qobject_cast<QQuickItem*>(viewport);auto viewTop=viewItem->mapToScene({0,0}).toPoint();int changed=0;
+ for(int y=viewTop.y();y<sheetAfter.height();y++)for(int x=0;x<sheetAfter.width();x++)if((qGray(sheetBefore.pixel(x,y))<160)!=(qGray(sheetAfter.pixel(x,y))<160))changed++;
+ CHECK(changed<=50);qInfo()<<"PASS: Quick Dice to Sheet settles a full viewport repaint and preserves all rendered content with one clearing refresh";
  const QList<QPair<int,QString>> destinations={{8,"featuresMenuItem"},{9,"trainingMenuItem"},{10,"backgroundMenuItem"},{4,"levelUpMenuItem"},{5,"libraryMenuItem"},{13,"typedNotesMenuItem"},{11,"charactersMenuItem"},{12,"aboutMenuItem"},{14,"settingsMenuItem"},{7,"oldNotesMenuItem"}};
  for(const auto&destination:destinations){
   CHECK(QMetaObject::invokeMethod(main,"navigate",Q_ARG(QVariant,0)));waitForUi(main,100);QTest::qWait(250);refreshStub->setProperty("count",0);

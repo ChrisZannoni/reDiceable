@@ -27,11 +27,14 @@ int main(int argc,char**argv){
  for(int i=0;i<18;i++)CHECK(QMetaObject::invokeMethod(game,"upsertSpell",Q_ARG(int,-1),Q_ARG(QString,QString("Demo spell %1").arg(i)),Q_ARG(int,1),Q_ARG(QString,QString("Action")),Q_ARG(QString,QString("60 feet")),Q_ARG(QString,QString("1 minute")),Q_ARG(QString,QString("Custom")),Q_ARG(QString,QString("manual")),Q_ARG(bool,false)));
  auto viewport=root->findChild<QObject*>("mainViewport");CHECK(viewport);
  for(int page:{2,1,3,0,4,5,6,8,9,10,13})for(int destination:{14,12,11}){
-  CHECK(navigate(page));
+  CHECK(navigate(page));auto baselineFrame=window.grabWindow();int paintsBefore=viewport->property("settledPaintCount").toInt();
   if(destination==11)CHECK(navigate(11));else{CHECK(QMetaObject::invokeMethod(root,destination==14?"openSettings":"openAbout"));waitForUi(root,100);QTest::qWait(100);}
   CHECK(root->property("page").toInt()==destination);
   if(destination==11)CHECK(navigate(page));else{CHECK(activate("aboutBackButton"));QTest::qWait(250);}
-  CHECK(root->property("page").toInt()==page);
+  CHECK(root->property("page").toInt()==page);CHECK(viewport->property("settledPaintCount").toInt()>paintsBefore);
+  auto returnedFrame=window.grabWindow();auto viewportItem=qobject_cast<QQuickItem*>(viewport);int changedPixels=0;auto topLeft=viewportItem->mapToScene({0,0}).toPoint();
+  for(int y=topLeft.y();y<qMin(returnedFrame.height(),topLeft.y()+int(viewportItem->height()));y++)for(int x=0;x<returnedFrame.width();x++)if((qGray(baselineFrame.pixel(x,y))<160)!=(qGray(returnedFrame.pixel(x,y))<160))changedPixels++;
+  if(changedPixels>50){qWarning()<<"Rendered return mismatch"<<page<<destination<<changedPixels;baselineFrame.save("/home/root/apps/diceleaf/return-before.png");returnedFrame.save("/home/root/apps/diceleaf/return-after.png");}CHECK(changedPixels<=50);
   QVariant valid;CHECK(QMetaObject::invokeMethod(viewport,"validatePages",Q_RETURN_ARG(QVariant,valid)));if(!valid.toBool())qWarning()<<"Invalid return layout"<<page<<destination;CHECK(valid.toBool());
   auto sheets=viewport->property("sheets").value<QJSValue>().toVariant();CHECK(QMetaObject::invokeMethod(viewport,"rebuildPages"));CHECK(sheets==viewport->property("sheets").value<QJSValue>().toVariant());
  }

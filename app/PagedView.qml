@@ -5,7 +5,7 @@ Rectangle {
     property bool repaintPaper: false
     property bool backgroundPhase: false
     // Independent channels prevent a scroll reset from cancelling a tab repaint.
-    color: Qt.rgba(247/255, (repaintPaper ? 246 : 247)/255, (backgroundPhase ? 242 : 243)/255, 1)
+    color: Qt.rgba(247/255, (repaintPaper ? 243 : 247)/255, (backgroundPhase ? 234 : 242)/255, 1)
     objectName: "pagedView"
     default property alias pageContents: pageContent.data
     property alias contentY: viewport.contentY
@@ -16,6 +16,8 @@ Rectangle {
     property alias boundsBehavior: viewport.boundsBehavior
     signal pageTurned()
     property bool rebuildingPages:false
+    property string paintedLayout:""
+    property int settledPaintCount:0
     property var layoutKey: null
     onLayoutKeyChanged: layoutTimer.restart()
     onAvailableHeightChanged: layoutTimer.restart()
@@ -78,8 +80,11 @@ Rectangle {
         sheetIndex=Math.min(sheetIndex,result.length-1)
         contentY=sheets[sheetIndex].start
         // Layout can rebuild repeatedly after a tab opens. It is not a user page
-        // turn and must not schedule another clearing flash or background repaint.
+        // turn and must not schedule another clearing flash. Only changed viewport
+        // geometry or a different page schedules a settled background repaint.
         rebuildingPages=false
+        var paintLayout=JSON.stringify([layoutKey,width,height,availableHeight])
+        if(paintLayout!==paintedLayout){paintedLayout=paintLayout;settledPaint.restart()}
     }
     function validatePages() {
         for(var sheet=0;sheet<sheets.length;sheet++)
@@ -96,6 +101,10 @@ Rectangle {
         }
         return true
     }
+    // Paint after both pagination and its clip geometry settle. A native e-ink
+    // surface can otherwise keep the shorter standalone-page clip until a turn.
+    // The RGB changes survive RGB565 quantization; no clearing flash is requested.
+    Timer {id:settledPaint;interval:32;onTriggered:{root.repaintPaper=!root.repaintPaper;root.settledPaintCount++}}
     Timer { id: layoutTimer; interval: 20; onTriggered: root.rebuildPages() }
     Component.onCompleted: layoutTimer.restart()
     onContentHeightChanged: layoutTimer.restart()

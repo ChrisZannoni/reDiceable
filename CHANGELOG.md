@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.3 / Paper Pro beta 15
+
+- Repaint the full content background after viewport and pagination geometry settle, including returns from standalone screens. Background repaint colors survive RGB565 conversion without requesting an extra clearing flash.
+- Compare rendered content before/after return paths and require a settled repaint in the regression suite.
+
 ## 1.6.2 / Paper Pro beta 14
 
 - Use radio buttons for the three screen-refresh modes; retain the existing long-press checkbox control and interval validation.
