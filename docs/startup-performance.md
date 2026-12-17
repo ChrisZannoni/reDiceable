@@ -4,7 +4,7 @@ reDiceable opens a small `Startup.qml` shell before asynchronously loading the m
 
 Navigation and first-use dialog buttons show **LOADING…** before work begins. A full-screen loading message covers incomplete layouts. The Sheet shortcut and D20 shortcut also show loading text. Delayed opening arguments and guided spell filters are applied after the component exists. Character switching cancels pending openings. Failed optional loads show a Back button and can be retried.
 
-Main page instances are recreated when navigating, with compiled QML cached by the engine. Dialog instances are retained. Character data and saves continue to load normally; this change does not defer or replace persistence. The existing top header and navigation layout are retained.
+In 1.5.1, main page instances are retained and remaining tabs preload one at a time after an idle pause. Ready tabs switch directly without loading text or a loading veil. Unfinished tabs retain loading feedback. Background work pauses during keyboard use, menus, dialogs and beta handwriting; character switches discard the previous character's cached panes. Dialog instances are retained. Character data and saves continue to load normally; this change does not defer or replace persistence. The existing top header and navigation layout are retained.
 
 ## Measured on reMarkable 2
 
@@ -25,3 +25,5 @@ The median improves about **80%** in this controlled comparison. This includes d
 Build `rediceable-startup-benchmark` with the target SDK. Set `REDICEABLE_RESOURCE_FILE` to the bundle under test and `REDICEABLE_ENTRY=Startup.qml` for 1.5.0; the default entry `Main.qml` tests older bundles. Run with `QT_QUICK_BACKEND=software`, `QML_DISABLE_DISK_CACHE=1` and `-platform offscreen`.
 
 `rediceable-lazy-loading-tests` verifies the real startup entry, first-tap loading labels, all deferred dialog APIs, guided catalog initialization, cached reopen, valid editor hosts, cancellation, all main panes, error recovery and close/unload forwarding. `diceleaf-typed-notes-tests` checks persistence, keyboard sizing and navigation with the deferred interface.
+
+The 1.5.1 regression test also leaves one page idle until all thirteen normal panes are ready, then switches through them and verifies retained instances and zero loading-message changes. The beta handwriting renderer is excluded from background warmup. The table above records 1.5.0; background warmup begins after the initial page is usable.

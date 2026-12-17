@@ -2,13 +2,13 @@
 
 An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a compact interface designed for an e-ink screen.
 
-**Version:** 1.5.0
+**Version:** 1.5.1
 
-**Compiled app:** [reDiceable 1.5.0 ZIP](dist/reDiceable-1.5.0.zip?raw=true) Â· [Install instructions](INSTALL.md) Â· [SHA-256](dist/SHA256SUMS)
+**Compiled app:** [reDiceable 1.5.1 ZIP](dist/reDiceable-1.5.1.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
 
 The compiled package needs no Qt SDK. First installs render the included SRD using Python/PyMuPDF; upgrades can reuse library images. See INSTALL.md for the tested model/firmware and existing Xovi/AppLoad prerequisites.
 
-**Easy Windows setup:** [Download setup ZIP](dist/reDiceable-Setup-Windows.zip?raw=true) Â· [Step-by-step instructions](installers/README.md). Choose **Install-Existing-AppLoad.ps1** if you already have Xovi + AppLoad, or **Install-With-Xovi-AppLoad.ps1** to install missing launcher components too. Both download and verify the compiled app. Supported setup: reMarkable 2, software 3.29.2.1.
+**Easy Windows setup:** [Download setup ZIP](dist/reDiceable-Setup-Windows.zip?raw=true) · [Step-by-step instructions](installers/README.md). Choose **Install-Existing-AppLoad.ps1** if you already have Xovi + AppLoad, or **Install-With-Xovi-AppLoad.ps1** to install missing launcher components too. Both download and verify the compiled app. Supported setup: reMarkable 2, software 3.29.2.1.
 **Creator:** Chris Stagg
 **Co-Creator:** Codex (GPT-6.1 sol)
 
@@ -26,10 +26,12 @@ Demonstration character, captured from the compiled app on reMarkable 2. Click a
 
 ## Features
 
+- Fast startup with tabs preloaded quietly in the background and retained for direct switching.
+
 - Separate characters with guided manual creation for the twelve SRD classes and a Custom option.
-- Guided level 1â€“20 advancement for all twelve classes, including saved checklists, class totals, spell slots, and SRD subclass references.
+- Guided level 1–20 advancement for all twelve classes, including saved checklists, class totals, spell slots, and SRD subclass references.
 - Guided Short / Long Rests with staged Hit Dice healing, partial class recoveries, spell preparation, Tome choices, and one-action Undo.
-- Exhaustion levels 0â€“6 on the Sheet, with automatic D20 / Speed penalties and eligible rest recovery.
+- Exhaustion levels 0–6 on the Sheet, with automatic D20 / Speed penalties and eligible rest recovery.
 - Automatic proficiency from total character level, with a per-character special-rules override and skill/save training controls.
 - Character sheets, skill and initiative rolls, combat turns, HP, conditions, equipment, currency and carried weight.
 - Automatic equipped/attuned magic-item AC and saving-throw effects, with conditional defense rules, save-roll controls and an item breakdown.
@@ -86,13 +88,13 @@ These paths retain the original `diceleaf` internal name for compatibility with 
 3. Install `app/resources.rcc`, `app/manifest.json`, and `app/icon.png` in `/home/root/xovi/exthome/appload/diceleaf/`.
 4. Install `build/native/libdiceleafnative.so` and `app/qmldir` in that folder's `native/` subdirectory.
 5. Install the library images described above, then reload Xovi/AppLoad using your existing launcher procedure.
-6. Open **AppLoad â†’ reDiceable**.
+6. Open **AppLoad → reDiceable**.
 
 For an app that is already open, upload replacement resources/native modules to temporary names and rename them into place before reloading. This avoids writing over a mapped native module.
 
 ## Characters and notes
 
-Open **â€¦ â†’ Characters** to switch characters or start the creation flow. Characters has a standalone Return to reMarkable header and an About/Backup button. About/Backup is also available in the ellipsis menu; Beta in-app notes is a separate destination.
+Open **… → Characters** to switch characters or start the creation flow. Characters has a standalone Return to reMarkable header and an About/Backup button. About/Backup is also available in the ellipsis menu; Beta in-app notes is a separate destination.
 
 The compatibility data directory is `/home/root/.local/share/Diceleaf/Diceleaf/`. `character.json` is the active character and `characters/<UUID>.json` holds each saved character. Switching saves pending changes and clears the session Undo history. Character names may be duplicated; IDs identify their saves.
 
@@ -123,7 +125,7 @@ The ellipsis menu is grouped with dividers: Characters; character features/train
 
 ## Class leveling guides
 
-Open **â€¦ â†’ Level Up**. The app detects the character's class and shows its level-by-level reference. Use **Class** to preview another class, **My Next** to return to the next character level, and **Class Rules** to read the original SRD. Choose the named SRD subclass for detailed subclass milestones, or **My Subclass / Manual** for subclasses outside the bundled reference. Each class has one SRD subclass reference; the guide does not claim to cover every published subclass.
+Open **… → Level Up**. The app detects the character's class and shows its level-by-level reference. Use **Class** to preview another class, **My Next** to return to the next character level, and **Class Rules** to read the original SRD. Choose the named SRD subclass for detailed subclass milestones, or **My Subclass / Manual** for subclasses outside the bundled reference. Each class has one SRD subclass reference; the guide does not claim to cover every published subclass.
 
 The checklist covers HP/Hit Dice, proficiency, features and selections, class-specific scaling, cantrips/prepared spells, spell slots, subclass additions and review. Mark steps after applying the changes manually. **Set My Level** unlocks only for the character's next level, in its matching class guide, with every required step complete. It changes the level number only; it does not automatically apply class benefits. Class/subclass/level checklists are isolated and saved per character. Multiclass combinations require their own rules and manual handling.
 
@@ -176,7 +178,7 @@ Class slot/Pact counters and Magic Initiate uses remain manually tracked. Mystic
 
 `diceleaf-spell-setup-tests` checks guided navigation, class/level/ritual filters, separate grant counts, Pact and Magic Initiate counters, spellbook preparation, duplicate linking, all Arcanum levels, draft isolation and step pagination across classes and starting levels.
 
-## Version 1.5.0 interface and distribution
+## Version 1.5.1 interface and distribution
 
 Character creation keeps Back/Next at the top, above the keyboard. Character cards show Switching before the saved character opens. Library navigation/pages show Opening while loading. Saving a changed character name displays the expected native notebook name; existing document-ID bindings continue to work. Character identity editing has no unnecessary Prev/Next controls. Combat names wrap to two lines, the HP dialog includes +10 HP, and the skill heading says Tap to Roll.
 

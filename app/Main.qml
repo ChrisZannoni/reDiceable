@@ -26,7 +26,8 @@ Rectangle {
     Connections {
         target: game
         function onCharacterSwitched() {
-            nativeNotesDelay.stop();navigationDelay.stop();pageSettleDelay.stop();requestedPage=-1
+            nativeNotesDelay.stop();navigationDelay.stop();pageSettleDelay.stop();backgroundPreload.stop();requestedPage=-1
+            screenLoader.resetCache()
             clearLoadingButton();loadingOwner=null;loadingMessage="";loadingError=false
             defensePopup.close();savingThrowPopup.close();spellcastingPopup.close();spellItemPopup.close();proficiencyPopup.close();restWizard.close();exhaustionPopup.close();app.pendingInventoryEdit=-1;app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();catalogPicker.close();addEntryPopup.close();app.inkIndex=0;app.navigate(game.hasCharacter?0:11)
         }
@@ -36,7 +37,7 @@ Rectangle {
         }
     }
     function dismissKeyboard() { app.forceActiveFocus(); Qt.inputMethod.hide() }
-    Component.onCompleted: {page=game.hasCharacter?0:11;requestFullRefresh()}
+    Component.onCompleted: {page=game.hasCharacter?0:11;screenLoader.ensure(page,false);requestFullRefresh()}
     Timer { id: refreshTimer; objectName:"ghostRefreshTimer"; interval: 160; onTriggered: app.clearGhosting() }
     onPageChanged: { addEntryPopup.close();moreOpen=false; repaintPaper=!repaintPaper; dismissKeyboard(); requestFullRefresh() }
     onInkIndexChanged: requestFullRefresh()
@@ -283,8 +284,8 @@ Rectangle {
     property int requestedPage:-1
     property var visitedPages:({})
     readonly property bool openingLibrary:requestedPage===5
-    readonly property bool navigationBusy:requestedPage>=0||screenLoader.status===Loader.Loading
-    function beginButtonAction(button){actionButton=button}
+    readonly property bool navigationBusy:requestedPage>=0||(page!==7&&screenLoader.status!==Loader.Ready)
+    function beginButtonAction(button){actionButton=button;backgroundPreload.restart()}
     function endButtonAction(button){if(actionButton===button)actionButton=null}
     function clearLoadingButton(){try{if(loadingButton)loadingButton.loading=false}catch(error){}loadingButton=null}
     function beginLoading(owner,title){
@@ -296,14 +297,14 @@ Rectangle {
     function loadingFailed(owner,message){if(loadingOwner!==owner)return;clearLoadingButton();loadingOwner=null;loadingMessage=message;loadingError=true;requestedPage=-1}
     function pageSource(number){var sources=["pages/SheetPane.qml", "pages/CombatPane.qml", "pages/SpellsPane.qml", "pages/InventoryPane.qml", "pages/AdvancementPane.qml", "pages/LibraryPane.qml", "pages/DicePane.qml", "", "pages/FeaturesPane.qml", "pages/TrainingPane.qml", "pages/BackgroundPane.qml", "pages/CharactersPane.qml", "pages/AboutPane.qml", "pages/TypedNotesPane.qml"];return sources[number]?Qt.resolvedUrl(sources[number]):""}
     function pageTitle(number){return ["Sheet","Combat","Spells","Inventory","Level Up","Library","Dice","Beta Notes","Features","Proficiencies","Background","Characters","About","Typed Notes"][number]||"screen"}
-    Timer {id:navigationDelay;interval:160;onTriggered:{if(app.page===app.requestedPage&&screenLoader.status===Loader.Error){screenLoader.active=false;screenLoader.active=true}else app.page=app.requestedPage;scroller.contentY=0;if(screenLoader.status===Loader.Ready||app.page===7)pageSettleDelay.restart()}}
+    Timer {id:navigationDelay;interval:160;onTriggered:{var target=app.requestedPage;screenLoader.ensure(target,true);app.page=target;scroller.contentY=0;if(screenLoader.status===Loader.Ready||app.page===7)pageSettleDelay.restart()}}
     Timer {id:pageSettleDelay;interval:24;onTriggered:app.pageReady()}
     function pageReady(){
         if(requestedPage>=0&&page!==requestedPage)return
         if(page!==7&&screenLoader.status!==Loader.Ready)return
         navigationDelay.stop()
         if(page===3&&pendingInventoryEdit>=0&&screenLoader.item){var index=pendingInventoryEdit;pendingInventoryEdit=-1;screenLoader.item.editItem(index)}
-        var visited=Object.assign({},visitedPages);visited[page]=true;visitedPages=visited;requestedPage=-1;finishLoading(screenLoader)
+        var visited=Object.assign({},visitedPages);visited[page]=true;visitedPages=visited;requestedPage=-1;finishLoading(screenLoader);backgroundPreload.restart()
     }
     Rectangle {objectName:"openingLibraryNotice";visible:app.loadingMessage.length>0;anchors.fill:parent;z:200;color:"#F7F7F2"
         Text {anchors.centerIn:parent;width:parent.width-80*app.scaleUnit;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap;text:app.loadingMessage;font.pixelSize:38*app.scaleUnit;font.bold:true}
@@ -314,10 +315,44 @@ Rectangle {
         if(!flushTypedDraft())return
         if(loadingOwner&&loadingOwner!==screenLoader&&typeof loadingOwner.close==="function")loadingOwner.close()
         moreOpen=false;dismissKeyboard()
-        if(page===target&&screenLoader.status===Loader.Ready){requestedPage=-1;navigationDelay.stop();pageReady();return}
+        if(screenLoader.isReady(target)){
+            navigationDelay.stop();pageSettleDelay.stop();requestedPage=-1
+            if(loadingOwner===screenLoader)finishLoading(screenLoader)
+            page=target;scroller.contentY=0;pageReady();return
+        }
         navigationDelay.stop();pageSettleDelay.stop();requestedPage=target;beginLoading(screenLoader,pageTitle(target))
         navigationDelay.interval=visitedPages[target]?0:160;navigationDelay.restart()
     }
+    // Retain page instances. Only the foreground page participates in layout/input.
+    QtObject {
+        id:screenLoader;objectName:"screenLoader"
+        property var panes:[]
+        readonly property var current:panes[app.page]||null
+        readonly property var item:current?current.item:null
+        readonly property int status:current?current.status:Loader.Null
+        function isReady(number){var pane=panes[number];return number===7||!!(pane&&pane.status===Loader.Ready)}
+        function ensure(number,retry){
+            if(number===7)return
+            var pane=panes[number]
+            if(!pane){pane=cachedPaneFactory.createObject(body,{paneIndex:number});var updated=panes.slice();updated[number]=pane;panes=updated}
+            if(retry&&pane.status===Loader.Error)pane.active=false
+            pane.active=true
+        }
+        function resetCache(){var old=panes;panes=[];for(var i=0;i<old.length;i++){var pane=old[i];if(pane){pane.active=false;pane.destroy()}}}
+        function preloadNext(){
+            if(app.navigationBusy||app.loadingMessage.length||Qt.inputMethod.visible||app.moreOpen||app.page===7){backgroundPreload.restart();return}
+            var focus=app.Window.window?app.Window.window.activeFocusItem:null
+            if(focus&&typeof focus.cursorPosition!=="undefined"){backgroundPreload.restart();return}
+            var dialogs=app.overlays;for(var key in dialogs){var dialog=dialogs[key];if(dialog.item&&dialog.item.visible){backgroundPreload.restart();return}}
+            for(var i=0;i<14;i++){var pending=panes[i];if(pending&&pending.status===Loader.Loading)return}
+            var order=[1,2,3,6,13,8,9,10,4,5,11,12,0]
+            for(var j=0;j<order.length;j++){
+                var pane=panes[order[j]]
+                if(!pane){ensure(order[j],false);return}
+            }
+        }
+    }
+    Timer {id:backgroundPreload;objectName:"backgroundPreloadTimer";interval:800;onTriggered:screenLoader.preloadNext()}
     property int aboutReturnPage:0
     function openAbout() { aboutReturnPage=page; navigate(12) }
     function openOldNotes() {if(!flushTypedDraft())return;notesReturnPage=page;navigate(7)}
@@ -523,15 +558,30 @@ Rectangle {
             y:app.page===13?12*scaleUnit:(app.page===2||app.page===4)?0:pad/2
             width: scroller.width - 2 * (app.page===13?12*scaleUnit:pad)
             spacing: 12 * scaleUnit
-            Loader { id:screenLoader; objectName:"screenLoader";property var shell:app;width:parent.width;asynchronous:true;focus:true;source:app.pageSource(app.page)
-                onStatusChanged:{
-                    if(status===Loader.Loading){pageSettleDelay.stop();if(!app.loadingOwner)app.beginLoading(screenLoader,app.pageTitle(app.page))}
-                    else if(status===Loader.Ready)pageSettleDelay.restart()
-                    else if(status===Loader.Error)app.loadingFailed(screenLoader,"Unable to open this screen. Please try another screen.")
-                }
-            }
+
         }
     }
+
+    Component {
+        id:cachedPaneFactory
+        Loader {
+                    property int paneIndex:0
+                    property var shell:app
+                    objectName:"cachedScreen"+paneIndex
+                    width:body.width
+                    visible:app.page===paneIndex&&status===Loader.Ready
+                    active:false;asynchronous:true;focus:visible
+                    source:app.pageSource(paneIndex)
+                    onStatusChanged:{
+                        if(app.page===paneIndex){
+                            if(status===Loader.Loading){pageSettleDelay.stop();if(!app.loadingOwner)app.beginLoading(screenLoader,app.pageTitle(paneIndex))}
+                            else if(status===Loader.Ready)pageSettleDelay.restart()
+                            else if(status===Loader.Error)app.loadingFailed(screenLoader,"Unable to open this screen. Please try another screen.")
+                        }
+                        if(status===Loader.Ready||status===Loader.Error)backgroundPreload.restart()
+                    }
+                }
+            }
 
     LastAction {
         id:bottom;objectName:"statusPane"

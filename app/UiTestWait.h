@@ -8,7 +8,7 @@ inline void waitForUi(QQuickItem*root,int minimum=0){
  QTest::qWait(minimum);QElapsedTimer timer;timer.start();
  while(root&&(root->property("navigationBusy").toBool()||!root->property("loadingMessage").toString().isEmpty())){
   if(root->property("loadingError").toBool())qFatal("Deferred UI failed to load");
-  if(timer.elapsed()>15000)qFatal("Timed out waiting for deferred UI");
+  if(timer.elapsed()>15000)qFatal("Timed out waiting for deferred UI: page=%d requested=%d loading=%s",root->property("page").toInt(),root->property("requestedPage").toInt(),qPrintable(root->property("loadingMessage").toString()));
   QTest::qWait(20);
  }
 }

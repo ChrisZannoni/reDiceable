@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1 / Paper Pro beta 7
+
+- Retain main-page instances and preload the remaining tabs one at a time while idle. Ready tabs switch immediately without a loading veil; unfinished screens retain loading feedback.
+- Pause background loading during typing, dialogs and beta handwriting, and reset cached pages on character switches.
+- Correct README text encoding and a damaged historical changelog heading.
+
 ## 1.5.0 / Paper Pro beta 6
 
 - Added a lightweight startup shell that displays OPENING reDiceable while the main interface loads asynchronously.
@@ -77,7 +83,7 @@
 - Exhaustion level editor beside Sheet Conditions. Apply âˆ’2 per level to D20 Tests and âˆ’5 ft per level to Speed; eligible Long Rest removes one, as does Ranger 10+ Tireless on Short Rest. A recovery-blocked cause must be resolved; level 6 cannot be revived by resting.
 - Restore reduced maximum HP / ability scores explicitly; preserve other conditions. Prepared status survives spell editing, and eligible rituals can be cast without consuming a slot.
 
-## 1.1.0 â€” 2026-12-15
+## 1.1.0 — 2026-12-15
 
 - Guided, class-aware spell setup with cantrip/spell counts, Pact slots, Wizard books/preparation, Magic Initiate, optional Tome rituals and Mystic Arcanum.
 - Starting equipment packages and spell/inventory library pickers, with compact list + menus.
