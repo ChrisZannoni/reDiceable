@@ -777,7 +777,14 @@ bool CharacterState::createCharacter(const QString &json)
 {
     if(json.size()>150000)return characterFailure("The character draft is too large.");
     const auto doc=QJsonDocument::fromJson(json.toUtf8());if(!doc.isObject())return characterFailure("The character draft could not be read.");
-    const auto draft=doc.object();const QString name=draft["name"].toString().simplified(),className=draft["className"].toString().simplified();
+    const auto draft=doc.object();
+    const QString creationId=draft["_creationDraftId"].toString();
+    if(!creationId.isEmpty()){
+        if(QUuid(creationId).isNull()||QUuid(creationId).toString(QUuid::WithoutBraces)!=creationId)return characterFailure("Choose a valid creation draft.");
+        if(QFile::exists(QFileInfo(m_path).absolutePath()+"/characters/"+creationId+".json"))return switchCharacter(creationId);
+        if(creationDraft(creationId).isEmpty())return characterFailure("This creation draft could not be found.");
+    }
+    const QString name=draft["name"].toString().simplified(),className=draft["className"].toString().simplified();
     if(name.isEmpty()||name.size()>100)return characterFailure("Enter a character name (up to 100 characters).");
     if(className.isEmpty()||className.size()>100)return characterFailure("Choose a class or enter a custom class name.");
     QString problem;
@@ -788,7 +795,7 @@ bool CharacterState::createCharacter(const QString &json)
         return value;
     };
     int level=integer(draft,"level",1,20,1),bonus=draft["proficiencyOverride"].toBool()?integer(draft,"bonus",0,20,2+(level-1)/4):2+(level-1)/4;
-    QJsonObject data{{"characterId",QUuid::createUuid().toString(QUuid::WithoutBraces)},{"genericCharacter",true},{"profileReferenceVersion",1},
+    QJsonObject data{{"characterId",creationId.isEmpty()?QUuid::createUuid().toString(QUuid::WithoutBraces):creationId},{"genericCharacter",true},{"profileReferenceVersion",1},
         {"name",name},{"className",className},{"classLevel",className+" "+QString::number(level)},{"level",level},
         {"species",draft["species"].toString().trimmed().left(160)},{"background",draft["background"].toString().trimmed().left(160)},
         {"proficiencyBonus",bonus},{"proficiencyOverride",draft["proficiencyOverride"].toBool()},{"proficiencyOverrideValue",bonus},{"maxHP",integer(draft,"maxHP",1,9999,10)},{"speed",integer(draft,"speed",0,999,30)},
@@ -851,7 +858,9 @@ bool CharacterState::createCharacter(const QString &json)
     }
     data["log"]="Created "+name+". Review equipment and spells before playing.";
     if(!problem.isEmpty())return characterFailure(problem);
-    return activateCharacter(data);
+    if(!activateCharacter(data))return false;
+    if(!creationId.isEmpty()){QFile::remove(QFileInfo(m_path).absolutePath()+"/creation-drafts/"+creationId+".json");emit creationDraftsChanged();}
+    return true;
 }
 
 QVariantList CharacterState::featureEntries() const

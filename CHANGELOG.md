@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0 / Paper Pro beta 17
+
+- Autosave unfinished character creation as separate draft cards; resume fields, equipment and spell choices, wizard section, page, and spell-guide step across restarts. Save & Exit keeps the active character unchanged; completion removes the draft without duplicate characters.
+- Support confirmed draft deletion with a local recovery copy.
+- Block touches and normal page navigation underneath character creation so taps cannot open the current character sheet.
+
 ## 1.6.4 / Paper Pro beta 16
 
 - Keep the native scrolling clip at full viewport height and cover unused page space with an opaque rectangle, avoiding short clips retained after Settings/About.

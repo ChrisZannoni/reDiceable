@@ -8,7 +8,7 @@ Rectangle {
     property bool repaintPaper: false
     color: repaintPaper ? "#F7F7F2" : "#F7F7F3"
     signal close
-    function unloading() { flushTypedDraft();game.flushInk() }
+    function unloading() { if(characterCreator.item&&characterCreator.item.visible)characterCreator.item.saveDraft();flushTypedDraft();game.flushInk() }
     property var game: Native.CharacterState {}
     property var refreshService: null
     readonly property var refreshSettings:game.screenRefresh
@@ -282,6 +282,7 @@ Rectangle {
         Connections {target:characterCreator.item
             function onRefreshRequested(){if(!characterCreator.shouldRefresh())return;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
             function onRuleRequested(page,heading){ruleReader.show(page,heading,"")}
+            function onDraftSaved(){if(!characterCreator.item.finishing)app.navigate(11)}
             function onCreated(){app.navigate(0)}
             function onGuidedSpellsRequested(bucket,cls,minLevel,maxLevel,prompt){
                 guidedSpellBucket=bucket
@@ -305,7 +306,7 @@ Rectangle {
             function onRefreshRequested(){if(!notesSetup.shouldRefresh())return;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
         }
     }
-    function exitApp(){if(flushTypedDraft())app.close()}
+    function exitApp(){if(characterCreator.item&&characterCreator.item.visible&&!characterCreator.item.saveDraft())return;if(flushTypedDraft())app.close()}
     function editCharacterDetails(){if(!flushTypedDraft())return;dismissKeyboard();profileEditor.openEditor("identity","Character details",[{key:"name",label:"Character name",value:c.name||""},{key:"classLevel",label:"Class and level (e.g., Wizard 3)",value:c.classLevel||""},{key:"species",label:"Species",value:c.species||""}],-1)}
     function openNotes(){if(!flushTypedDraft())return;moreOpen=false;dismissKeyboard();beginLoading(nativeNotesDelay,"native notes");nativeNotesDelay.restart()}
     Timer {id:nativeNotesDelay;interval:160;onTriggered:{if(game.nativeNotebookExists()){var opened=game.openNativeNotes();app.finishLoading(nativeNotesDelay);if(opened)app.exitApp()}else{notesSetup.open();app.finishLoading(nativeNotesDelay)}}}
@@ -357,6 +358,7 @@ Rectangle {
         UiButton {visible:app.loadingError;anchors.horizontalCenter:parent.horizontalCenter;anchors.bottom:parent.bottom;anchors.bottomMargin:60*app.scaleUnit;label:"BACK";onActivated:{app.loadingMessage="";app.loadingError=false;app.requestFullRefresh()}}
     }
     function navigate(target){
+        if(characterCreator.item&&characterCreator.item.visible&&!characterCreator.item.finishing)return
         if(page===target&&requestedPage<0&&screenLoader.isReady(target)){
             if(moreOpen){moreOpen=false;requestFullRefresh()}
             return

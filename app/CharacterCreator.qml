@@ -8,6 +8,16 @@ Rectangle {
     property int step:0
     property var draft:({})
     property string error:""
+    property string draftId:""
+    property bool restoring:false
+    property bool finishing:false
+    property int resumePage:0
+    signal draftSaved()
+    MouseArea {anchors.fill:parent;onClicked:{root.forceActiveFocus();Qt.inputMethod.hide()}}
+    Timer {id:draftSave;interval:900;onTriggered:root.saveDraft()}
+    Timer {id:restorePosition;interval:100;onTriggered:{pages.rebuildPages();pages.turnPage(root.resumePage-pages.sheetIndex)}}
+    function scheduleDraftSave(){if(visible&&!restoring&&!finishing&&!draftSave.running)draftSave.start()}
+    onDraftChanged:scheduleDraftSave()
     readonly property var classes:game.creationClasses
     readonly property var guide:{for(var i=0;i<classes.length;i++)if(classes[i].name===draft.classChoice)return classes[i];return classes.length?classes[classes.length-1]:({})}
     readonly property var titles:["Identity & class","Origin","Ability scores & saves","Skill training","Armor, weapons & tools","Starting stats","Features & choices","Equipment & money","Spells & counters","Review & create"]
@@ -42,27 +52,40 @@ Rectangle {
         var chosen=guide;put("saveProficiencies",(chosen.saves||[]).slice());var armor={light:false,medium:false,heavy:false,shield:false};for(var i=0;i<(chosen.armor||[]).length;i++)armor[chosen.armor[i]]=true
         put("armorTraining",armor);put("weapons",chosen.weapons||"");put("tools",chosen.tools||"");put("features",chosen.features||"")
     }
-    function open(){draft={name:"",className:"Fighter",classChoice:"Fighter",level:"1",species:"",background:"",originNotes:"",languages:"Common",scores:{STR:"10",DEX:"10",CON:"10",INT:"10",WIS:"10",CHA:"10"},saveProficiencies:[],skillRanks:{},armorTraining:{},weapons:"",tools:"",bonus:"2",proficiencyOverride:false,maxHP:"10",armorClass:"10",initiative:"0",speed:"30",spellAttackBonus:"0",spellSaveDC:"0",spellcastingAbility:"AUTO",spellAttackOverride:false,spellDCOverride:false,gold:"0",features:"",gear:"",spells:"",resources:"",creationNotes:"",catalogItems:[],catalogSpells:[],spellGroups:{},wizardPrepared:[],spellGuideStep:0,spellGuideDone:{},magicInitiateAbility:"",classPackage:"",backgroundPackage:"",classPackageChoice:"",backgroundPackageChoice:""};chooseClass("Fighter");step=0;error="";visible=true;refreshRequested()}
-    function close(){Qt.inputMethod.hide();root.forceActiveFocus();visible=false;refreshRequested()}
+    function open(){openDraft("")}
+    function resume(id){openDraft(id)}
+    function openDraft(id){
+        if(visible&&!saveDraft())return
+        restoring=true;visible=false;draftId=id||"";resumePage=0
+        if(draftId.length){var saved=game.creationDraft(draftId);if(!saved.id){restoring=false;error="This creation draft could not be found.";return}draft=saved.data;step=Number(saved.step)||0;resumePage=Number(saved.pageIndex)||0}
+        else{draft={name:"",className:"Fighter",classChoice:"Fighter",level:"1",species:"",background:"",originNotes:"",languages:"Common",scores:{STR:"10",DEX:"10",CON:"10",INT:"10",WIS:"10",CHA:"10"},saveProficiencies:[],skillRanks:{},armorTraining:{},weapons:"",tools:"",bonus:"2",proficiencyOverride:false,maxHP:"10",armorClass:"10",initiative:"0",speed:"30",spellAttackBonus:"0",spellSaveDC:"0",spellcastingAbility:"AUTO",spellAttackOverride:false,spellDCOverride:false,gold:"0",features:"",gear:"",spells:"",resources:"",creationNotes:"",catalogItems:[],catalogSpells:[],spellGroups:{},wizardPrepared:[],spellGuideStep:0,spellGuideDone:{},magicInitiateAbility:"",classPackage:"",backgroundPackage:"",classPackageChoice:"",backgroundPackageChoice:""};chooseClass("Fighter");step=0}
+        error="";visible=true;restoring=false;restorePosition.restart();scheduleDraftSave();refreshRequested()
+    }
+    function saveDraft(){
+        draftSave.stop();if(!visible||restoring||finishing)return true
+        var savedId=game.saveCreationDraft(draftId,JSON.stringify(draft),step,pages.sheetIndex)
+        if(!savedId.length){error=game.characterError;return false}draftId=savedId;return true
+    }
+    function close(){if(!visible)return true;if(!saveDraft())return false;draftSave.stop();restorePosition.stop();Qt.inputMethod.hide();root.forceActiveFocus();visible=false;draftSaved();refreshRequested();return true}
     function modifier(name){return Math.floor((Number((draft.scores||{})[name]||10)-10)/2)}
     function suggestStats(){var level=Math.max(1,Math.min(20,Number(draft.level)||1)),hit=Number(guide.hitDie||8),con=modifier("CON"),dex=modifier("DEX"),pb=draft.proficiencyOverride?Number(draft.bonus):2+Math.floor((level-1)/4);put("maxHP",String(Math.max(1,hit+con)+(level-1)*Math.max(1,hit/2+1+con)));put("bonus",String(pb));put("initiative",String(dex));put("armorClass",String(10+dex+(draft.classChoice==="Barbarian"?con:draft.classChoice==="Monk"?modifier("WIS"):0)));var ab=draft.classChoice==="Wizard"?"INT":["Cleric","Druid","Ranger"].indexOf(draft.classChoice)>=0?"WIS":"CHA";put("spellAttackBonus",String(pb+modifier(ab)));put("spellSaveDC",String(8+pb+modifier(ab)))}
     function validate(){error="";if(step===0){if(!String(draft.name||"").trim())error="Enter a character name.";else if(!String(draft.className||"").trim())error="Enter a custom class name.";else if(!/^\d+$/.test(String(draft.level))||Number(draft.level)<1||Number(draft.level)>20)error="Level must be 1 to 20."}if(step===7){for(var kind of ["class","background"]){var option=packageOption(kind);if(option.choice&&!(draft[kind+"PackageChoice"]||"").length)error="Choose the tool, instrument or holy symbol for the "+kind+" package."}}if(step===2){for(var i=0;i<abilityNames.length;i++){var v=String((draft.scores||{})[abilityNames[i]]);if(!/^\d+$/.test(v)||Number(v)<1||Number(v)>30)error="Ability scores must be whole numbers from 1 to 30."}}return !error.length}
-    function creationDraft(){var data=Object.assign({},draft);data.spellcastingSettings={ability:draft.spellcastingAbility||"AUTO",className:"AUTO",attackOverride:!!draft.spellAttackOverride,dcOverride:!!draft.spellDCOverride,attackValue:Number(draft.spellAttackBonus)||0,dcValue:Number(draft.spellSaveDC)||0};return data}
-    function next(){Qt.inputMethod.hide();root.forceActiveFocus();if(!validate())return;if(step===8&&stepLoader.item&&stepLoader.item.advanceMagic&&stepLoader.item.advanceMagic())return;if(step<9){step++;refreshRequested()}else if(game.createCharacter(JSON.stringify(creationDraft()))){close();created()}else error=game.characterError}
-    onStepChanged:{error="";Qt.inputMethod.hide();if(pages)pages.contentY=0;refreshRequested()}
+    function creationDraft(){var data=Object.assign({},draft);data._creationDraftId=draftId;data.spellcastingSettings={ability:draft.spellcastingAbility||"AUTO",className:"AUTO",attackOverride:!!draft.spellAttackOverride,dcOverride:!!draft.spellDCOverride,attackValue:Number(draft.spellAttackBonus)||0,dcValue:Number(draft.spellSaveDC)||0};return data}
+    function next(){Qt.inputMethod.hide();root.forceActiveFocus();if(!validate())return;if(step===8&&stepLoader.item&&stepLoader.item.advanceMagic&&stepLoader.item.advanceMagic())return;if(step<9){step++;refreshRequested()}else{if(!saveDraft())return;finishing=true;if(game.createCharacter(JSON.stringify(creationDraft()))){draftId="";close();finishing=false;created()}else{finishing=false;error=game.characterError}}}
+    onStepChanged:{scheduleDraftSave();error="";Qt.inputMethod.hide();if(pages)pages.contentY=0;refreshRequested()}
     Row {id:header;x:20*root.scaleUnit;y:12*root.scaleUnit;width:parent.width-40*root.scaleUnit;height:76*root.scaleUnit;spacing:16*root.scaleUnit
-        UiButton {objectName:"creationCancel";label:"CANCEL";width:180*root.scaleUnit;height:parent.height;fontSize:26*root.scaleUnit;onActivated:root.close()}
-        Text {text:"CREATE CHARACTER  ·  "+(root.step+1)+" / 10";width:parent.width-416*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:32*root.scaleUnit;font.bold:true}
+        UiButton {objectName:"creationCancel";label:"SAVE & EXIT";width:240*root.scaleUnit;height:parent.height;fontSize:26*root.scaleUnit;onActivated:root.close()}
+        Text {text:"CREATE CHARACTER  ·  "+(root.step+1)+" / 10";width:parent.width-476*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:32*root.scaleUnit;font.bold:true}
         UiButton {label:"CLASS RULES";width:204*root.scaleUnit;height:parent.height;fontSize:24*root.scaleUnit;onActivated:{Qt.inputMethod.hide();root.ruleRequested(Number(root.guide.page)||22,root.draft.className||"Character creation")}}
     }
     Row {id:creationNav;objectName:"creationNavigation";x:24*root.scaleUnit;anchors.top:header.bottom;anchors.topMargin:12*root.scaleUnit;width:parent.width-48*root.scaleUnit;height:78*root.scaleUnit;spacing:20*root.scaleUnit
         UiButton {objectName:"creationBack";label:"BACK";enabled:root.step>0;width:260*root.scaleUnit;height:parent.height;onActivated:{if(root.step===8&&stepLoader.item&&stepLoader.item.backMagic&&stepLoader.item.backMagic())return;root.step--}}
-        Text {text:root.game.hasCharacter?"Your current character stays saved.":"No character is saved until Create & Open.";width:parent.width-600*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:24*root.scaleUnit;wrapMode:Text.WordWrap}
+        Text {text:"Progress saves as a draft. Resume it from Characters.";width:parent.width-600*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:24*root.scaleUnit;wrapMode:Text.WordWrap}
         UiButton {objectName:"creationNext";label:root.step===9?"CREATE & OPEN":root.step===8?(stepLoader.item&&stepLoader.item.magicLast?"REVIEW CHARACTER":"NEXT SPELL STEP"):"NEXT SECTION";dark:true;width:300*root.scaleUnit;height:parent.height;fontSize:27*root.scaleUnit;onActivated:root.next()}
     }
     Text {id:stepTitle;x:24*root.scaleUnit;anchors.top:creationNav.bottom;anchors.topMargin:14*root.scaleUnit;text:root.titles[root.step];font.pixelSize:38*root.scaleUnit;font.bold:true}
     Text {id:errorText;x:24*root.scaleUnit;anchors.top:stepTitle.bottom;width:parent.width-48*root.scaleUnit;height:root.error.length?76*root.scaleUnit:12*root.scaleUnit;text:root.error;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;font.bold:true}
-    PagedView {id:pages;objectName:"creationViewport";anchors{top:errorText.bottom;bottom:parent.bottom;left:parent.left;right:parent.right;margins:24*root.scaleUnit} contentWidth:width;contentHeight:stepLoader.item?stepLoader.item.implicitHeight+24*root.scaleUnit:0;showControls:contentHeight>height;onPageTurned:{Qt.inputMethod.hide();root.refreshRequested()}
+    PagedView {id:pages;objectName:"creationViewport";layoutKey:root.step+":"+Number(root.draft.spellGuideStep||0);anchors{top:errorText.bottom;bottom:parent.bottom;left:parent.left;right:parent.right;margins:24*root.scaleUnit} contentWidth:width;contentHeight:stepLoader.item?stepLoader.item.implicitHeight+24*root.scaleUnit:0;showControls:contentHeight>height;onPageTurned:{root.scheduleDraftSave();Qt.inputMethod.hide();root.refreshRequested()}
         Loader {id:stepLoader;width:pages.width;active:root.visible;sourceComponent:[identity,origin,scores,skills,training,stats,features,equipment,magic,review][root.step]}
     }
     component DraftField: ProfileField {
@@ -126,7 +149,7 @@ Rectangle {
     Component {id:scores;Column {width:parent.width;spacing:20*root.scaleUnit
         Hint {text:"Assign scores using your campaign's method (standard array: 15, 14, 13, 12, 10, 8; or point buy / rolls). Prioritize "+root.guide.primary+". Enter final scores after origin increases. Modifiers are calculated for you."}
         Grid {width:parent.width;columns:3;columnSpacing:14*root.scaleUnit;rowSpacing:16*root.scaleUnit
-            Repeater {model:root.abilityNames;ProfileField {objectName:"creationScore";property string ability:modelData;width:(parent.width-28*root.scaleUnit)/3;caption:modelData+"   MOD "+(root.modifier(modelData)>=0?"+":"")+root.modifier(modelData);scaleUnit:root.scaleUnit;value:String((root.draft.scores||{})[modelData]||"");onValueChanged:root.nested("scores",ability,value)}}
+            Repeater {model:root.abilityNames;ProfileField {objectName:"creationScore";property string ability:modelData;width:(parent.width-28*root.scaleUnit)/3;caption:modelData+"   MOD "+(root.modifier(modelData)>=0?"+":"")+root.modifier(modelData);scaleUnit:root.scaleUnit;value:String((root.draft.scores||{})[modelData]||"");onValueChanged:if(root.visible)root.nested("scores",ability,value)}}
         }
         Text {text:"SAVING THROW PROFICIENCIES";font.pixelSize:29*root.scaleUnit;font.bold:true}
         Hint {text:"The class suggestions are selected. Adjust for your character's rules. Trained saves add your proficiency bonus."}

@@ -19,6 +19,7 @@ class CharacterState : public QObject
     Q_PROPERTY(QString restError READ restError NOTIFY restChanged)
     Q_PROPERTY(QVariantList featureEntries READ featureEntries NOTIFY changed)
     Q_PROPERTY(QVariantList characters READ characters NOTIFY charactersChanged)
+    Q_PROPERTY(QVariantList creationDrafts READ creationDrafts NOTIFY creationDraftsChanged)
     Q_PROPERTY(bool hasCharacter READ hasCharacter NOTIFY charactersChanged)
     Q_PROPERTY(QVariantList typedNotesPages READ typedNotesPages NOTIFY typedNotesChanged)
     Q_PROPERTY(bool typedNotesOnNav READ typedNotesOnNav NOTIFY settingsChanged)
@@ -45,6 +46,10 @@ public:
     Q_INVOKABLE int referencePage(const QString &name, const QString &kind) const;
     QVariantList featureEntries() const;
     QVariantList characters() const;
+    QVariantList creationDrafts() const;
+    Q_INVOKABLE QVariantMap creationDraft(const QString &id) const;
+    Q_INVOKABLE QString saveCreationDraft(const QString &id, const QString &json, int step, int pageIndex);
+    Q_INVOKABLE bool deleteCreationDraft(const QString &id, const QString &confirmation);
     bool hasCharacter() const { return !activeCharacterId().isEmpty(); }
     QString activeCharacterId() const { return m_data.value("characterId").toString(); }
     QString characterError() const { return m_characterError; }
@@ -186,6 +191,7 @@ signals:
     void refreshSettingsChanged();
     void restChanged();
     void charactersChanged();
+    void creationDraftsChanged();
     void characterSwitched();
     void currencyChanged();
     void undoChanged();

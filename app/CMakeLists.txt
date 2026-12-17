@@ -4,7 +4,7 @@ option(REDICEABLE_PAPER_PRO "Build for Paper Pro with Qt tablet input instead of
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_AUTOMOC ON)
 find_package(Qt6 REQUIRED COMPONENTS Quick Qml)
-add_library(diceleafnative SHARED plugin.cpp CharacterState.cpp CharacterState.h Leveling.cpp TypedNotes.cpp Catalog.cpp CharacterDeletion.cpp Rest.cpp Proficiency.cpp Spellcasting.cpp Defenses.cpp)
+add_library(diceleafnative SHARED plugin.cpp CharacterState.cpp CharacterState.h Leveling.cpp TypedNotes.cpp Catalog.cpp CharacterDeletion.cpp CreationDrafts.cpp Rest.cpp Proficiency.cpp Spellcasting.cpp Defenses.cpp)
 target_link_libraries(diceleafnative PRIVATE Qt6::Quick Qt6::Qml)
 if(REDICEABLE_PAPER_PRO)
     if(NOT CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
@@ -84,3 +84,8 @@ target_link_libraries(rediceable-settings-ui-tests PRIVATE Qt6::Quick Qt6::Qml Q
 
 add_executable(rediceable-warlock-viewport-tests warlock-viewport-tests.cpp)
 target_link_libraries(rediceable-warlock-viewport-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)
+
+add_executable(rediceable-creation-draft-tests creation-draft-tests.cpp)
+target_link_libraries(rediceable-creation-draft-tests PRIVATE diceleafnative Qt6::Quick Qt6::Qml Qt6::Test)
+add_executable(rediceable-creation-draft-ui-tests creation-draft-ui-tests.cpp)
+target_link_libraries(rediceable-creation-draft-ui-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)

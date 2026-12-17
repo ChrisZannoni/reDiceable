@@ -9,6 +9,8 @@ Column {
     function requestSwitch(id){if(switchingId.length)return;switchingId=id;switchDelay.restart();refreshRequested()}
     Timer {id:switchDelay;interval:180;onTriggered:{if(!root.game.switchCharacter(root.switchingId)){root.switchingId="";root.refreshRequested()}}}
     signal createRequested()
+    signal resumeRequested(string draftId)
+    signal deleteDraftRequested(string draftId,string draftName)
     signal aboutRequested()
     signal settingsRequested()
     signal deleteRequested(string characterId,string characterName)
@@ -19,7 +21,7 @@ Column {
         UiButton {objectName:"charactersSettingsButton";enabled:!root.switchingId.length;label:"SETTINGS / BACKUP";width:320*root.scaleUnit;height:76*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.settingsRequested()}
         UiButton {objectName:"newCharacterButton";enabled:!root.switchingId.length;label:"NEW CHARACTER";dark:true;width:340*root.scaleUnit;height:76*root.scaleUnit;fontSize:27*root.scaleUnit;onActivated:root.createRequested()}
     }
-    Text {text:root.game.characters.length?"Choose a character to continue. Each character keeps its own sheet, inventory, spells and progress.":"No characters yet. Tap NEW CHARACTER to begin.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit}
+    Text {text:root.game.characters.length?"Choose a character to continue. Each character keeps its own sheet, inventory, spells and progress.":"Tap NEW CHARACTER to begin, or resume a draft below.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit}
     Text {visible:root.game.characterError.length>0;text:root.game.characterError;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;font.bold:true}
     Grid {objectName:"charactersGrid";width:parent.width;columns:2;columnSpacing:14*root.scaleUnit;rowSpacing:14*root.scaleUnit
         Repeater {model:root.game.characters
@@ -34,4 +36,19 @@ Column {
             }
         }
     }
+    Text {visible:root.game.creationDrafts.length>0;text:"DRAFT CHARACTERS";font.pixelSize:32*root.scaleUnit;font.bold:true}
+    Grid {objectName:"creationDraftsGrid";width:parent.width;columns:2;columnSpacing:14*root.scaleUnit;rowSpacing:14*root.scaleUnit
+        Repeater {model:root.game.creationDrafts
+            Rectangle {width:(parent.width-14*root.scaleUnit)/2;height:238*root.scaleUnit;color:"white";border.width:2;border.color:"#222";radius:9*root.scaleUnit
+                UiButton {objectName:"deleteDraftButton";property string draftId:modelData.id;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:12*root.scaleUnit;label:"DELETE";width:130*root.scaleUnit;height:38*root.scaleUnit;fontSize:20*root.scaleUnit;onActivated:root.deleteDraftRequested(modelData.id,modelData.name)}
+                Column {anchors.fill:parent;anchors.margins:16*root.scaleUnit;spacing:10*root.scaleUnit
+                    Text {text:modelData.name;width:parent.width-146*root.scaleUnit;font.pixelSize:32*root.scaleUnit;font.bold:true;elide:Text.ElideRight}
+                    Text {text:modelData.classLevel+" · DRAFT";width:parent.width;font.pixelSize:25*root.scaleUnit;elide:Text.ElideRight}
+                    Text {text:"Section "+(Number(modelData.step)+1)+" / 10";font.pixelSize:26*root.scaleUnit}
+                    UiButton {objectName:"resumeCreationDraftButton";property string draftId:modelData.id;label:"RESUME CREATION";width:parent.width;height:70*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.resumeRequested(modelData.id)}
+                }
+            }
+        }
+    }
+
 }
