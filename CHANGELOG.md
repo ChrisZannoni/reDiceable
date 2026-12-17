@@ -1,5 +1,10 @@
 # Changelog
 
+## Installer updates
+
+- Added a downloadable Windows setup bundle with separate entry points for existing AppLoad installations and missing Xovi + AppLoad components.
+- Setup downloads checksum-pinned releases, checks the tested tablet model/firmware, manages a local library-rendering Python environment, and preserves existing launcher installations. Includes download-only mode and installation/recovery instructions. The app remains version 1.4.1.
+
 ## 1.4.1
 
 - Ability SAVE controls now use compact bordered buttons matching Undo, with the same saving-throw values and popup.

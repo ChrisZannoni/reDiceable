@@ -4,6 +4,7 @@
 /app/resources.rcc
 /app/rules-pages/
 /app/rules-pages-columns/
+/installers/downloads/
 *.o
 *.so
 *.rcc

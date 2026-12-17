@@ -1,5 +1,14 @@
 # Install reDiceable 1.4.1 (compiled app)
 
+## Easy Windows setup (recommended)
+
+Download and extract the [Windows setup ZIP](dist/reDiceable-Setup-Windows.zip?raw=true). It contains two entry points and their shared helper:
+
+- **Already have Xovi + AppLoad:** run `Install-Existing-AppLoad.ps1`.
+- **Need Xovi + AppLoad:** run `Install-With-Xovi-AppLoad.ps1`.
+
+Both automatically download and verify reDiceable 1.4.1. The second also sets up missing launcher components using pinned official downloads. See the [setup guide](installers/README.md) for commands, prerequisites, the interactive resource-table step, and recovery. These scripts support reMarkable 2 software 3.29.2.1. The manual/extracted-package workflow below is also available.
+
 Download [reDiceable-1.4.1.zip](https://github.com/ChrisZannoni/reDiceable/raw/v1.4.1/dist/reDiceable-1.4.1.zip) from the repository's **v1.4.1** tag and extract it. No Qt SDK, WSL, or C++ build is needed. The ZIP contains compiled QML resources and the ARM native module together, its installer, file checksums, and the public SRD PDF/rendering tools. Personal saves and native notebooks are not included.
 
 ## Before installing
