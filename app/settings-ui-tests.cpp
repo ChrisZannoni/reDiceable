@@ -6,6 +6,7 @@
 #include <QResource>
 #include <QTemporaryDir>
 #include <QImage>
+#include <QJSValue>
 #define CHECK(x) do{if(!(x)){qCritical()<<"Settings UI check"<<__LINE__<<#x;return 1;}}while(0)
 int main(int argc,char**argv){
  QGuiApplication app(argc,argv);QTemporaryDir data,notebooks;CHECK(data.isValid());qputenv("DICELEAF_DATA_DIR",data.path().toUtf8());qputenv("REDICEABLE_NOTEBOOK_DIR",notebooks.path().toUtf8());qputenv("DICELEAF_PEN_INPUT","/dev/null");CHECK(QResource::registerResource(qEnvironmentVariable("REDICEABLE_RESOURCE_FILE","/home/root/xovi/exthome/appload/diceleaf/resources.rcc")));
@@ -22,5 +23,21 @@ int main(int argc,char**argv){
  CHECK(navigate(14));CHECK(activate("refreshNever"));refresh->setProperty("count",0);for(int page:{0,1,2,3})CHECK(navigate(page));CHECK(QMetaObject::invokeMethod(game,"rollDie",Q_ARG(int,20)));QTest::qWait(250);CHECK(refresh->property("count").toInt()==0);
  CHECK(navigate(14));CHECK(activate("manualRefreshToggle"));CHECK(settings()["manual"].toBool());CHECK(navigate(6));auto d20=root->findChild<QQuickItem*>("d20TapArea");CHECK(d20&&d20->isVisible());window.grabWindow();auto point=d20->mapToScene({d20->width()/2,d20->height()/2}).toPoint();QTest::mousePress(&window,Qt::LeftButton,{},point);QTest::qWait(850);QTest::mouseRelease(&window,Qt::LeftButton,{},point);QTest::qWait(100);CHECK(root->property("page").toInt()==6);CHECK(refresh->property("count").toInt()==1);
  CHECK(navigate(14));CHECK(activate("refreshAlways"));CHECK(!settings()["manual"].toBool());CHECK(!root->findChild<QObject*>("manualRefreshToggle")->property("enabled").toBool());CHECK(navigate(6));int before=refresh->property("count").toInt();window.grabWindow();QTest::mousePress(&window,Qt::LeftButton,{},point);QTest::qWait(850);QTest::mouseRelease(&window,Qt::LeftButton,{},point);QTest::qWait(200);CHECK(refresh->property("count").toInt()==before);
+
+ for(int i=0;i<18;i++)CHECK(QMetaObject::invokeMethod(game,"upsertSpell",Q_ARG(int,-1),Q_ARG(QString,QString("Demo spell %1").arg(i)),Q_ARG(int,1),Q_ARG(QString,QString("Action")),Q_ARG(QString,QString("60 feet")),Q_ARG(QString,QString("1 minute")),Q_ARG(QString,QString("Custom")),Q_ARG(QString,QString("manual")),Q_ARG(bool,false)));
+ auto viewport=root->findChild<QObject*>("mainViewport");CHECK(viewport);
+ for(int page:{2,1,3,0,4,5,6,8,9,10,13})for(int destination:{14,12,11}){
+  CHECK(navigate(page));
+  if(destination==11)CHECK(navigate(11));else{CHECK(QMetaObject::invokeMethod(root,destination==14?"openSettings":"openAbout"));waitForUi(root,100);QTest::qWait(100);}
+  CHECK(root->property("page").toInt()==destination);
+  if(destination==11)CHECK(navigate(page));else{CHECK(activate("aboutBackButton"));QTest::qWait(250);}
+  CHECK(root->property("page").toInt()==page);
+  QVariant valid;CHECK(QMetaObject::invokeMethod(viewport,"validatePages",Q_RETURN_ARG(QVariant,valid)));if(!valid.toBool())qWarning()<<"Invalid return layout"<<page<<destination;CHECK(valid.toBool());
+  auto sheets=viewport->property("sheets").value<QJSValue>().toVariant();CHECK(QMetaObject::invokeMethod(viewport,"rebuildPages"));CHECK(sheets==viewport->property("sheets").value<QJSValue>().toVariant());
+ }
+ qInfo()<<"PASS: Settings, About and Characters return paths preserve whole-block pagination across every normal character page";
+ QQmlComponent paginationProbe(&engine);paginationProbe.setData("import QtQuick; PagedView {width:600;height:600;showControls:false;contentWidth:600;contentHeight:550;Rectangle {width:600;height:550}}",QUrl("qrc:/diceleaf-appload/PaginationProbe.qml"));
+ auto probe=qobject_cast<QQuickItem*>(paginationProbe.create());CHECK(probe);probe->setParentItem(window.contentItem());QTest::qWait(100);probe->setProperty("showControls",true);QTest::qWait(100);
+ QVariant validProbe;CHECK(QMetaObject::invokeMethod(probe,"validatePages",Q_RETURN_ARG(QVariant,validProbe)));CHECK(validProbe.toBool());CHECK(probe->property("pageCount").toInt()>1);delete probe;
  CHECK(navigate(14));window.grabWindow().save("/home/root/apps/diceleaf/settings-controls.png");CHECK(!warnings);delete entry;qInfo()<<"PASS: branded splash, separate About/Settings backup, interval validation/counts, Never mode including rolls, active-page no-op, D20 hold override and disabled manual option in every-transition mode";return 0;
 }

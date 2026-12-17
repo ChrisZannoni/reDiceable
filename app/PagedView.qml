@@ -16,6 +16,9 @@ Rectangle {
     property alias boundsBehavior: viewport.boundsBehavior
     signal pageTurned()
     property bool rebuildingPages:false
+    property var layoutKey: null
+    onLayoutKeyChanged: layoutTimer.restart()
+    onAvailableHeightChanged: layoutTimer.restart()
     onContentYChanged: { if(contentY===0) sheetIndex=0; if(!rebuildingPages){repaintPaper=!repaintPaper;pageTurned()} }
     onContentXChanged: pageTurned()
     property bool showControls: true
@@ -79,6 +82,8 @@ Rectangle {
         rebuildingPages=false
     }
     function validatePages() {
+        for(var sheet=0;sheet<sheets.length;sheet++)
+            if(sheets[sheet].end-sheets[sheet].start>availableHeight+2)return false
         var blocks=[]
         collectBlocks(pageContent,blocks)
         for(var i=0;i<blocks.length;++i) {

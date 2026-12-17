@@ -615,6 +615,7 @@ Rectangle {
                 onPageTurned: if(app.page!==13) app.requestFullRefresh()
         id: scroller
         backgroundPhase: app.repaintPaper
+        layoutKey: app.page
         objectName: "mainViewport"
         contentTopMargin:(app.page===2||app.page===4)?18*scaleUnit:0
         showControls: page!==13&&((page!==0&&page!==11&&page!==12&&page!==14) || contentHeight>height)

@@ -2,9 +2,9 @@
 
 An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a compact interface designed for an e-ink screen.
 
-**Version:** 1.6.1
+**Version:** 1.6.2
 
-**Compiled app:** [reDiceable 1.6.1 ZIP](dist/reDiceable-1.6.1.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
+**Compiled app:** [reDiceable 1.6.2 ZIP](dist/reDiceable-1.6.2.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
 
 The compiled package needs no Qt SDK. First installs render the included SRD using Python/PyMuPDF; upgrades can reuse library images. See INSTALL.md for the tested model/firmware and existing Xovi/AppLoad prerequisites.
 
@@ -181,10 +181,12 @@ Class slot/Pact counters and Magic Initiate uses remain manually tracked. Mystic
 
 `diceleaf-spell-setup-tests` checks guided navigation, class/level/ritual filters, separate grant counts, Pact and Magic Initiate counters, spellbook preparation, duplicate linking, all Arcanum levels, draft isolation and step pagination across classes and starting levels.
 
-## Version 1.6.1 interface and distribution
+## Version 1.6.2 interface and distribution
 
 Character creation keeps Back/Next at the top, above the keyboard. Character cards show Switching before the saved character opens. Library navigation/pages show Opening while loading. Saving a changed character name displays the expected native notebook name; existing document-ID bindings continue to work. Character identity editing has no unnecessary Prev/Next controls. Combat names wrap to two lines, the HP dialog includes +10 HP, and the skill heading says Tap to Roll.
 
 The compiled release and installation guide are linked at the top of this document. Rebuild the allowlisted archive after compiling resources/native code with `python packaging/build-release.py`. It includes no saves, notebooks, SDK, OS or launcher binaries. The Windows installer validates file hashes, keeps private tablet-side rollback backups, and stages replacements before reloading. `diceleaf-release-tests` verifies the new UI behavior and version; release ZIP hashes and both library renderers are checked separately. See [CHANGELOG.md](CHANGELOG.md).
 
 Screen clearing can be configured in **Settings/Backup**: every page transition, every 2–20 transitions, or Never. Page, dialog and menu changes count; tapping the active destination does not. These preferences apply to all characters on the tablet. Interval and Never modes also offer a checkbox to enable a long press on the top D20 button for a manual clearing refresh. A manual refresh resets the interval counter. Normal screen drawing continues in every mode.
+
+`rediceable-settings-ui-tests` covers refresh radio selections, interval validation and manual clearing, plus returning from Settings, About and Characters to every normal character page. It checks whole-block pagination against a fresh layout and exercises usable-height changes.

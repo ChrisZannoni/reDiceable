@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.2 / Paper Pro beta 14
+
+- Use radio buttons for the three screen-refresh modes; retain the existing long-press checkbox control and interval validation.
+- Rebuild pagination when the active page or usable viewport height changes, including Back from Settings/About. Test all normal character pages returning from Settings, About and Characters.
+
 ## 1.6.1
 
 - Repaint the complete opaque page background on tab changes, including the empty area below Inventory after Combat or Spells. Preserve the selected screen-clearing policy and avoid additional clearing flashes.
