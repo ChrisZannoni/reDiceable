@@ -1,9 +1,9 @@
 {
   "rm2": {
-    "archive": "reDiceable-1.5.3.zip",
-    "folder": "reDiceable-1.5.3",
-    "url": "https://github.com/ChrisZannoni/reDiceable/raw/v1.5.3/dist/reDiceable-1.5.3.zip",
-    "sha256": "17c703a387f47d876e9bcf3444e748ccb3f8d274d29e9460edb0ac9c756f1c10",
+    "archive": "reDiceable-1.5.4.zip",
+    "folder": "reDiceable-1.5.4",
+    "url": "https://github.com/ChrisZannoni/reDiceable/raw/v1.5.4/dist/reDiceable-1.5.4.zip",
+    "sha256": "b42d007d737a3729ef4c73c383df531ee4161954b9e9cd562ec77bff07f552fa",
     "cpu": "armv7l",
     "machinePattern": "reMarkable[[:space:]]*2",
     "osPattern": "6.0.112|3.29.2.1",
@@ -19,10 +19,10 @@
     }
   },
   "paperpro": {
-    "archive": "reDiceable-1.5.3-PaperPro-beta.9.zip",
-    "folder": "reDiceable-1.5.3-PaperPro-beta.9",
-    "url": "https://github.com/ChrisZannoni/reDiceable/raw/paperpro-v1.5.3-beta.9/dist/reDiceable-1.5.3-PaperPro-beta.9.zip",
-    "sha256": "418b4c2ad0425b4903aa0059b8769e5b960feb522049668418a56514d2eb2850",
+    "archive": "reDiceable-1.5.4-PaperPro-beta.10.zip",
+    "folder": "reDiceable-1.5.4-PaperPro-beta.10",
+    "url": "https://github.com/ChrisZannoni/reDiceable/raw/paperpro-v1.5.4-beta.10/dist/reDiceable-1.5.4-PaperPro-beta.10.zip",
+    "sha256": "cb5387f3831940a67d0a658d8515899526875ad9da55a4d39ba011c85f139cfe",
     "cpu": "aarch64",
     "machinePattern": "ferrari",
     "osPattern": "6.0.112",

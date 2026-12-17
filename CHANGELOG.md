@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.4 / Paper Pro beta 10
+
+- Show loading feedback before opening the Library spell or equipment catalog, including when the shared picker is already cached. Keep the cached picker while delaying its filter/query work until the loading indicator can paint.
+- Tapping an active main-nav page preserves its position and editor focus without refreshing. Selecting the active ellipsis destination closes the menu and clears once.
+- Verify Spell → Equipment → Spell openings retain the picker, display loading feedback, and apply the correct catalog type; cover active-nav and current-menu selection behavior.
+
 ## 1.5.3 / Paper Pro beta 9
 
 - Repaint the quick-roll D20 canvas when its surface becomes available, visible or resized, so the outline appears on first open after asynchronous startup.

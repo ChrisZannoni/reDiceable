@@ -20,7 +20,7 @@ int main(int argc,char**argv){
  QQuickWindow window;window.resize(1404,1872);engine.setIncubationController(window.incubationController());
  QQmlComponent component(&engine,QUrl("qrc:/diceleaf-appload/Startup.qml"));auto entry=qobject_cast<QQuickItem*>(component.create());if(!entry)qCritical()<<component.errors();CHECK(entry);CHECK(!entry->findChild<QObject*>("reDiceableMain"));CHECK(entry->findChildren<QObject*>().size()<25);
  entry->setParentItem(window.contentItem());entry->setSize({1404,1872});window.show();auto application=entry->findChild<QObject*>("applicationLoader");CHECK(application);CHECK(await([&](){return application->property("status").toInt()==1;}));
- auto root=qobject_cast<QQuickItem*>(application->property("item").value<QObject*>());CHECK(root);QQmlComponent stub(&engine);stub.setData("import QtQml; QtObject {function refresh(){}}",QUrl());root->setProperty("refreshService",QVariant::fromValue(stub.create()));waitForUi(root,40);window.grabWindow();
+ auto root=qobject_cast<QQuickItem*>(application->property("item").value<QObject*>());CHECK(root);QQmlComponent stub(&engine);stub.setData("import QtQml; QtObject {property int count:0;function refresh(){count++}}",QUrl());root->setProperty("refreshService",QVariant::fromValue(stub.create()));waitForUi(root,40);window.grabWindow();
  CHECK(root->property("page").toInt()==11);CHECK(!root->findChild<QObject*>("characterCreator"));CHECK(!root->findChild<QObject*>("catalogPicker"));CHECK(!root->findChild<QObject*>("nativeInkRenderer"));
  auto proxy=[&](const char*name){return root->findChild<QObject*>(QString(name)+"Loader");};
  const QList<QByteArray> names={"editorOverlay","ruleReader","armorTrainingPopup","carryPopup","hpPopup","defensePopup","savingThrowPopup","spellcastingPopup","spellItemPopup","proficiencyPopup","restWizard","exhaustionPopup","conditionsPopup","coinPopup","profileEditor","profileDetails","notebookRenameNotice","deleteCharacterDialog","addEntryPopup","catalogPicker","characterCreator","notesSetup","rollDetails"};
@@ -60,6 +60,15 @@ int main(int argc,char**argv){
   CHECK(perform(proxy(name),method,args));waitForUi(root);auto item=proxy(name)->property("item").value<QObject*>();CHECK(item);CHECK(item->property("visible").toBool());if(key=="savingThrowPopup")CHECK(item->property("abilityIndex").toInt()==0);QMetaObject::invokeMethod(proxy(name),"close");
  }
  QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,1));QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,2));waitForUi(root);CHECK(root->property("page").toInt()==2);
+ // Both Library buttons need feedback when the shared catalog is already cached.
+ CHECK(QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,5)));waitForUi(root);window.grabWindow();
+ auto retainedCatalog=proxy("catalogPicker")->property("item").value<QObject*>();CHECK(retainedCatalog);
+ for(const auto&label:{QString("ADD SPELLS"),QString("ADD EQUIPMENT"),QString("ADD SPELLS")}){
+  auto target=button(root,label);CHECK(target);window.grabWindow();QTest::mouseClick(&window,Qt::LeftButton,{},target->mapToScene({target->width()/2,target->height()/2}).toPoint());
+  CHECK(target->property("loading").toBool());CHECK(!root->property("loadingMessage").toString().isEmpty());QTest::qWait(40);CHECK(target->property("loading").toBool());waitForUi(root);
+  CHECK(!target->property("loading").toBool());CHECK(proxy("catalogPicker")->property("item").value<QObject*>()==retainedCatalog);CHECK(retainedCatalog->property("visible").toBool());CHECK(retainedCatalog->property("kind").toString()==(label=="ADD SPELLS"?"spell":"item"));
+  CHECK(QMetaObject::invokeMethod(proxy("catalogPicker"),"close"));
+ }
  // Leaving one screen idle must warm every normal pane without a loading veil.
  QElapsedTimer warming;warming.start();
  auto allReady=[&](){for(int i=0;i<14;i++){if(i==7)continue;auto pane=root->findChild<QObject*>("cachedScreen"+QString::number(i));if(!pane||pane->property("status").toInt()!=1)return false;}return true;};
@@ -72,11 +81,18 @@ int main(int argc,char**argv){
   QTest::qWait(30);
  }
  CHECK(loadingMessages.count()==0);
+ // Active navigation must preserve position/focus and schedule no clearing flash.
+ CHECK(QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,3)));waitForUi(root,100);QTest::qWait(250);
+ auto viewport=root->findChild<QObject*>("mainViewport");auto refresh=root->property("refreshService").value<QObject*>();CHECK(viewport&&refresh);viewport->setProperty("contentY",23);QTest::qWait(250);const auto position=viewport->property("contentY");refresh->setProperty("count",0);
+ CHECK(QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,3)));auto activeInventory=button(root,"INVENTORY");CHECK(activeInventory&&!activeInventory->property("acceptsTap").toBool());window.grabWindow();QTest::mouseClick(&window,Qt::LeftButton,{},activeInventory->mapToScene({activeInventory->width()/2,activeInventory->height()/2}).toPoint());QTest::qWait(250);CHECK(viewport->property("contentY")==position);CHECK(refresh->property("count").toInt()==0);
+ CHECK(QMetaObject::invokeMethod(game,"setTypedNotesOnNav",Q_RETURN_ARG(bool,ok),Q_ARG(bool,true)));CHECK(ok);CHECK(QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,13)));waitForUi(root,100);auto body=root->findChild<QQuickItem*>("typedPageBody");CHECK(body);body->forceActiveFocus();QTest::qWait(250);refresh->setProperty("count",0);auto activeNotes=button(root,"TYPED NOTES");CHECK(activeNotes&&!activeNotes->property("acceptsTap").toBool());window.grabWindow();QTest::mouseClick(&window,Qt::LeftButton,{},activeNotes->mapToScene({activeNotes->width()/2,activeNotes->height()/2}).toPoint());QTest::qWait(250);CHECK(body->hasActiveFocus());CHECK(refresh->property("count").toInt()==0);
+ // Selecting the current ellipsis destination closes only the menu and clears once.
+ CHECK(QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,8)));waitForUi(root,100);QTest::qWait(250);viewport->setProperty("contentY",23);QTest::qWait(250);const auto menuPosition=viewport->property("contentY");CHECK(QMetaObject::invokeMethod(root->findChild<QObject*>("moreButton"),"activated"));QTest::qWait(220);refresh->setProperty("count",0);CHECK(QMetaObject::invokeMethod(root->findChild<QObject*>("featuresMenuItem"),"activated"));QTest::qWait(250);CHECK(!root->property("moreOpen").toBool());CHECK(root->property("page").toInt()==8);CHECK(viewport->property("contentY")==menuPosition);CHECK(refresh->property("count").toInt()==1);
  // Every main pane has loading feedback and completes without binding warnings.
  for(int page=0;page<14;++page){QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,page));waitForUi(root,25);CHECK(root->property("page").toInt()==page);CHECK(!root->property("loadingError").toBool());}
  // A missing optional screen is recoverable, without trapping the app under a loading veil.
  QQmlComponent failureComponent(&engine);failureComponent.setData("import QtQuick; import \"qrc:/diceleaf-appload\"; DeferredOverlay {viewSource: \"qrc:/diceleaf-appload/MissingTestOverlay.qml\";loadingTitle: \"test\"}",QUrl());auto failure=qobject_cast<QQuickItem*>(failureComponent.create());CHECK(failure);failure->setParentItem(root);failure->setSize(root->size());failure->setProperty("coordinator",QVariant::fromValue(root));CHECK(perform(failure,"open"));CHECK(await([&](){return root->property("loadingError").toBool();}));CHECK(!failure->property("loading").toBool());root->setProperty("loadingMessage","");root->setProperty("loadingError",false);
  failure->setProperty("viewSource",QUrl("qrc:/diceleaf-appload/CoinPopup.qml"));failure->setProperty("viewProperties",QVariantMap{{"scaleUnit",1},{"game",QVariant::fromValue(game)}});CHECK(perform(failure,"open",{"GP"}));waitForUi(root);CHECK(failure->property("item").value<QObject*>());QMetaObject::invokeMethod(failure,"close");delete failure;
  QSignalSpy closed(entry,SIGNAL(close()));CHECK(QMetaObject::invokeMethod(root,"close"));CHECK(closed.count()==1);CHECK(QMetaObject::invokeMethod(entry,"unloading"));CHECK(!warnings);delete entry;
- qInfo()<<"PASS: minimal startup shell, no eager dialogs/catalog/ink, first-click labels, all 23 overlay APIs, cached reopen, guided catalog setup, valid editor host, cancellation, all panes, idle background warmup, retained tab instances without loading messages, load-error recovery, close forwarding";return 0;
+ qInfo()<<"PASS: minimal startup shell, no eager dialogs/catalog/ink, first-click labels, all 23 overlay APIs, cached reopen, guided catalog setup, valid editor host, cancellation, all panes, idle background warmup, retained tab instances without loading messages, cached Library spell/equipment loading feedback, active-nav no-op and menu-close exception, load-error recovery, close forwarding";return 0;
 }

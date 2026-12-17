@@ -8,8 +8,9 @@ Rectangle {
     property real fontSize: 29
     property bool rollFeedback: false
     property bool loading:false
+    property bool acceptsTap:true
     readonly property bool busy: rollFeedback && feedbackTimer.running
-    readonly property bool pressedFeedback: tapArea.pressed || busy
+    readonly property bool pressedFeedback: root.acceptsTap && (tapArea.pressed || busy)
     readonly property bool inverted: (dark || selected) !== pressedFeedback
     Timer { id: feedbackTimer; interval: 240 }
     signal activated()
@@ -31,10 +32,11 @@ Rectangle {
     }
     MouseArea {
         id: tapArea
-        onPressed: if(root.rollFeedback)feedbackTimer.restart()
+        onPressed: if(root.acceptsTap&&root.rollFeedback)feedbackTimer.restart()
         anchors.fill: parent
         enabled: root.enabled&&!root.loading
         onClicked: {
+            if(!root.acceptsTap)return
             var owner=root.parent
             while(owner&&typeof owner.beginButtonAction!=="function")owner=owner.parent
             if(owner)owner.beginButtonAction(root)

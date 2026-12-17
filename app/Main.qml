@@ -225,6 +225,7 @@ Rectangle {
     property string guidedSpellBucket:""
     DeferredOverlay {
         id:catalogPicker;objectName:"catalogPickerLoader";anchors.fill:parent;z:99;coordinator:app
+        deferReadyOperations:true
         viewSource:Qt.resolvedUrl("CatalogPicker.qml");loadingTitle:"library catalog"
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game,selectedIds:Qt.binding(function(){return characterCreator.draft.catalogSpells||[]})})
         Connections {target:catalogPicker.item
@@ -313,6 +314,10 @@ Rectangle {
         UiButton {visible:app.loadingError;anchors.horizontalCenter:parent.horizontalCenter;anchors.bottom:parent.bottom;anchors.bottomMargin:60*app.scaleUnit;label:"BACK";onActivated:{app.loadingMessage="";app.loadingError=false;app.requestFullRefresh()}}
     }
     function navigate(target){
+        if(page===target&&requestedPage<0&&screenLoader.isReady(target)){
+            if(moreOpen){moreOpen=false;requestFullRefresh()}
+            return
+        }
         if(!flushTypedDraft())return
         // A pending menu-opening refresh belongs to the old view, not the destination.
         refreshTimer.stop()
@@ -357,8 +362,8 @@ Rectangle {
     }
     Timer {id:backgroundPreload;objectName:"backgroundPreloadTimer";interval:800;onTriggered:screenLoader.preloadNext()}
     property int aboutReturnPage:0
-    function openAbout() { aboutReturnPage=page; navigate(12) }
-    function openOldNotes() {if(!flushTypedDraft())return;notesReturnPage=page;navigate(7)}
+    function openAbout() {if(page===12&&requestedPage<0){navigate(12);return}aboutReturnPage=page;navigate(12)}
+    function openOldNotes() {if(page===7&&requestedPage<0){navigate(7);return}if(!flushTypedDraft())return;notesReturnPage=page;navigate(7)}
     function openBackupNotes() { openOldNotes() }
     property int inkIndex: 0
     property int notesReturnPage: 0
@@ -519,6 +524,7 @@ Rectangle {
             UiButton {
                 label: modelData
                 dark: page === app.tabPages[index]
+                acceptsTap:app.page!==app.tabPages[index]||app.requestedPage>=0
                 width: (tabs.width - tabs.columnSpacing*4) / 5
                 height: 64 * scaleUnit
                 fontSize: 22 * scaleUnit
