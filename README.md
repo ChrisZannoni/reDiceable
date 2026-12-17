@@ -14,6 +14,10 @@ The compiled package needs no Qt SDK. First installs render the included SRD usi
 
 **Paper Pro beta:** [ARM64 app, setup scripts and instructions](docs/paper-pro.md). Built for Paper Pro (ferrari), software 3.29.1.0 / OS 6.0.112. Verified under ARM64 emulation; physical Paper Pro testing is still needed. Choose the Paper Pro download rather than the RM2 package above.
 
+## Import from D&D Beyond
+
+Use the [PDF-to-JSON conversion guide and LLM prompt](tools/character-import/README.md), then the validated uploader to add a new character without replacing your active save. [Download the Windows import tools ZIP](dist/reDiceable-DnDBeyond-Import-Windows.zip?raw=true). Works with reDiceable 1.7.0+ on both supported models.
+
 ## Screenshots
 
 Demonstration character, captured from the compiled app on reMarkable 2. Click an image for full size.

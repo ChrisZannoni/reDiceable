@@ -1,0 +1,267 @@
+{
+  "name": "Example Hero",
+  "className": "Fighter",
+  "classLevel": "Fighter 1",
+  "level": 1,
+  "genericCharacter": true,
+  "profileReferenceVersion": 1,
+  "species": "",
+  "background": "",
+  "backgroundDetails": {
+    "background": ""
+  },
+  "proficiencies": {
+    "weapons": "",
+    "tools": "",
+    "languages": ""
+  },
+  "armorClass": 10,
+  "initiative": 0,
+  "speed": 30,
+  "maxHP": 10,
+  "hp": 10,
+  "tempHP": 0,
+  "proficiencyBonus": 2,
+  "spellAttackBonus": 0,
+  "spellSaveDC": 0,
+  "pactLevel": 0,
+  "pactMax": 0,
+  "pactUsed": 0,
+  "abilities": [
+    {
+      "name": "STR",
+      "score": 10,
+      "modifier": 0,
+      "save": 2,
+      "saveProficient": true
+    },
+    {
+      "name": "DEX",
+      "score": 10,
+      "modifier": 0,
+      "save": 0,
+      "saveProficient": false
+    },
+    {
+      "name": "CON",
+      "score": 10,
+      "modifier": 0,
+      "save": 2,
+      "saveProficient": true
+    },
+    {
+      "name": "INT",
+      "score": 10,
+      "modifier": 0,
+      "save": 0,
+      "saveProficient": false
+    },
+    {
+      "name": "WIS",
+      "score": 10,
+      "modifier": 0,
+      "save": 0,
+      "saveProficient": false
+    },
+    {
+      "name": "CHA",
+      "score": 10,
+      "modifier": 0,
+      "save": 0,
+      "saveProficient": false
+    }
+  ],
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "DEX",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "Animal Handling",
+      "ability": "WIS",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "Arcana",
+      "ability": "INT",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "Athletics",
+      "ability": "STR",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "Deception",
+      "ability": "CHA",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "History",
+      "ability": "INT",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "Insight",
+      "ability": "WIS",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "Intimidation",
+      "ability": "CHA",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "Investigation",
+      "ability": "INT",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "Medicine",
+      "ability": "WIS",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "Nature",
+      "ability": "INT",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "Perception",
+      "ability": "WIS",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "Performance",
+      "ability": "CHA",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "Persuasion",
+      "ability": "CHA",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "Religion",
+      "ability": "INT",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "Sleight of Hand",
+      "ability": "DEX",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "Stealth",
+      "ability": "DEX",
+      "bonus": 0,
+      "proficiencyRank": 0
+    },
+    {
+      "name": "Survival",
+      "ability": "WIS",
+      "bonus": 0,
+      "proficiencyRank": 0
+    }
+  ],
+  "attacks": [],
+  "spells": [],
+  "resources": [],
+  "conditions": [
+    "Blinded",
+    "Charmed",
+    "Deafened",
+    "Exhaustion",
+    "Frightened",
+    "Grappled",
+    "Incapacitated",
+    "Invisible",
+    "Paralyzed",
+    "Petrified",
+    "Poisoned",
+    "Prone",
+    "Restrained",
+    "Stunned",
+    "Unconscious"
+  ],
+  "activeConditions": [],
+  "concentration": "",
+  "deathSuccesses": 0,
+  "deathFailures": 0,
+  "notes": "",
+  "log": "Imported character - review against your source sheet.",
+  "inventory": [],
+  "currency": {
+    "CP": 0,
+    "SP": 0,
+    "EP": 0,
+    "GP": 0,
+    "PP": 0
+  },
+  "features": [],
+  "featureDetails": {},
+  "inkPages": [
+    {
+      "title": "Session notes",
+      "strokes": []
+    }
+  ],
+  "equipmentVersion": 1,
+  "equipmentRulesVersion": 3,
+  "armorTraining": {
+    "light": false,
+    "medium": false,
+    "heavy": false,
+    "shield": false
+  },
+  "turn": {
+    "number": 1,
+    "actionUsed": false,
+    "bonusUsed": false,
+    "lightTriggered": false,
+    "lightExtraUsed": false,
+    "flameActive": false
+  },
+  "levelGuide": {
+    "selectedLevel": 2,
+    "completed": {}
+  },
+  "importFormat": "rediceable-character-v1",
+  "importSource": "Fictional example",
+  "conversionReview": [],
+  "spellcastingSettings": {
+    "ability": "NONE",
+    "className": "AUTO",
+    "attackOverride": false,
+    "dcOverride": false,
+    "attackAdjustment": 0,
+    "dcAdjustment": 0
+  },
+  "hitDice": [
+    {
+      "die": 10,
+      "total": 1,
+      "used": 0
+    }
+  ],
+  "hitDiceAutomatic": false,
+  "hitDiceNeedsReview": false,
+  "exhaustion": 0
+}
