@@ -1,0 +1,27 @@
+# Startup loading in 1.5.0
+
+reDiceable opens a small `Startup.qml` shell before asynchronously loading the main interface. Thirteen main panes are separate QML files, so unused panes do not have to compile at launch. The 23 dialogs and editors are created on first use and retained for reopening. The beta handwriting renderer remains deferred until its page is selected.
+
+Navigation and first-use dialog buttons show **LOADING…** before work begins. A full-screen loading message covers incomplete layouts. The Sheet shortcut and D20 shortcut also show loading text. Delayed opening arguments and guided spell filters are applied after the component exists. Character switching cancels pending openings. Failed optional loads show a Back button and can be retried.
+
+Main page instances are recreated when navigating, with compiled QML cached by the engine. Dialog instances are retained. Character data and saves continue to load normally; this change does not defer or replace persistence. The existing top header and navigation layout are retained.
+
+## Measured on reMarkable 2
+
+Software 3.29.2.1, Qt 6.10.3, software renderer/offscreen, generated Wizard level 3, fresh process per run, `QML_DISABLE_DISK_CACHE=1`. Three alternating runs compared the installed 1.4.5 resource bundle against 1.5.0. Each run uses a temporary character directory and never reads personal saves.
+
+| First usable content frame | 1.4.5 | 1.5.0 |
+|---|---:|---:|
+| Run 1 | 11,415 ms | 2,321 ms |
+| Run 2 | 11,406 ms | 2,324 ms |
+| Run 3 | 11,401 ms | 2,335 ms |
+| Median | 11,406 ms | 2,324 ms |
+| QML objects at first frame | 1,718 | 463 |
+
+The median improves about **80%** in this controlled comparison. This includes deferred main/page loading and the first rendered content frame, rather than timing only the small startup shell. It excludes AppLoad launch overhead and physical e-ink refresh. OS filesystem caches were not cleared. Real opening time varies with the character, launcher and device state. Paper Pro has emulated regression coverage, not a hardware timing result.
+
+## Reproduce
+
+Build `rediceable-startup-benchmark` with the target SDK. Set `REDICEABLE_RESOURCE_FILE` to the bundle under test and `REDICEABLE_ENTRY=Startup.qml` for 1.5.0; the default entry `Main.qml` tests older bundles. Run with `QT_QUICK_BACKEND=software`, `QML_DISABLE_DISK_CACHE=1` and `-platform offscreen`.
+
+`rediceable-lazy-loading-tests` verifies the real startup entry, first-tap loading labels, all deferred dialog APIs, guided catalog initialization, cached reopen, valid editor hosts, cancellation, all main panes, error recovery and close/unload forwarding. `diceleaf-typed-notes-tests` checks persistence, keyboard sizing and navigation with the deferred interface.

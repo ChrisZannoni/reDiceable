@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0 / Paper Pro beta 6
+
+- Added a lightweight startup shell that displays OPENING reDiceable while the main interface loads asynchronously.
+- Deferred 23 dialogs, editors, creation/catalog and reference views until first use, retaining their instances for fast reopening. Existing handwriting creation remains deferred.
+- Added LOADING feedback to navigation and first-use buttons, with a loading veil, queued opening arguments, cancellation on character switches and recoverable load errors. Main panes are separate files that compile and load on demand; the existing header, navigation and typed-notes keyboard fixes are retained.
+
+
 ## 1.4.5 / Paper Pro beta 5
 
 - Typed notes use a notes-only save path without recalculating character stats or emitting a global character update. Autosave waits for a two-second pause; leaving the editor still saves immediately. Undo and atomic character-file writes are retained, and write failures are reported.
@@ -24,7 +31,7 @@
 
 ## Paper Pro 1.4.1 beta 1
 
-- Added a separate ARM64 ferrari-SDK build, model-specific Windows installers, checksum-pinned aarch64 launcher downloads and Developer Mode/backup instructions. Physical Paper Pro testing is still pending; package validation uses ARM64 emulation and a 1620 × 2160 offscreen UI.
+- Added a separate ARM64 ferrari-SDK build, model-specific Windows installers, checksum-pinned aarch64 launcher downloads and Developer Mode/backup instructions. Physical Paper Pro testing is still pending; package validation uses ARM64 emulation and a 1620 Ã— 2160 offscreen UI.
 - The Paper Pro beta canvas uses calibrated Qt pen and eraser events instead of the RM2 evdev device/rotation mapping. Shared responsive UI and character format are retained.
 - Fixed easy setup OS checks to distinguish the SDK/OS version from the version displayed in tablet Settings. Existing RM2 compiled releases are unchanged.
 
@@ -67,10 +74,10 @@
 - Track single-class or custom multiclass Hit Dice pools. Short Rest healing supports automatic or physical dice and the 2024 minimum of 1 HP; Long Rest restores all spent Hit Dice.
 - Correct one-use Short Rest recoveries for Rage, Second Wind, Channel Divinity and Wild Shape; Bard level-5 Font recovery; daily Arcane / Natural Recovery and Sorcerous Restoration choices. Dawn/manual counters stay unchanged.
 - Rest preparation choices for full-list casters and Wizards, one-spell swaps for Paladins/Rangers and Wizard Memorize Spell, optional Tome replacement and Fiendish Resilience selection. Record other class/subclass choices as reminders.
-- Exhaustion level editor beside Sheet Conditions. Apply −2 per level to D20 Tests and −5 ft per level to Speed; eligible Long Rest removes one, as does Ranger 10+ Tireless on Short Rest. A recovery-blocked cause must be resolved; level 6 cannot be revived by resting.
+- Exhaustion level editor beside Sheet Conditions. Apply âˆ’2 per level to D20 Tests and âˆ’5 ft per level to Speed; eligible Long Rest removes one, as does Ranger 10+ Tireless on Short Rest. A recovery-blocked cause must be resolved; level 6 cannot be revived by resting.
 - Restore reduced maximum HP / ability scores explicitly; preserve other conditions. Prepared status survives spell editing, and eligible rituals can be cast without consuming a slot.
 
-## 1.1.0 — 2026-12-15
+## 1.1.0 â€” 2026-12-15
 
 - Guided, class-aware spell setup with cantrip/spell counts, Pact slots, Wizard books/preparation, Magic Initiate, optional Tome rituals and Mystic Arcanum.
 - Starting equipment packages and spell/inventory library pickers, with compact list + menus.

@@ -1,0 +1,154 @@
+import QtQuick
+import QtQuick.Window
+import ".."
+
+Column {
+    property var app:shell
+    property var game:app.game
+    property var c:app.c
+    property real scaleUnit:app.scaleUnit
+    property real pad:app.pad
+
+            width: parent.width
+            spacing: 12 * scaleUnit
+            UiButton {objectName:"combatHpButton";label:"HP  "+c.hp+" / "+c.maxHP+"   ·   TEMP "+c.tempHP+"   ·   EDIT";width:parent.width;height:78*scaleUnit;fontSize:34*scaleUnit;onActivated:app.overlays.hpPopup.open()}
+            Rectangle {
+                width:parent.width
+                height:238*scaleUnit
+                color:"#FFFFFF";border.color:"#151515";border.width:3
+                Column {
+                    anchors.fill:parent;anchors.margins:15*scaleUnit;spacing:12*scaleUnit
+                    Text {text:"TURN "+app.turn().number+" · ACTION ECONOMY";font.pixelSize:31*scaleUnit;font.bold:true}
+                    Text {text:"ACTION: "+(app.turn().actionUsed?"USED":"READY")+"   |   BONUS: "+(app.turn().bonusUsed?"USED":"READY")+"   |   FLAME: "+(app.turn().flameActive?"ACTIVE":"OFF");font.pixelSize:25*scaleUnit}
+                    Row {spacing:15*scaleUnit
+                        UiButton {label:"NEXT TURN";dark:true;width:300*scaleUnit;height:74*scaleUnit;onActivated:game.nextTurn()}
+                        UiButton {label:"MARK BONUS USED";enabled:!app.turn().bonusUsed;width:335*scaleUnit;height:74*scaleUnit;onActivated:game.useBonusAction("Other Bonus Action")}
+                        UiButton {objectName:"endBattleButton";label:"END BATTLE";width:290*scaleUnit;height:74*scaleUnit;onActivated:game.endBattle()}
+                    }
+                    Text {text:"Next Turn refreshes actions. End Battle resets to Turn 1. Long-duration effects remain until ended.";font.pixelSize:20*scaleUnit;width:parent.width;wrapMode:Text.WordWrap}
+                }
+            }
+            Text { text:"BONUS ACTIONS & CONTINUING MAGIC";font.bold:true;font.pixelSize:31*scaleUnit}
+            Grid {objectName:"combatTiles";width:parent.width;columns:2;columnSpacing:12*scaleUnit;rowSpacing:12*scaleUnit;
+Repeater {
+                model:app.bonusSpellEntries()
+                Rectangle {
+                    width:(parent.width-12*scaleUnit)/2;height:Math.max(190*scaleUnit,bonusActionBody.implicitHeight+18*scaleUnit)
+                    color:app.spellStatus(modelData.spell).ready?"white":"#dededb"
+                    border.width:2;border.color:"#222222"
+                    UiButton {objectName:"ruleHelp";visible:game.referencePage(modelData.spell.name,"spell")>0;label:"?";anchors.right:parent.right;anchors.top:parent.top;anchors.margins:6*scaleUnit;width:56*scaleUnit;height:56*scaleUnit;fontSize:30*scaleUnit;z:5;onActivated:app.openRule(modelData.spell.name,"spell")}
+                    Column {
+                        id:bonusActionBody
+                        width:parent.width-30*scaleUnit
+                        x:15*scaleUnit;y:9*scaleUnit;spacing:8*scaleUnit
+                        Text {objectName:"combatActionTitle";text:modelData.spell.name+" · "+app.spellStatus(modelData.spell).label;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight;width:parent.width-68*scaleUnit;font.pixelSize:26*scaleUnit;font.bold:true}
+                        Text {text:modelData.spell.duration+" · "+modelData.spell.source;elide:Text.ElideRight;width:parent.width;font.pixelSize:21*scaleUnit}
+                        UiButton {label:modelData.spell.casting==="resource"?"FREE CAST":modelData.spell.casting==="atwill"?"CAST AT WILL":(modelData.spell.casting==="manual"?"CAST · MANUAL":"CAST · PACT");enabled:app.spellStatus(modelData.spell).primaryReady;width:330*scaleUnit;height:65*scaleUnit;dark:true;onActivated:game.castSpell(modelData.index,false)}
+                    }
+                }
+            }
+}
+            Rectangle {
+                visible:!c.genericCharacter;width:parent.width;height:182*scaleUnit;color:"#F7F7F2";border.color:"#222";border.width:2
+                Column {x:15*scaleUnit;y:9*scaleUnit;spacing:10*scaleUnit
+                    Text {text:"PRODUCE FLAME · "+(app.turn().flameActive?"FLAME ACTIVE":"NOT ACTIVE");font.pixelSize:28*scaleUnit;font.bold:true}
+                    Text {text:"Cast to create light (Bonus Action); hurl within 60 ft. using a Magic Action. Duration: up to 10 min.";font.pixelSize:21*scaleUnit}
+                    Row {spacing:12*scaleUnit
+                        UiButton {label:"HURL FLAME · ACTION";width:365*scaleUnit;height:66*scaleUnit;dark:true;enabled:app.turn().flameActive&&!app.turn().actionUsed&&!c.spellcastingBlocked;rollFeedback:true;onActivated:game.hurlProduceFlame()}
+                        UiButton {label:"END FLAME";width:195*scaleUnit;height:66*scaleUnit;enabled:app.turn().flameActive;onActivated:game.endProduceFlame()}
+                    }
+                }
+            }
+            Row {visible:!c.genericCharacter; width:parent.width;spacing:10*scaleUnit
+                UiButton {label:"PACT BLADE · CONJURE";width:(parent.width-parent.spacing*2)/3;height:77*scaleUnit;enabled:!app.turn().bonusUsed;onActivated:game.useBonusAction("CONJURE PACT WEAPON")}
+                UiButton {label:"PACT BLADE · BOND";width:(parent.width-parent.spacing*2)/3;height:77*scaleUnit;enabled:!app.turn().bonusUsed;onActivated:game.useBonusAction("BOND PACT WEAPON")}
+                UiButton {label:"EXPEDITIOUS DASH";width:(parent.width-parent.spacing*2)/3;height:77*scaleUnit;enabled:!app.turn().bonusUsed&&c.concentration==="Expeditious Retreat";onActivated:game.useBonusAction("EXPEDITIOUS DASH")}
+            }
+            Text {visible:!c.genericCharacter;text:"Pact weapon actions are logged, not automatically equipped. Extra attacks require the Attack action first. Expeditious Dash requires concentration.";font.pixelSize:22*scaleUnit;width:parent.width;wrapMode:Text.WordWrap}
+            Text { text: "ATTACKS & DAMAGE"; font.bold: true; font.pixelSize: 32 * scaleUnit }
+            Text { width:parent.width; wrapMode:Text.WordWrap; font.pixelSize:22*scaleUnit;
+                   text:(c.weaponBlocked?"EQUIPPED WEAPON BLOCKED: shield + two-handed. ":"")+
+                        (c.weaponDisadvantage?"HEAVY WEAPON: DISADVANTAGE. ":"")+
+                        (c.armorCheckDisadvantage?"STR/DEX attacks at disadvantage (untrained armor).":"") }
+
+            Text { text: "Equipped weapons are managed in INVENTORY. Other attacks and cantrips remain below."; width:parent.width; wrapMode:Text.WordWrap; color:"#555"; font.pixelSize:22*scaleUnit }
+            Grid {objectName:"combatTiles";width:parent.width;columns:2;columnSpacing:12*scaleUnit;rowSpacing:12*scaleUnit;
+Repeater {
+                model: c.inventory || []
+                Item {
+                    id: combatGear
+                    property bool activeWeapon: modelData.equipSlot === "weapon" && modelData.equipped && modelData.qty > 0
+                    width: (parent.width-12*scaleUnit)/2
+                    height: activeWeapon ? Math.max(((modelData.equippedHands||[]).indexOf("off")>=0 && c.lightExtraAvailable ? 440 : 320)*scaleUnit,combatWeaponBody.implicitHeight+34*scaleUnit) : 0
+                    visible: activeWeapon
+                    Rectangle {
+                        anchors.fill: parent
+                        color: "#eeeeeb"; border.color:"#151515"; border.width:3*scaleUnit; radius:8
+                        UiButton {objectName:"ruleHelp";visible:game.referencePage(modelData.name,"item")>0;label:"?";anchors.right:parent.right;anchors.top:parent.top;anchors.margins:6*scaleUnit;width:56*scaleUnit;height:56*scaleUnit;fontSize:30*scaleUnit;z:5;onActivated:app.openRule(modelData.name,"item")}
+                        Column {
+                            id:combatWeaponBody
+                            anchors.fill:parent; anchors.margins:17*scaleUnit; spacing:12*scaleUnit
+                            Text {objectName:"combatWeaponTitle";text:"EQUIPPED "+((modelData.equippedHands||[]).join(" + ").toUpperCase())+" · "+modelData.name+"   "+app.signed(app.hitFromWeapon(modelData))+" TO HIT"+(app.weaponDisadv(modelData)?" · DISADV.":"")+(app.isWeaponBlocked(modelData)?" · BLOCKED":"");font.pixelSize:30*scaleUnit;font.bold:true;width:parent.width-68*scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}
+                            Text {text:app.mainDamage(modelData)+" "+(modelData.damageType||"")+(modelData.extraDamage?"   +   "+modelData.extraDamage+" "+(modelData.extraType||"extra"):"");font.pixelSize:26*scaleUnit;width:parent.width;elide:Text.ElideRight}
+                            Flow {width:parent.width;spacing:14*scaleUnit
+                                UiButton {label:"ROLL ATTACK";dark:true;enabled:!app.isWeaponBlocked(modelData);width:295*scaleUnit;height:67*scaleUnit;fontSize:23*scaleUnit;rollFeedback:true;onActivated:game.rollEquipmentAttack(index)}
+                                UiButton {label:"ALL DAMAGE";enabled:!app.isWeaponBlocked(modelData);width:280*scaleUnit;height:67*scaleUnit;fontSize:23*scaleUnit;rollFeedback:true;onActivated:game.rollEquipmentDamage(index,false)}
+                                UiButton {visible:!!modelData.extraDamage;label:"EXTRA ONLY";width:210*scaleUnit;height:67*scaleUnit;fontSize:21*scaleUnit;rollFeedback:true;onActivated:game.rollEquipmentDamage(index,true)}
+                                UiButton {label:"EDIT";width:125*scaleUnit;height:67*scaleUnit;fontSize:22*scaleUnit;onActivated:app.editCombatItem(index)}
+                            }
+                            Column {visible:(modelData.equippedHands||[]).indexOf("off")>=0 && c.lightExtraAvailable;spacing:5*scaleUnit
+                                Text {text:"LIGHT EXTRA · BONUS ACTION  ·  "+app.lightExtraDamage(modelData)+" "+(modelData.damageType||"")+" (ability bonus omitted unless Two-Weapon Fighting)";font.pixelSize:23*scaleUnit;width:combatGear.width-45*scaleUnit;elide:Text.ElideRight}
+                                Flow {width:parent.width;spacing:14*scaleUnit
+                                    UiButton {label:"EXTRA ATTACK";enabled:app.turn().lightTriggered&&!app.turn().bonusUsed;width:290*scaleUnit;height:60*scaleUnit;fontSize:21*scaleUnit;rollFeedback:true;onActivated:game.rollEquipmentLightAttack(index)}
+                                    UiButton {label:"EXTRA DAMAGE";enabled:app.turn().lightExtraUsed;width:290*scaleUnit;height:60*scaleUnit;fontSize:21*scaleUnit;rollFeedback:true;onActivated:game.rollEquipmentLightDamage(index)}
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+}
+            Grid {objectName:"combatTiles";width:parent.width;columns:2;columnSpacing:12*scaleUnit;rowSpacing:12*scaleUnit;
+Repeater {
+                model: c.attacks || []
+                Rectangle {
+                    width: (parent.width-12*scaleUnit)/2
+                    height: !c.genericCharacter&&modelData.name==="Produce Flame"?0:Math.max(350*scaleUnit,combatAttackBody.implicitHeight+26*scaleUnit)
+                    UiButton {objectName:"ruleHelp";visible:game.referencePage(modelData.name,"spell")>0;label:"?";anchors.right:parent.right;anchors.top:parent.top;anchors.margins:6*scaleUnit;width:56*scaleUnit;height:56*scaleUnit;fontSize:30*scaleUnit;z:5;onActivated:app.openRule(modelData.name,"spell")}
+                    visible: c.genericCharacter||modelData.name!=="Produce Flame"
+                    color: "white"
+                    border.color: "#222"
+                    border.width: 2
+                    radius: 9
+                    Column {
+                        id:combatAttackBody
+                        width:parent.width-40*scaleUnit
+                        x: 20 * scaleUnit; y: 13 * scaleUnit
+                        spacing: 11 * scaleUnit
+                        Text {objectName:"combatAttackTitle"; text: modelData.name + "    " + app.signed(modelData.hit) + " to hit"; font.bold: true; font.pixelSize: 34 * scaleUnit; width:parent.width-68*scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight }
+                        Text { text: modelData.damage + " " + modelData.type + (modelData.extraDamage ? "  ·  extra " + modelData.extraDamage : ""); font.pixelSize: 26 * scaleUnit }
+                        Flow {width:parent.width;
+                            spacing: 15 * scaleUnit
+                            UiButton { label: "ROLL ATTACK"; width: 310 * scaleUnit; height: 67 * scaleUnit; dark: true; fontSize: 24 * scaleUnit; rollFeedback:true;onActivated: game.rollAttack(index) }
+                            UiButton { label: "ROLL DAMAGE"; width: 330 * scaleUnit; height: 67 * scaleUnit; fontSize: 24 * scaleUnit; rollFeedback:true;onActivated: game.rollDamage(index) }
+                            UiButton { visible: !!modelData.extraDamage; label: "EXTRA"; width: 150 * scaleUnit; height: 67 * scaleUnit; fontSize: 22 * scaleUnit; rollFeedback:true;onActivated: game.rollExtraDamage(index) }
+                        }
+                    }
+                }
+            }
+}
+            Text { text: "DEATH SAVES"; font.bold: true; font.pixelSize: 32 * scaleUnit }
+            Row {
+                spacing: 12 * scaleUnit
+                Text { text: "Success " + c.deathSuccesses + "/3"; font.pixelSize: 31 * scaleUnit }
+                UiButton { label: "−"; width: 95 * scaleUnit; height: 80 * scaleUnit; onActivated: game.changeDeathSave(true,-1) }
+                UiButton { label: "+"; width: 95 * scaleUnit; height: 80 * scaleUnit; onActivated: game.changeDeathSave(true,1) }
+            }
+            Row {
+                spacing: 12 * scaleUnit
+                Text { text: "Failure  " + c.deathFailures + "/3"; font.pixelSize: 31 * scaleUnit }
+                UiButton { label: "−"; width: 95 * scaleUnit; height: 80 * scaleUnit; onActivated: game.changeDeathSave(false,-1) }
+                UiButton { label: "+"; width: 95 * scaleUnit; height: 80 * scaleUnit; onActivated: game.changeDeathSave(false,1) }
+            }
+            Text { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 24 * scaleUnit; text: "Rules note: damage is applied to temporary HP first. No automatic resistance, critical hit, or death-save rulings are applied." }
+        }

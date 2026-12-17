@@ -1,3 +1,4 @@
+#include "UiTestWait.h"
 #include <QGuiApplication>
 #include <QQmlEngine>
 #include <QQmlComponent>
@@ -13,7 +14,7 @@
 static QString json(QJsonObject object){return QString::fromUtf8(QJsonDocument(object).toJson(QJsonDocument::Compact));}
 int main(int argc,char **argv){
  QGuiApplication app(argc,argv);QTemporaryDir folder;qputenv("DICELEAF_DATA_DIR",folder.path().toUtf8());qputenv("DICELEAF_PEN_INPUT","/dev/null");
- QResource::registerResource("/home/root/xovi/exthome/appload/diceleaf/resources.rcc");QQmlEngine engine;bool warnings=false;
+ QResource::registerResource(qEnvironmentVariable("REDICEABLE_RESOURCE_FILE","/home/root/xovi/exthome/appload/diceleaf/resources.rcc"));QQmlEngine engine;bool warnings=false;
  QObject::connect(&engine,&QQmlEngine::warnings,&engine,[&](const QList<QQmlError>& errors){warnings=true;qWarning()<<errors;});
  QQmlComponent component(&engine,QUrl("qrc:/diceleaf-appload/Main.qml"));auto root=qobject_cast<QQuickItem *>(component.create());if(!root){qCritical()<<component.errors();return 1;}
  QQuickWindow window;window.resize(1404,1872);root->setParentItem(window.contentItem());root->setSize({1404,1872});QQmlComponent stub(&engine);stub.setData("import QtQml; QtObject { function refresh() {} }",QUrl());root->setProperty("refreshService",QVariant::fromValue(stub.create()));window.show();
@@ -24,7 +25,7 @@ int main(int argc,char **argv){
   if(name=="Fighter")fighterId=game->property("activeCharacterId").toString();
   auto guide=game->property("classLevelingGuide").toMap();if(guide["className"].toString()!=name||guide["target"].toInt()!=2)return 3;
   for(int n=1;n<=20;++n){QMetaObject::invokeMethod(game,"setGuideTargetLevel",Q_ARG(int,n));guide=game->property("classLevelingGuide").toMap();if(guide["target"].toInt()!=n||guide["steps"].toList().size()<5||guide["canFinish"].toBool())return 4;}
-  QMetaObject::invokeMethod(game,"setGuideTargetLevel",Q_ARG(int,2));QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,4));QTest::qWait(150);
+  QMetaObject::invokeMethod(game,"setGuideTargetLevel",Q_ARG(int,2));QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,4));waitForUi(root,150);
   if(!root->findChild<QObject *>("levelGuide")||!root->findChild<QObject *>("levelGuideTitle")->property("text").toString().contains(name.toUpper()))return 5;
   auto pages=root->findChild<QObject *>("mainViewport");QMetaObject::invokeMethod(pages,"rebuildPages");QVariant valid;QMetaObject::invokeMethod(pages,"validatePages",Q_RETURN_ARG(QVariant,valid));if(!valid.toBool())return 6;
   if(name=="Fighter"||name=="Bard"||name=="Warlock")window.grabWindow().save("/home/root/apps/diceleaf/leveling-"+name.toLower()+".png");

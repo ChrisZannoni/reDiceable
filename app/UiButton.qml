@@ -7,6 +7,7 @@ Rectangle {
     property bool selected: false
     property real fontSize: 29
     property bool rollFeedback: false
+    property bool loading:false
     readonly property bool busy: rollFeedback && feedbackTimer.running
     readonly property bool pressedFeedback: tapArea.pressed || busy
     readonly property bool inverted: (dark || selected) !== pressedFeedback
@@ -26,13 +27,20 @@ Rectangle {
         color: !root.enabled ? "#666666" : root.inverted ? "#FFFFFF" : "#171717"
         font.pixelSize: root.fontSize
         font.bold: true
-        text: root.busy ? "ROLLING…" : root.label
+        text: root.loading ? "LOADING…" : root.busy ? "ROLLING…" : root.label
     }
     MouseArea {
         id: tapArea
         onPressed: if(root.rollFeedback)feedbackTimer.restart()
         anchors.fill: parent
-        enabled: root.enabled
-        onClicked: { if(root.rollFeedback)feedbackTimer.restart(); root.forceActiveFocus(); Qt.inputMethod.hide(); root.activated() }
+        enabled: root.enabled&&!root.loading
+        onClicked: {
+            var owner=root.parent
+            while(owner&&typeof owner.beginButtonAction!=="function")owner=owner.parent
+            if(owner)owner.beginButtonAction(root)
+            if(root.rollFeedback)feedbackTimer.restart()
+            root.forceActiveFocus();Qt.inputMethod.hide();root.activated()
+            if(owner)owner.endButtonAction(root)
+        }
     }
 }

@@ -1,0 +1,173 @@
+import QtQuick
+import QtQuick.Window
+import ".."
+
+Column {
+    property var app:shell
+    property var game:app.game
+    property var c:app.c
+    property real scaleUnit:app.scaleUnit
+    property real pad:app.pad
+
+            id: spellRoot
+            objectName: "spellScreen"
+            property bool editOpen: false
+            property int editIndex: -1
+            function selectSpell(i) {
+                editIndex=i
+                var s=(i>=0 && i<c.spells.length)?c.spells[i]:{name:"",level:1,time:"Action",range:"",duration:"",source:"Custom",casting:c.genericCharacter?"manual":"pact",concentration:false}
+                spName.value=s.name; spLevel.value=""+s.level; spTime.value=s.time;spRange.value=s.range
+                spDuration.value=s.duration;spSource.value=s.source;spCasting.value=s.casting;spConc.selected=!!s.concentration
+                            app.overlays.editorOverlay.open(spellRoot, i<0?"New Spell":"Edit Spell")
+            }
+            width: parent.width
+            spacing: 19 * scaleUnit
+            Row {spacing:12*scaleUnit
+                Text {text:"TURN "+app.turn().number+" · BONUS: "+(app.turn().bonusUsed?"USED":"READY")+" · ACTION: "+(app.turn().actionUsed?"USED":"READY");font.pixelSize:26*scaleUnit;width:780*scaleUnit}
+                UiButton {label:"NEXT TURN";width:220*scaleUnit;height:64*scaleUnit;onActivated:game.nextTurn()}
+            }
+            Text { visible:!c.genericCharacter; text: "PACT MAGIC  ·  LEVEL " + c.pactLevel; font.bold: true; font.pixelSize: 37 * scaleUnit }
+            Text { visible:!c.genericCharacter; text: (c.pactMax-c.pactUsed) + " of " + c.pactMax + " slots remaining"; font.pixelSize: 30 * scaleUnit }
+            Row {visible:!c.genericCharacter;
+                spacing: 16 * scaleUnit
+                Repeater {
+                    model: c.pactMax || 0
+                    Rectangle {
+                        width: 74 * scaleUnit
+                        height: 74 * scaleUnit
+                        radius: width / 2
+                        border.color: "#161616"
+                        border.width: 4
+                        color: index < (c.pactMax-c.pactUsed) ? "#161616" : "white"
+                    }
+                }
+                UiButton { label: "USE SLOT"; enabled: c.pactUsed < c.pactMax; width: 290 * scaleUnit; height: 83 * scaleUnit; onActivated: game.spendPact() }
+                UiButton { label: "RESTORE"; enabled: c.pactUsed > 0; width: 280 * scaleUnit; height: 83 * scaleUnit; onActivated: game.restorePact() }
+            }
+            Row {width:parent.width;spacing:12*scaleUnit
+                Text {text:"SPELLCASTING · "+(c.spellcastingAbility||"NONE")+" · DC "+c.spellSaveDC+" · ATK "+app.signed(c.spellAttackBonus);width:parent.width-172*scaleUnit;wrapMode:Text.WordWrap;font.pixelSize:30*scaleUnit;font.bold:true}
+                UiButton {objectName:"editSpellcastingButton";label:"EDIT";width:160*scaleUnit;height:60*scaleUnit;fontSize:25*scaleUnit;onActivated:app.overlays.spellcastingPopup.open()}
+            }
+            Text {visible:!!c.genericCharacter; width:parent.width;wrapMode:Text.WordWrap;text:"Leveled spells use manual slot tracking. After casting, use the matching slot counter below.";font.pixelSize:24*scaleUnit}
+            Row {
+                spacing: 12 * scaleUnit
+                Text { text: "CONCENTRATION: " + (c.concentration || "None"); font.bold: true; font.pixelSize: 29 * scaleUnit; width: 775 * scaleUnit; elide: Text.ElideRight }
+                UiButton { label: "END"; width: 160 * scaleUnit; height: 75 * scaleUnit; onActivated: game.clearConcentration() }
+            }
+            Text { text: c.genericCharacter?"SLOT & FEATURE COUNTERS":"LIMITED FEATURES"; font.bold: true; font.pixelSize: 31 * scaleUnit }
+            Grid {
+                objectName:"limitedFeaturesGrid"
+                width:parent.width;columns:2;columnSpacing:12*scaleUnit;rowSpacing:12*scaleUnit
+                Repeater {
+                    model:c.resources||[]
+                    Rectangle {
+                        width:(parent.width-12*scaleUnit)/2;height:87*scaleUnit
+                        color:index%2===0?"#EAEAE3":"#F7F7F2";border.color:"#777777";border.width:1;radius:6*scaleUnit
+                        Row {
+                            anchors.verticalCenter:parent.verticalCenter
+                            x:12*scaleUnit;width:parent.width-24*scaleUnit;height:65*scaleUnit;spacing:10*scaleUnit
+                            Text {text:modelData.name;width:parent.width-228*scaleUnit;height:parent.height;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight;verticalAlignment:Text.AlignVCenter;font.pixelSize:27*scaleUnit}
+                            Text {text:(modelData.max-modelData.used)+"/"+modelData.max;width:96*scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:29*scaleUnit;font.bold:true}
+                            UiButton {label:"USE";enabled:modelData.used<modelData.max&&(c.genericCharacter||modelData.name!=="Magical Cunning"||c.pactUsed>0);width:112*scaleUnit;height:parent.height;fontSize:22*scaleUnit;onActivated:game.useResource(index)}
+                        }
+                    }
+                }
+            }
+            Row {width:parent.width;spacing:12*scaleUnit
+                Text {text:"SPELL LIST · AVAILABILITY";width:parent.width-356*scaleUnit;height:68*scaleUnit;verticalAlignment:Text.AlignVCenter;font.bold:true;font.pixelSize:34*scaleUnit}
+                UiButton {objectName:"spellListGuideButton";label:"SPELL GUIDE";width:260*scaleUnit;height:68*scaleUnit;fontSize:24*scaleUnit;onActivated:{app.openCatalog("spell","",true)}}
+                UiButton {objectName:"addSpellButton";label:"+";width:72*scaleUnit;height:68*scaleUnit;fontSize:40*scaleUnit;onActivated:app.overlays.addEntryPopup.open("spell",spellRoot)}
+            }
+            Text { text: "READY means the spell has resources and the required action remains. Grey spells cannot be used now; Next Turn refreshes actions, not slots. Free and Pact casts are separate."; width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 24 * scaleUnit }
+            Grid {
+                width: parent.width
+                columns: 2
+                columnSpacing: 12 * scaleUnit
+                rowSpacing: 12 * scaleUnit
+                Repeater {
+                model: c.spells || []
+                Rectangle {
+                    id: spellCard
+                    property var availability: app.spellStatus(modelData)
+                    property var spellNumbers:{var snapshot=app.c;return game.spellcastingForSpell(index)}
+                    width: (parent.width - 12 * scaleUnit) / 2
+                    height: 280 * scaleUnit
+                    color: spellCard.availability.ready ? "#FFFFFF" : "#E1E1E1"
+                    border.color: spellCard.availability.ready ? "#222222" : "#999999"
+                    border.width: 2
+                    UiButton {objectName:"ruleHelp";visible:game.referencePage(modelData.name,"spell")>0;label:"?";anchors.right:parent.right;anchors.top:parent.top;anchors.margins:6*scaleUnit;width:56*scaleUnit;height:56*scaleUnit;fontSize:30*scaleUnit;z:5;onActivated:app.openRule(modelData.name,"spell")}
+                    Column {
+                        width: spellCard.width - 36 * scaleUnit
+                        x: 18 * scaleUnit
+                        y: 10 * scaleUnit
+                        spacing: 8 * scaleUnit
+                        Text { width: parent.width-68*scaleUnit; height: 76*scaleUnit; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; text: (modelData.level===0 ? "CANTRIP" : "LVL " + modelData.level) + "   " + modelData.name + (modelData.concentration ? "  ·  C" : ""); color:spellCard.availability.ready ? "#171717" : "#606060"; font.pixelSize: 32 * scaleUnit; font.bold: true }
+                        Text { width: parent.width; elide: Text.ElideRight; text: modelData.time + "   |   " + modelData.range + "   |   " + modelData.duration; font.pixelSize: 24 * scaleUnit }
+                        Rectangle {
+                            width: parent.width
+                            height: 42 * scaleUnit
+                            color: spellCard.availability.ready ? "#171717" : "#D2D2D2"
+                            border.color: spellCard.availability.ready ? "#222222" : "#888888"
+                            Text { anchors.centerIn: parent; color:spellCard.availability.ready ? "white" : "#444444"; font.bold:true; font.pixelSize: 22 * scaleUnit; width:parent.width-12*scaleUnit;elide:Text.ElideRight;text: spellCard.availability.label+" · ATK "+app.signed(spellCard.spellNumbers.attack)+" · DC "+spellCard.spellNumbers.dc }
+                        }
+                        Row {
+                            spacing: 12 * scaleUnit
+                            UiButton {
+                                label: modelData.casting==="atwill" ? "CAST AT WILL" : modelData.casting==="resource" ? "FREE "+spellCard.availability.freeRemaining+"/"+spellCard.availability.freeMax : modelData.casting==="manual"?"CAST · MANUAL":"PACT ("+spellCard.availability.pactRemaining+")"
+                                enabled: spellCard.availability.primaryReady
+                                dark: true
+                                width: 225 * scaleUnit
+                                height: 69 * scaleUnit
+                                fontSize: 23 * scaleUnit
+                                onActivated: game.castSpell(index,false)
+                            }
+                            UiButton {
+                                visible: modelData.casting === "free-or-pact"
+                                enabled: spellCard.availability.freeReady
+                                label: "FREE "+spellCard.availability.freeRemaining+"/"+spellCard.availability.freeMax
+                                width: 225 * scaleUnit
+                                height: 69 * scaleUnit
+                                fontSize: 23 * scaleUnit
+                                onActivated: game.castSpell(index,true)
+                            }
+                            UiButton {label:"RITUAL";visible:game.canCastRitual(index);width:130*scaleUnit;height:69*scaleUnit;fontSize:22*scaleUnit;onActivated:game.castRitual(index)}
+                            UiButton {
+                                label: "EDIT"
+                                width: 100 * scaleUnit; height: 69 * scaleUnit; fontSize: 23 * scaleUnit
+                                onActivated: spellRoot.selectSpell(index)
+                            }
+                        }
+                    }
+                }
+            }
+            }
+            Text { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 24 * scaleUnit; text: "Availability reflects recorded resources and Pact slot level only, not turn timing, conditions or components. Concentration replaces the reminder; spell effects are not automated." }
+            Column {
+                parent: app.overlays.editorOverlay.host
+                width: app.overlays.editorOverlay.host.width
+                visible: spellRoot.editOpen
+                spacing: 16*scaleUnit
+            Row {width:parent.width;spacing:16*scaleUnit
+                Text {text:spellRoot.editIndex<0?"NEW SPELL":"EDIT SPELL";width:parent.width-336*scaleUnit;height:72*scaleUnit;verticalAlignment:Text.AlignVCenter;font.bold:true;font.pixelSize:33*scaleUnit}
+                UiButton {objectName:"newSpellGuideButton";label:"SPELL GUIDE";width:320*scaleUnit;height:72*scaleUnit;fontSize:26*scaleUnit;onActivated:{app.openCatalog("spell","",true)}}
+            }
+
+            EditLine { id:spName; objectName:"spellNameField"; width: parent.width; caption:"Spell name"; textScale:scaleUnit }
+            Row { spacing: 12 * scaleUnit
+                EditLine { id:spLevel; width: 185 * scaleUnit; caption:"Level (0–9)"; textScale:scaleUnit }
+                EditLine { id:spTime; width: 345 * scaleUnit; caption:"Casting time"; textScale:scaleUnit }
+                EditLine { id:spRange; width: 345 * scaleUnit; caption:"Range"; textScale:scaleUnit }
+            }
+            EditLine { id:spDuration; width: parent.width; caption:"Duration"; textScale:scaleUnit }
+            EditLine { id:spSource; width: parent.width; caption:"Source"; textScale:scaleUnit }
+            Row { spacing: 14 * scaleUnit
+                EditLine { id:spCasting; width: 570 * scaleUnit; caption:"Casting: manual / pact / atwill / free-or-pact / resource"; textScale:scaleUnit }
+                UiButton { id:spConc; property bool selectedValue:false; label:"CONCENTRATION"; selected: false; width: 315*scaleUnit; height: 78*scaleUnit; onActivated: selected=!selected }
+            }
+            Row { spacing:14 * scaleUnit
+                UiButton { label:"SAVE SPELL"; dark:true; width:310*scaleUnit; height:88*scaleUnit; onActivated:game.upsertSpell(spellRoot.editIndex,spName.value,Number(spLevel.value),spTime.value,spRange.value,spDuration.value,spSource.value,spCasting.value,spConc.selected) }
+                UiButton { label:"REMOVE SELECTED"; width:360*scaleUnit; height:88*scaleUnit; onActivated:{if(spellRoot.editIndex>=0){game.deleteSpell(spellRoot.editIndex);spellRoot.selectSpell(-1)}} }
+            }
+
+            }
+        }

@@ -1,0 +1,70 @@
+#include "UiTestWait.h"
+#include <QGuiApplication>
+#include <QQmlEngine>
+#include <QQmlComponent>
+#include <QQuickWindow>
+#include <QResource>
+#include <QTemporaryDir>
+#include <QSignalSpy>
+#include <QImage>
+#include <functional>
+#define CHECK(x) do{if(!(x)){qCritical()<<"Lazy UI check"<<__LINE__<<#x;return 1;}}while(0)
+static bool await(const std::function<bool()>&condition){QElapsedTimer timer;timer.start();while(!condition()){if(timer.elapsed()>15000)return false;QTest::qWait(10);}return true;}
+static QQuickItem*button(QQuickItem*item,const QString&label){if(item->isVisible()&&item->property("label").toString()==label)return item;for(auto child:item->childItems())if(auto found=button(child,label))return found;return nullptr;}
+static bool perform(QObject*proxy,const QString&method,const QVariantList&args={}){return proxy&&QMetaObject::invokeMethod(proxy,"perform",Q_ARG(QVariant,method),Q_ARG(QVariant,args),Q_ARG(QVariant,QVariant()));}
+int main(int argc,char**argv){
+ QGuiApplication app(argc,argv);QTemporaryDir data,notebooks,rules;CHECK(data.isValid()&&notebooks.isValid()&&rules.isValid());qputenv("DICELEAF_DATA_DIR",data.path().toUtf8());qputenv("REDICEABLE_NOTEBOOK_DIR",notebooks.path().toUtf8());qputenv("DICELEAF_PEN_INPUT","/dev/null");
+ CHECK(QResource::registerResource(qEnvironmentVariable("REDICEABLE_RESOURCE_FILE","/home/root/xovi/exthome/appload/diceleaf/resources.rcc")));
+ QImage image(1058,1394,QImage::Format_RGB32);image.fill(Qt::white);CHECK(image.save(rules.path()+"/p0001.png"));
+ QQmlEngine engine;bool warnings=false;QObject::connect(&engine,&QQmlEngine::warnings,&engine,[&](const QList<QQmlError>&errors){for(const auto&error:errors){if(error.toString().contains("MissingTestOverlay.qml"))continue;warnings=true;qWarning()<<error;}});
+ QQuickWindow window;window.resize(1404,1872);engine.setIncubationController(window.incubationController());
+ QQmlComponent component(&engine,QUrl("qrc:/diceleaf-appload/Startup.qml"));auto entry=qobject_cast<QQuickItem*>(component.create());if(!entry)qCritical()<<component.errors();CHECK(entry);CHECK(!entry->findChild<QObject*>("reDiceableMain"));CHECK(entry->findChildren<QObject*>().size()<25);
+ entry->setParentItem(window.contentItem());entry->setSize({1404,1872});window.show();auto application=entry->findChild<QObject*>("applicationLoader");CHECK(application);CHECK(await([&](){return application->property("status").toInt()==1;}));
+ auto root=qobject_cast<QQuickItem*>(application->property("item").value<QObject*>());CHECK(root);QQmlComponent stub(&engine);stub.setData("import QtQml; QtObject {function refresh(){}}",QUrl());root->setProperty("refreshService",QVariant::fromValue(stub.create()));waitForUi(root,40);window.grabWindow();
+ CHECK(root->property("page").toInt()==11);CHECK(!root->findChild<QObject*>("characterCreator"));CHECK(!root->findChild<QObject*>("catalogPicker"));CHECK(!root->findChild<QObject*>("nativeInkRenderer"));
+ auto proxy=[&](const char*name){return root->findChild<QObject*>(QString(name)+"Loader");};
+ const QList<QByteArray> names={"editorOverlay","ruleReader","armorTrainingPopup","carryPopup","hpPopup","defensePopup","savingThrowPopup","spellcastingPopup","spellItemPopup","proficiencyPopup","restWizard","exhaustionPopup","conditionsPopup","coinPopup","profileEditor","profileDetails","notebookRenameNotice","deleteCharacterDialog","addEntryPopup","catalogPicker","characterCreator","notesSetup","rollDetails"};
+ for(const auto&name:names){CHECK(proxy(name));CHECK(!proxy(name)->property("item").value<QObject*>());}
+ auto createButton=root->findChild<QQuickItem*>("newCharacterButton");CHECK(createButton);QTest::mouseClick(&window,Qt::LeftButton,{},createButton->mapToScene({createButton->width()/2,createButton->height()/2}).toPoint());CHECK(createButton->property("loading").toBool());CHECK(root->property("loadingMessage").toString().contains("CHARACTER CREATION"));waitForUi(root);
+ auto creator=proxy("characterCreator")->property("item").value<QObject*>();CHECK(creator&&creator->property("visible").toBool());CHECK(!createButton->property("loading").toBool());
+ QQmlExpression choose(qmlContext(creator),creator,"chooseClass('Wizard')");choose.evaluate();CHECK(!choose.hasError());
+ CHECK(QMetaObject::invokeMethod(creator,"guidedSpellsRequested",Q_ARG(QString,"cantrips"),Q_ARG(QString,"Wizard"),Q_ARG(int,0),Q_ARG(int,0),Q_ARG(QString,"Choose a cantrip")));waitForUi(root);
+ auto catalog=proxy("catalogPicker")->property("item").value<QObject*>();CHECK(catalog&&catalog->property("maxLevel").toInt()==0&&catalog->property("lockFilters").toBool());CHECK(catalog->property("selectionPrompt").toString()=="Choose a cantrip");
+ QMetaObject::invokeMethod(proxy("catalogPicker"),"close");QMetaObject::invokeMethod(proxy("characterCreator"),"close");
+ CHECK(perform(proxy("characterCreator"),"open"));CHECK(proxy("characterCreator")->property("item").value<QObject*>()==creator);CHECK(root->property("loadingMessage").toString().isEmpty());QMetaObject::invokeMethod(proxy("characterCreator"),"close");
+ auto game=root->property("game").value<QObject*>();CHECK(game);bool ok=false;CHECK(QMetaObject::invokeMethod(game,"createCharacter",Q_RETURN_ARG(bool,ok),Q_ARG(QString,QString("{\"name\":\"Lazy demo\",\"className\":\"Wizard\",\"level\":3}"))));CHECK(ok);waitForUi(root);CHECK(root->property("page").toInt()==0);
+ for(const auto&label:{QString("COMBAT"),QString("SPELLS"),QString("INVENTORY")}){
+  window.grabWindow();auto target=button(root,label);CHECK(target);QTest::mouseClick(&window,Qt::LeftButton,{},target->mapToScene({target->width()/2,target->height()/2}).toPoint());CHECK(target->property("loading").toBool());CHECK(root->property("loadingMessage").toString().contains(label));waitForUi(root);CHECK(!target->property("loading").toBool());
+ }
+ // An editor's visual host must remain valid before the overlay is created.
+ auto inventory=root->findChild<QObject*>("inventoryScreen");CHECK(inventory);CHECK(QMetaObject::invokeMethod(inventory,"editItem",Q_ARG(QVariant,-1)));waitForUi(root);CHECK(proxy("editorOverlay")->property("item").value<QObject*>());QMetaObject::invokeMethod(proxy("editorOverlay"),"close");
+ // Cancelling a pending first load must not instantiate it later.
+ CHECK(perform(proxy("hpPopup"),"open"));CHECK(proxy("hpPopup")->property("loading").toBool());QMetaObject::invokeMethod(proxy("hpPopup"),"close");QTest::qWait(220);CHECK(!proxy("hpPopup")->property("item").value<QObject*>());CHECK(root->property("loadingMessage").toString().isEmpty());
+ CHECK(perform(proxy("hpPopup"),"open"));CHECK(QMetaObject::invokeMethod(game,"createCharacter",Q_RETURN_ARG(bool,ok),Q_ARG(QString,QString("{\"name\":\"Second demo\",\"className\":\"Fighter\",\"level\":2}"))));CHECK(ok);waitForUi(root);CHECK(!proxy("hpPopup")->property("item").value<QObject*>());
+ CHECK(QMetaObject::invokeMethod(root,"openNotes"));CHECK(QMetaObject::invokeMethod(game,"createCharacter",Q_RETURN_ARG(bool,ok),Q_ARG(QString,QString("{\"name\":\"Third demo\",\"className\":\"Bard\",\"level\":2}"))));CHECK(ok);waitForUi(root,220);CHECK(root->property("loadingMessage").toString().isEmpty());CHECK(!proxy("notesSetup")->property("item").value<QObject*>());
+ CHECK(QMetaObject::invokeMethod(game,"addCatalogEntry",Q_RETURN_ARG(bool,ok),Q_ARG(QString,QString("magic:cloakofprotection")),Q_ARG(int,1)));CHECK(ok);
+ proxy("ruleReader")->setProperty("viewProperties",QVariantMap{{"scaleUnit",1},{"libraryDirectory",rules.path()}});
+ for(const auto&name:names){
+  const QString key=QString::fromUtf8(name);QString method="open";QVariantList args;
+  if(key=="editorOverlay"||key=="characterCreator")continue;
+  if(key=="ruleReader"){method="show";args={1,"Demo page",""};}
+  else if(key=="savingThrowPopup"||key=="spellItemPopup")args={0};
+  else if(key=="restWizard")args={false};
+  else if(key=="coinPopup")args={"GP"};
+  else if(key=="profileEditor"){method="openEditor";args={"identity","Character details",QVariantList{},-1};}
+  else if(key=="profileDetails"){method="show";args={"Demo","Example details","SRD","identity",QVariantList{},-1};}
+  else if(key=="notebookRenameNotice")args={"Lazy demo"};
+  else if(key=="deleteCharacterDialog")args={game->property("activeCharacterId"),"Lazy demo"};
+  else if(key=="addEntryPopup")args={"item",QVariant()};
+  else if(key=="catalogPicker")args={"spell","Wizard",3,false,""};
+  CHECK(perform(proxy(name),method,args));waitForUi(root);auto item=proxy(name)->property("item").value<QObject*>();CHECK(item);CHECK(item->property("visible").toBool());if(key=="savingThrowPopup")CHECK(item->property("abilityIndex").toInt()==0);QMetaObject::invokeMethod(proxy(name),"close");
+ }
+ QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,1));QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,2));waitForUi(root);CHECK(root->property("page").toInt()==2);
+ // Every main pane has loading feedback and completes without binding warnings.
+ for(int page=0;page<14;++page){QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,page));waitForUi(root,25);CHECK(root->property("page").toInt()==page);CHECK(!root->property("loadingError").toBool());}
+ // A missing optional screen is recoverable, without trapping the app under a loading veil.
+ QQmlComponent failureComponent(&engine);failureComponent.setData("import QtQuick; import \"qrc:/diceleaf-appload\"; DeferredOverlay {viewSource: \"qrc:/diceleaf-appload/MissingTestOverlay.qml\";loadingTitle: \"test\"}",QUrl());auto failure=qobject_cast<QQuickItem*>(failureComponent.create());CHECK(failure);failure->setParentItem(root);failure->setSize(root->size());failure->setProperty("coordinator",QVariant::fromValue(root));CHECK(perform(failure,"open"));CHECK(await([&](){return root->property("loadingError").toBool();}));CHECK(!failure->property("loading").toBool());root->setProperty("loadingMessage","");root->setProperty("loadingError",false);
+ failure->setProperty("viewSource",QUrl("qrc:/diceleaf-appload/CoinPopup.qml"));failure->setProperty("viewProperties",QVariantMap{{"scaleUnit",1},{"game",QVariant::fromValue(game)}});CHECK(perform(failure,"open",{"GP"}));waitForUi(root);CHECK(failure->property("item").value<QObject*>());QMetaObject::invokeMethod(failure,"close");delete failure;
+ QSignalSpy closed(entry,SIGNAL(close()));CHECK(QMetaObject::invokeMethod(root,"close"));CHECK(closed.count()==1);CHECK(QMetaObject::invokeMethod(entry,"unloading"));CHECK(!warnings);delete entry;
+ qInfo()<<"PASS: minimal startup shell, no eager dialogs/catalog/ink, first-click labels, all 23 overlay APIs, cached reopen, guided catalog setup, valid editor host, cancellation, all panes, load-error recovery, close forwarding";return 0;
+}
