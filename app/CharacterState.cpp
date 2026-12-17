@@ -60,9 +60,10 @@ CharacterState::CharacterState(QObject *parent) : QObject(parent)
     }
     m_rollSaveTimer.setSingleShot(true);
     m_rollSaveTimer.setInterval(350);
-    connect(&m_rollSaveTimer,&QTimer::timeout,this,[this](){save();});
+    connect(&m_rollSaveTimer,&QTimer::timeout,this,[this](){save(m_rollChangedCharacter);});
     m_inkSaveTimer.setSingleShot(true);
     m_currencySaveTimer.setSingleShot(true);
+    connect(this,&CharacterState::changed,this,&CharacterState::turnChanged);
     connect(this,&CharacterState::changed,this,&CharacterState::currencyChanged);
     connect(this,&CharacterState::changed,this,&CharacterState::typedNotesChanged);
     connect(this,&CharacterState::changed,this,&CharacterState::actionChanged);
@@ -910,12 +911,18 @@ bool CharacterState::saveProfileSection(const QString &section,const QString &js
     finish("Saved "+section);return true;
 }
 
-void CharacterState::recordAction(bool force)
+CharacterState::ChangeScope CharacterState::recordAction(bool force)
 {
     auto current=m_data,previous=m_actionState;
     for(const QString &key:{QString("log"),QString("lastRoll")}){current.remove(key);previous.remove(key);}
-    if(force || current!=previous){m_undoStates.append(m_actionState);while(m_undoStates.size()>3)m_undoStates.removeFirst();emit undoChanged();}
+    ChangeScope scope=ChangeScope::ActionOnly;
+    if(current!=previous){
+        current.remove("turn");previous.remove("turn");
+        scope=current==previous?ChangeScope::TurnOnly:ChangeScope::Character;
+    }
+    if(force || scope!=ChangeScope::ActionOnly){m_undoStates.append(m_actionState);while(m_undoStates.size()>3)m_undoStates.removeFirst();emit undoChanged();}
     m_actionState=m_data;
+    return scope;
 }
 void CharacterState::undoLastAction()
 {
@@ -943,10 +950,10 @@ int CharacterState::referencePage(const QString &name,const QString &kind) const
     m_referencePages.insert(cacheKey,page);return page;
 }
 
-bool CharacterState::save()
+bool CharacterState::save(bool notifyCharacters)
 {
     if(!hasCharacter())return true;
-    m_rollSaveTimer.stop();
+    m_rollSaveTimer.stop();m_rollChangedCharacter=false;
     const QString id=activeCharacterId();
     if(QUuid(id).isNull())return characterFailure("Character has no valid identifier.");
     const QString folder=QFileInfo(m_path).absolutePath()+"/characters";
@@ -956,7 +963,8 @@ bool CharacterState::save()
     if(!archive.open(QIODevice::WriteOnly)||archive.write(bytes)!=bytes.size()||!archive.commit())return characterFailure("Could not save this character. Please check available storage.");
     QSaveFile file(m_path);
     if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size()||!file.commit())return characterFailure("Could not save the active character.");
-    m_characterError.clear();emit charactersChanged();return true;
+    const bool hadError=!m_characterError.isEmpty();
+    m_characterError.clear();if(notifyCharacters||hadError)emit charactersChanged();return true;
 }
 
 void CharacterState::finish(const QString &message, const QJsonObject &roll)
@@ -965,10 +973,13 @@ void CharacterState::finish(const QString &message, const QJsonObject &roll)
     if (!message.isEmpty()) m_data["log"] = message;
     if (roll.isEmpty()) m_data.remove("lastRoll"); else m_data["lastRoll"] = roll;
     m_rollDice = QJsonArray();
-    recordAction(!roll.isEmpty());
-    // Publish dice immediately; batch persistence after the result and clearing refresh can render.
-    if (roll.isEmpty()) save(); else m_rollSaveTimer.start();
-    emit changed();
+    const auto scope=recordAction(!roll.isEmpty());
+    // A dice result does not invalidate every retained character screen. Actions
+    // that spend resources publish character data; turn-only rolls update turn consumers.
+    if (roll.isEmpty()) save();
+    else {m_rollChangedCharacter=m_rollChangedCharacter||scope==ChangeScope::Character;m_rollSaveTimer.start();}
+    if(roll.isEmpty()||scope==ChangeScope::Character)emit changed();
+    else {if(scope==ChangeScope::TurnOnly)emit turnChanged();emit actionChanged();}
 }
 
 void CharacterState::finishRoll(const QString &message, int total, int kept, const QString &label, int secondary)

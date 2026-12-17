@@ -12,6 +12,7 @@ class CharacterState : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QVariantMap character READ character NOTIFY changed)
+    Q_PROPERTY(QVariantMap turn READ turn NOTIFY turnChanged)
     Q_PROPERTY(QVariantMap spellcasting READ spellcasting NOTIFY changed)
     Q_PROPERTY(QVariantMap defenses READ defenses NOTIFY changed)
     Q_PROPERTY(QVariantMap restSession READ restSession NOTIFY restChanged)
@@ -64,6 +65,7 @@ public:
     Q_INVOKABLE bool legacyNativeNotebookExists() const;
     Q_INVOKABLE bool openNativeNotes(bool legacy = false);
     QVariantMap character() const { return m_data.toVariantMap(); }
+    QVariantMap turn() const { return m_data.value("turn").toObject().toVariantMap(); }
     QString savePath() const;
     QVariantList library() const { return m_library.toVariantList(); }
     QString libraryPageDirectory() const;
@@ -175,6 +177,7 @@ public:
     Q_INVOKABLE bool importFromFile();
     Q_INVOKABLE bool exportToFile();
 signals:
+    void turnChanged();
     void typedNotesChanged();
     void settingsChanged();
     void restChanged();
@@ -190,6 +193,7 @@ private:
     QTimer m_inkSaveTimer;
     QTimer m_currencySaveTimer;
     QTimer m_rollSaveTimer;
+    bool m_rollChangedCharacter = false;
     bool m_inkPending = false;
     QJsonObject m_data;
     QJsonObject m_preferences;
@@ -197,7 +201,8 @@ private:
     QJsonObject m_actionState;
     QList<QJsonObject> m_undoStates;
     mutable QHash<QString,int> m_referencePages;
-    void recordAction(bool force = false);
+    enum class ChangeScope { ActionOnly, TurnOnly, Character };
+    ChangeScope recordAction(bool force = false);
     QJsonArray m_library;
     QJsonObject m_itemCosts;
     QJsonObject m_featureCatalog;
@@ -229,7 +234,7 @@ private:
     bool restFailure(const QString &error);
     QString m_characterError;
     QString m_path;
-    bool save();
+    bool save(bool notifyCharacters = true);
     bool activateCharacter(const QJsonObject &data);
     bool characterFailure(const QString &message);
     QString nativeNotebookId(const QString &title) const;

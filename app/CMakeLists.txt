@@ -67,3 +67,9 @@ if(REDICEABLE_PAPER_PRO)
     add_executable(rediceable-paperpro-input-tests paperpro-input-tests.cpp)
     target_link_libraries(rediceable-paperpro-input-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)
 endif()
+
+add_executable(rediceable-roll-benchmark roll-benchmark.cpp)
+target_link_libraries(rediceable-roll-benchmark PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)
+
+add_executable(rediceable-roll-tests roll-tests.cpp)
+target_link_libraries(rediceable-roll-tests PRIVATE diceleafnative Qt6::Quick Qt6::Qml Qt6::Test)

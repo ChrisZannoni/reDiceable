@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.2 / Paper Pro beta 8
+
+- Ordinary dice, ability, skill, initiative and saving throws update the action pane without rebuilding all cached character screens. Combat rolls update turn-dependent controls separately; other character changes retain full updates.
+- Keep fresh on-demand randomness, three-action Undo and deferred atomic saves; skip unchanged character-card updates after pure rolls. Ghost clearing listens to every action notification, including identical rerolls.
+- Shorten the saving-throw feedback delay to one frame before rolling. Add isolated roll timing and notification/persistence regression checks.
+
 ## 1.5.1 / Paper Pro beta 7
 
 - Retain main-page instances and preload the remaining tabs one at a time while idle. Ready tabs switch immediately without a loading veil; unfinished screens retain loading feedback.

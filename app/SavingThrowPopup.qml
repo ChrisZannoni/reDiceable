@@ -12,7 +12,7 @@ Item {
  signal refreshRequested()
  function open(index){abilityIndex=index;kind=0;mode=0;visible=true;Qt.inputMethod.hide();refreshRequested()}
  function close(){rollDelay.stop();visible=false;refreshRequested()}
- Timer {id:rollDelay;interval:180;onTriggered:{if(root.death)root.game.rollDeathSavingThrow(root.mode);else root.game.rollSavingThrow(root.abilityIndex,root.mode,root.kind);root.close()}}
+ Timer {id:rollDelay;interval:32;onTriggered:{if(root.death)root.game.rollDeathSavingThrow(root.mode);else root.game.rollSavingThrow(root.abilityIndex,root.mode,root.kind);root.close()}}
  MouseArea {anchors.fill:parent;onClicked:root.close()}
  Rectangle {anchors.centerIn:parent;width:1140*root.scaleUnit;height:body.implicitHeight+48*root.scaleUnit;color:"#F7F7F2";radius:12*root.scaleUnit;border.width:3
   MouseArea {anchors.fill:parent}

@@ -31,8 +31,8 @@ Rectangle {
             clearLoadingButton();loadingOwner=null;loadingMessage="";loadingError=false
             defensePopup.close();savingThrowPopup.close();spellcastingPopup.close();spellItemPopup.close();proficiencyPopup.close();restWizard.close();exhaustionPopup.close();app.pendingInventoryEdit=-1;app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();catalogPicker.close();addEntryPopup.close();app.inkIndex=0;app.navigate(game.hasCharacter?0:11)
         }
-        function onChanged() {
-            var roll=game.character.lastRoll
+        function onActionChanged() {
+            var roll=game.lastAction.roll
             if(roll && roll.dice && roll.dice.length) app.requestFullRefresh()
         }
     }
@@ -401,7 +401,7 @@ Rectangle {
     function isBonusSpell(s) {return (String(s.time||"").toLowerCase().indexOf("bonus")>=0 || String(s.time||"").toLowerCase()==="1ba" || String(s.time||"").toLowerCase()==="ba")}
     function spellTiming(s) {var t=String(s.time||"").toLowerCase();return (t.indexOf("bonus")>=0||t==="1ba"||t==="ba")?"bonus":t.indexOf("reaction")>=0?"reaction":t.indexOf("action")>=0?"action":"other"}
     function bonusSpellEntries(){var out=[],sp=c.spells||[];for(var i=0;i<sp.length;i++)if(isBonusSpell(sp[i]))out.push({spell:sp[i],index:i});return out}
-    function turn() {return c.turn||{number:1,bonusUsed:false,actionUsed:false,lightTriggered:false,lightExtraUsed:false,flameActive:false}}
+    function turn() {var state=game.turn;return state&&state.number!==undefined?state:{number:1,bonusUsed:false,actionUsed:false,lightTriggered:false,lightExtraUsed:false,flameActive:false}}
     function inConditions(n) { return c.activeConditions && c.activeConditions.indexOf(n) >= 0 }
     function freeSpellResource(s) {
         var mode = s.casting || "pact";

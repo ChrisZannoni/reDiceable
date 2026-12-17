@@ -19,7 +19,7 @@ Column {
                 Column {
                     anchors.fill:parent;anchors.margins:15*scaleUnit;spacing:12*scaleUnit
                     Text {text:"TURN "+app.turn().number+" · ACTION ECONOMY";font.pixelSize:31*scaleUnit;font.bold:true}
-                    Text {text:"ACTION: "+(app.turn().actionUsed?"USED":"READY")+"   |   BONUS: "+(app.turn().bonusUsed?"USED":"READY")+"   |   FLAME: "+(app.turn().flameActive?"ACTIVE":"OFF");font.pixelSize:25*scaleUnit}
+                    Text {objectName:"combatTurnStatus";text:"ACTION: "+(app.turn().actionUsed?"USED":"READY")+"   |   BONUS: "+(app.turn().bonusUsed?"USED":"READY")+"   |   FLAME: "+(app.turn().flameActive?"ACTIVE":"OFF");font.pixelSize:25*scaleUnit}
                     Row {spacing:15*scaleUnit
                         UiButton {label:"NEXT TURN";dark:true;width:300*scaleUnit;height:74*scaleUnit;onActivated:game.nextTurn()}
                         UiButton {label:"MARK BONUS USED";enabled:!app.turn().bonusUsed;width:335*scaleUnit;height:74*scaleUnit;onActivated:game.useBonusAction("Other Bonus Action")}
