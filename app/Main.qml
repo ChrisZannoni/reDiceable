@@ -289,6 +289,7 @@ Rectangle {
     function endButtonAction(button){if(actionButton===button)actionButton=null}
     function clearLoadingButton(){try{if(loadingButton)loadingButton.loading=false}catch(error){}loadingButton=null}
     function beginLoading(owner,title){
+        refreshTimer.stop()
         var origin=actionButton||loadingButton
         clearLoadingButton();loadingOwner=owner;loadingMessage="LOADING "+title.toUpperCase()+"…";loadingError=false
         if(origin){loadingButton=origin;try{loadingButton.loading=true}catch(error){loadingButton=null}}
@@ -313,12 +314,14 @@ Rectangle {
     }
     function navigate(target){
         if(!flushTypedDraft())return
+        // A pending menu-opening refresh belongs to the old view, not the destination.
+        refreshTimer.stop()
         if(loadingOwner&&loadingOwner!==screenLoader&&typeof loadingOwner.close==="function")loadingOwner.close()
         moreOpen=false;dismissKeyboard()
         if(screenLoader.isReady(target)){
             navigationDelay.stop();pageSettleDelay.stop();requestedPage=-1
             if(loadingOwner===screenLoader)finishLoading(screenLoader)
-            page=target;scroller.contentY=0;pageReady();return
+            page=target;scroller.contentY=0;pageReady();requestFullRefresh();return
         }
         navigationDelay.stop();pageSettleDelay.stop();requestedPage=target;beginLoading(screenLoader,pageTitle(target))
         navigationDelay.interval=visitedPages[target]?0:160;navigationDelay.restart()
@@ -473,6 +476,13 @@ Rectangle {
             Canvas {
                 id: diceFace
                 anchors.fill:parent
+                // Async startup can create this canvas before it has a visible surface.
+                function repaintWhenReady(){if(available&&visible&&width>0&&height>0)requestPaint()}
+                onAvailableChanged:repaintWhenReady()
+                onVisibleChanged:repaintWhenReady()
+                onWidthChanged:repaintWhenReady()
+                onHeightChanged:repaintWhenReady()
+                Component.onCompleted:Qt.callLater(repaintWhenReady)
                 onPaint: {
                     var c=getContext("2d"),w=width,h=height
                     c.clearRect(0,0,w,h);c.strokeStyle="#171717";c.fillStyle=app.page===6?"#171717":"#FFFFFF";c.lineWidth=3*app.scaleUnit

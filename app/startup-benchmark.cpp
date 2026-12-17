@@ -1,3 +1,4 @@
+#include "UiTestWait.h"
 #include <QGuiApplication>
 #include <QQmlEngine>
 #include <QQmlComponent>
@@ -21,7 +22,7 @@ int main(int argc,char**argv){
  QQmlEngine engine;bool warnings=false;QObject::connect(&engine,&QQmlEngine::warnings,&engine,[&](const QList<QQmlError>&e){warnings=true;qWarning()<<e;});
  QElapsedTimer total;total.start();QElapsedTimer timer;timer.start();QQmlComponent component(&engine,QUrl("qrc:/diceleaf-appload/"+qEnvironmentVariable("REDICEABLE_ENTRY","Main.qml")));const auto compile=timer.elapsed();timer.restart();auto root=qobject_cast<QQuickItem*>(component.create());if(!root)qCritical()<<component.errors();CHECK(root);const auto create=timer.elapsed();
  QQuickWindow window;window.resize(1404,1872);root->setParentItem(window.contentItem());root->setSize({1404,1872});
- QQmlComponent stub(&engine);stub.setData("import QtQml; QtObject {function refresh(){}}",QUrl());auto refreshStub=stub.create();refreshStub->setParent(&engine);root->setProperty("refreshService",QVariant::fromValue(refreshStub));window.show();QElapsedTimer ready;ready.start();
+ QQmlComponent stub(&engine);stub.setData("import QtQml; QtObject {property int count:0;function refresh(){count++}}",QUrl());auto refreshStub=stub.create();refreshStub->setParent(&engine);root->setProperty("refreshService",QVariant::fromValue(refreshStub));window.show();QElapsedTimer ready;ready.start();
  while(ready.elapsed()<15000){
   auto application=root->findChild<QObject*>("applicationLoader");auto main=application?application->property("item").value<QObject*>():root;
   if(main)main->setProperty("refreshService",QVariant::fromValue(refreshStub));
@@ -29,7 +30,28 @@ int main(int argc,char**argv){
   if((!application||application->property("status").toInt()==1)&&main&&(!screen||screen->property("status").toInt()==1)&&main->property("loadingMessage").toString().isEmpty())break;
   QTest::qWait(10);
  }
- CHECK(ready.elapsed()<15000);window.grabWindow();const auto firstFrame=total.elapsed();
- qInfo()<<"STARTUP compile_ms"<<compile<<"create_ms"<<create<<"first_content_frame_ms"<<firstFrame<<"objects"<<root->findChildren<QObject*>().size()<<"creator_present"<<(root->findChild<QObject*>("characterCreator")!=nullptr)<<"catalog_present"<<(root->findChild<QObject*>("catalogPicker")!=nullptr);
+ CHECK(ready.elapsed()<15000);auto frame=window.grabWindow();const auto firstFrame=total.elapsed();const auto firstObjects=root->findChildren<QObject*>().size();const bool firstCreator=root->findChild<QObject*>("characterCreator")!=nullptr,firstCatalog=root->findChild<QObject*>("catalogPicker")!=nullptr;
+ auto icon=root->findChild<QQuickItem*>("diceShortcut");CHECK(icon&&icon->isVisible());auto origin=icon->mapToScene({0,0});int outlinePixels=0;
+ for(int y=0;y<int(icon->height());y++)for(int x=0;x<int(icon->width());x++){
+  if(x>icon->width()*.30&&x<icon->width()*.70&&y>icon->height()*.20&&y<icon->height()*.80)continue;
+  if(qGray(frame.pixel(qBound(0,int(origin.x())+x,frame.width()-1),qBound(0,int(origin.y())+y,frame.height()-1)))<80)outlinePixels++;
+ }
+ CHECK(outlinePixels>150);qInfo()<<"D20 first-frame outline pixels"<<outlinePixels;
+ auto screenshot=qEnvironmentVariable("REDICEABLE_STARTUP_SCREENSHOT");if(!screenshot.isEmpty())CHECK(frame.save(screenshot));
+ auto application=root->findChild<QObject*>("applicationLoader");auto main=qobject_cast<QQuickItem*>(application?application->property("item").value<QObject*>():root);CHECK(main);
+ CHECK(QMetaObject::invokeMethod(main,"navigate",Q_ARG(QVariant,1)));waitForUi(main,100);QTest::qWait(300);refreshStub->setProperty("count",0);
+ CHECK(QMetaObject::invokeMethod(main,"navigate",Q_ARG(QVariant,0)));waitForUi(main,100);QTest::qWait(300);CHECK(refreshStub->property("count").toInt()==1);
+ auto viewport=main->findChild<QObject*>("mainViewport");CHECK(viewport);
+ for(int i=0;i<2;i++){CHECK(QMetaObject::invokeMethod(viewport,"rebuildPages"));QTest::qWait(220);}
+ CHECK(refreshStub->property("count").toInt()==1);qInfo()<<"PASS: Sheet opens with one clearing refresh; later layout rebuilds do not repeat it";
+ const QList<QPair<int,QString>> destinations={{8,"featuresMenuItem"},{9,"trainingMenuItem"},{10,"backgroundMenuItem"},{4,"levelUpMenuItem"},{5,"libraryMenuItem"},{13,"typedNotesMenuItem"},{11,"charactersMenuItem"},{12,"aboutMenuItem"},{7,"oldNotesMenuItem"}};
+ for(const auto&destination:destinations){
+  CHECK(QMetaObject::invokeMethod(main,"navigate",Q_ARG(QVariant,0)));waitForUi(main,100);QTest::qWait(250);refreshStub->setProperty("count",0);
+  CHECK(QMetaObject::invokeMethod(main->findChild<QObject*>("moreButton"),"activated"));
+  CHECK(QMetaObject::invokeMethod(main->findChild<QObject*>(destination.second),"activated"));waitForUi(main,100);QTest::qWait(300);
+  CHECK(main->property("page").toInt()==destination.first);if(refreshStub->property("count").toInt()!=1)qWarning()<<"Menu refresh count"<<destination.second<<refreshStub->property("count");CHECK(refreshStub->property("count").toInt()==1);
+ }
+ qInfo()<<"PASS: nine ellipsis destinations have one clearing refresh, without a separate menu-close clear";
+ qInfo()<<"STARTUP compile_ms"<<compile<<"create_ms"<<create<<"first_content_frame_ms"<<firstFrame<<"objects"<<firstObjects<<"creator_present"<<firstCreator<<"catalog_present"<<firstCatalog;
  CHECK(!warnings);delete root;return 0;
 }

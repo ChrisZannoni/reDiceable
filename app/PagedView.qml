@@ -13,7 +13,8 @@ Rectangle {
     property alias flickableDirection: viewport.flickableDirection
     property alias boundsBehavior: viewport.boundsBehavior
     signal pageTurned()
-    onContentYChanged: { if(contentY===0) sheetIndex=0; repaintPaper=!repaintPaper; pageTurned() }
+    property bool rebuildingPages:false
+    onContentYChanged: { if(contentY===0) sheetIndex=0; if(!rebuildingPages){repaintPaper=!repaintPaper;pageTurned()} }
     onContentXChanged: pageTurned()
     property bool showControls: true
     property real controlHeight: showControls ? Math.max(52, Math.min(78, width * 0.065)) : 0
@@ -39,6 +40,7 @@ Rectangle {
         }
     }
     function rebuildPages() {
+        rebuildingPages=true
         var blocks = [], rows = [], result = []
         collectBlocks(pageContent, blocks)
         blocks.sort(function(a,b){return a.top-b.top})
@@ -70,8 +72,9 @@ Rectangle {
         sheets=result
         sheetIndex=Math.min(sheetIndex,result.length-1)
         contentY=sheets[sheetIndex].start
-        repaintPaper=!repaintPaper
-        pageTurned()
+        // Layout can rebuild repeatedly after a tab opens. It is not a user page
+        // turn and must not schedule another clearing flash or background repaint.
+        rebuildingPages=false
     }
     function validatePages() {
         var blocks=[]

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.3 / Paper Pro beta 9
+
+- Repaint the quick-roll D20 canvas when its surface becomes available, visible or resized, so the outline appears on first open after asynchronous startup.
+- Avoid extra Sheet clearing flashes by keeping pagination layout rebuilds separate from actual page turns. Cancel pending old-view/menu refreshes when opening a destination.
+- Check the icon outline in the first rendered startup frame and verify one clearing refresh when returning to Sheet, using an isolated sample character.
+
 ## 1.5.2 / Paper Pro beta 8
 
 - Ordinary dice, ability, skill, initiative and saving throws update the action pane without rebuilding all cached character screens. Combat rolls update turn-dependent controls separately; other character changes retain full updates.
