@@ -57,6 +57,8 @@ target_link_libraries(diceleaf-defense-tests PRIVATE diceleafnative Qt6::Quick Q
 
 add_executable(rediceable-screenshots screenshots.cpp)
 target_link_libraries(rediceable-screenshots PRIVATE diceleafnative Qt6::Quick Qt6::Qml Qt6::Test)
+add_executable(rediceable-typed-notes-benchmark typed-notes-benchmark.cpp)
+target_link_libraries(rediceable-typed-notes-benchmark PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)
 if(REDICEABLE_PAPER_PRO)
     add_executable(rediceable-paperpro-input-tests paperpro-input-tests.cpp)
     target_link_libraries(rediceable-paperpro-input-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)

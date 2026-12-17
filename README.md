@@ -2,9 +2,9 @@
 
 An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a compact interface designed for an e-ink screen.
 
-**Version:** 1.4.4
+**Version:** 1.4.5
 
-**Compiled app:** [reDiceable 1.4.4 ZIP](dist/reDiceable-1.4.4.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
+**Compiled app:** [reDiceable 1.4.5 ZIP](dist/reDiceable-1.4.5.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
 
 The compiled package needs no Qt SDK. First installs render the included SRD using Python/PyMuPDF; upgrades can reuse library images. See INSTALL.md for the tested model/firmware and existing Xovi/AppLoad prerequisites.
 
@@ -108,6 +108,7 @@ The build provides:
 - `diceleaf-typed-notes-tests`: legacy text migration, Sheet Edit, autosave, titled pages, long-note pagination, navigation preferences, character isolation, case-insensitive notebook matching and notebook ID ownership.
 - `diceleaf-character-tests`: empty first-run startup, notebook setup/detection, creation validation and class guidance, character switching, independent data and Undo, restart persistence, standalone Characters header, About navigation, and Beta in-app notes separation.
 - `diceleaf-input-tests`: legacy pen input and paginated navigation checks.
+- `rediceable-typed-notes-benchmark`: isolated input/render/save timings with sample notes; see [measured typing performance](docs/typing-performance.md).
 - `diceleaf-appload-probe`: a load check against the installed app and current active character.
 
 The UI test programs expect the app resource/native plugin to be installed at the paths above. The first two use temporary character directories; the probe reads the active character. Run with `QT_QUICK_BACKEND=software ... -platform offscreen` for headless checks. Physical e-ink refresh and pen feel still require tablet testing.
@@ -173,7 +174,7 @@ Class slot/Pact counters and Magic Initiate uses remain manually tracked. Mystic
 
 `diceleaf-spell-setup-tests` checks guided navigation, class/level/ritual filters, separate grant counts, Pact and Magic Initiate counters, spellbook preparation, duplicate linking, all Arcanum levels, draft isolation and step pagination across classes and starting levels.
 
-## Version 1.4.4 interface and distribution
+## Version 1.4.5 interface and distribution
 
 Character creation keeps Back/Next at the top, above the keyboard. Character cards show Switching before the saved character opens. Library navigation/pages show Opening while loading. Saving a changed character name displays the expected native notebook name; existing document-ID bindings continue to work. Character identity editing has no unnecessary Prev/Next controls. Combat names wrap to two lines, the HP dialog includes +10 HP, and the skill heading says Tap to Roll.
 

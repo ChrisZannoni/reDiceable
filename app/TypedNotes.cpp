@@ -27,8 +27,16 @@ bool CharacterState::saveTypedPage(const QString &id,const QString &title,const 
     auto pages=m_data.value("typedNotesPages").toArray();
     for(int i=0;i<pages.size();++i){auto page=pages[i].toObject();if(page.value("id").toString()!=id)continue;
         if(page.value("title").toString()==title&&page.value("text").toString()==text)return true;
+        const auto previous=m_data;
         page["title"]=title;page["text"]=text;pages[i]=page;m_data["typedNotesPages"]=pages;
-        if(i==0)m_data["notes"]=text;finish("Saved typed notes: "+(title.isEmpty()?QString("Untitled"):title));return true;
+        if(i==0)m_data["notes"]=text;
+        // Notes do not alter armor, proficiency, spells, recovery or currency.
+        // Persist and notify only the consumers that actually depend on this edit.
+        m_data["log"]="Saved typed notes: "+(title.isEmpty()?QString("Untitled"):title);
+        m_data.remove("lastRoll");
+        if(!save()){m_data=previous;return false;}
+        m_rollDice=QJsonArray();recordAction();
+        emit typedNotesChanged();emit actionChanged();return true;
     }
     finish("This typed page is no longer available. Choose another page.");return false;
 }

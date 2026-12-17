@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.5 / Paper Pro beta 5
+
+- Typed notes use a notes-only save path without recalculating character stats or emitting a global character update. Autosave waits for a two-second pause; leaving the editor still saves immediately. Undo and atomic character-file writes are retained, and write failures are reported.
+- Plain-text native rendering, a steady cursor and cursor-follow updates only when changing text sections reduce editor work. Added an isolated on-device typing benchmark.
+
+
 ## 1.4.4 / Paper Pro beta 4
 
 - Fixed the typed notes editor collapsing when the keyboard reports local coordinates. Keyboard overlap now uses its height and accounts for a resized app window only once. Added coverage for overlay, zero-origin and resized keyboard layouts, focus retention and restored editor size.

@@ -29,12 +29,12 @@ Item {
     width:parent.width;height:viewportHeight;implicitHeight:height
     function findPage(id){for(var i=0;i<pages.length;i++)if(pages[i].id===id)return i;return Math.min(pageIndex,Math.max(0,pages.length-1))}
     function loadPage(index){autosave.stop();loading=true;pageIndex=Math.max(0,Math.min(pages.length-1,index));var p=pages[pageIndex]||({id:"",title:"",text:""});loadedId=p.id;titleInput.text=p.title||"";bodyInput.text=p.text||"";dirty=false;loading=false;error="";editorPages.contentY=0}
-    function saveDraft(){autosave.stop();if(!dirty||!loadedId.length)return true;var ok=game.saveTypedPage(loadedId,titleInput.text,bodyInput.text);if(ok){dirty=false;error=""}else error=game.lastAction.message||"Could not save this page.";return ok}
-    function ensureCursorVisible(){if(loading||!bodyInput.activeFocus)return;var y=bodyInput.cursorRectangle.y;editorPages.contentY=Math.floor(y/editorPages.pageStep)*editorPages.pageStep}
+    function saveDraft(){autosave.stop();if(!dirty||!loadedId.length)return true;var ok=game.saveTypedPage(loadedId,titleInput.text,bodyInput.text);if(ok){dirty=false;error=""}else error=game.characterError||game.lastAction.message||"Could not save this page.";return ok}
+    function ensureCursorVisible(){if(loading||!bodyInput.activeFocus)return;var y=bodyInput.cursorRectangle.y;var next=Math.floor(y/editorPages.pageStep)*editorPages.pageStep;if(Math.abs(editorPages.contentY-next)>0.5)editorPages.contentY=next}
     function editChanged(){if(loading)return;dirty=true;autosave.restart()}
     function turnPage(delta){if(!saveDraft())return;Qt.inputMethod.hide();root.forceActiveFocus();loadPage(pageIndex+delta);refreshRequested()}
     function addPage(){if(!saveDraft())return;loading=true;var id=game.addTypedPage();loading=false;if(id.length){loadPage(findPage(id));refreshRequested()}}
-    Timer {id:autosave;interval:700;onTriggered:root.saveDraft()}
+    Timer {id:autosave;interval:2000;onTriggered:root.saveDraft()}
     Connections {target:root.game;function onTypedNotesChanged(){if(!root.loading&&!root.dirty&&!bodyInput.activeFocus&&!titleInput.activeFocus)root.loadPage(root.findPage(root.loadedId))}}
     Component.onCompleted:{rememberWindowHeight();loadPage(0)}
     Column {
@@ -54,7 +54,7 @@ Item {
         }
         Row {width:parent.width;spacing:10*root.scaleUnit
             Rectangle {width:parent.width-130*root.scaleUnit;height:56*root.scaleUnit;color:"white";border.width:2;border.color:"#222";radius:6*root.scaleUnit
-                TextInput {id:titleInput;objectName:"typedPageTitle";anchors.fill:parent;anchors.margins:10*root.scaleUnit;font.pixelSize:29*root.scaleUnit;clip:true;selectByMouse:true;onTextChanged:root.editChanged();onEditingFinished:if(!root.loading)root.saveDraft()}
+                TextInput {id:titleInput;renderType:Text.NativeRendering;objectName:"typedPageTitle";anchors.fill:parent;anchors.margins:10*root.scaleUnit;font.pixelSize:29*root.scaleUnit;clip:true;selectByMouse:true;onTextChanged:root.editChanged();onEditingFinished:if(!root.loading)root.saveDraft()}
             }
             UiButton {objectName:"saveTypedNotes";label:"SAVE";width:120*root.scaleUnit;height:56*root.scaleUnit;fontSize:24*root.scaleUnit;onActivated:{root.saveDraft();Qt.inputMethod.hide();root.forceActiveFocus()}}
         }
@@ -67,7 +67,7 @@ Item {
         Item {
             id:editorPages;objectName:"typedTextViewport";anchors.fill:parent;anchors.margins:12*root.scaleUnit
             property alias contentY:viewport.contentY
-            readonly property real contentHeight:bodyInput.paintedHeight+24*root.scaleUnit
+            readonly property real contentHeight:bodyInput.contentHeight+24*root.scaleUnit
             readonly property real availableHeight:viewport.height
             readonly property real lineHeight:Math.max(1,bodyInput.cursorRectangle.height)
             readonly property real pageStep:Math.max(lineHeight,Math.floor(availableHeight/lineHeight)*lineHeight)
@@ -82,7 +82,7 @@ Item {
                 height:parent.height-(editorPages.needsControls?52*root.scaleUnit:0)
                 clip:true;interactive:false;boundsBehavior:Flickable.StopAtBounds
                 contentWidth:width;contentHeight:Math.max(height,editorPages.contentHeight)
-                TextEdit {id:bodyInput;objectName:"typedPageBody";width:viewport.width;wrapMode:TextEdit.Wrap;selectByMouse:true;color:"#171717";font.pixelSize:31*root.scaleUnit;onTextChanged:root.editChanged();onCursorRectangleChanged:Qt.callLater(root.ensureCursorVisible);onActiveFocusChanged:if(!activeFocus&&!root.loading)root.saveDraft()}
+                TextEdit {id:bodyInput;textFormat:TextEdit.PlainText;renderType:TextEdit.NativeRendering;objectName:"typedPageBody";width:viewport.width;wrapMode:TextEdit.Wrap;selectByMouse:true;color:"#171717";font.pixelSize:31*root.scaleUnit;cursorDelegate:Rectangle {width:2*root.scaleUnit;height:bodyInput.cursorRectangle.height;color:"#171717"}onTextChanged:root.editChanged();onCursorRectangleChanged:Qt.callLater(root.ensureCursorVisible);onActiveFocusChanged:if(!activeFocus&&!root.loading)root.saveDraft()}
             }
             Row {visible:editorPages.needsControls;anchors.bottom:parent.bottom;width:parent.width;spacing:12*root.scaleUnit
                 UiButton {label:"PREV TEXT";width:(parent.width-180*root.scaleUnit)/2;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;enabled:editorPages.pageNumber>1;onActivated:editorPages.turnPage(-1)}

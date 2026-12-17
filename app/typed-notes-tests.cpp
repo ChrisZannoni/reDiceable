@@ -14,6 +14,7 @@
 #include <cmath>
 #include <QJSValue>
 #include <QInputMethodEvent>
+#include <QSignalSpy>
 static QString encoded(QJsonObject data){return QString::fromUtf8(QJsonDocument(data).toJson(QJsonDocument::Compact));}
 int main(int argc,char **argv){
  QGuiApplication app(argc,argv);QTemporaryDir folder,notebooks;qputenv("DICELEAF_DATA_DIR",folder.path().toUtf8());qputenv("REDICEABLE_NOTEBOOK_DIR",notebooks.path().toUtf8());qputenv("DICELEAF_PEN_INPUT","/dev/null");
@@ -40,10 +41,11 @@ int main(int argc,char **argv){
  // retain focus and never request the full-screen refresh that dismisses the keyboard.
  window.grabWindow();QTest::qWait(300);auto refresh=root->property("refreshService").value<QObject*>();
  auto bodyItem=qobject_cast<QQuickItem*>(body);bodyItem->forceActiveFocus();QTest::qWait(40);int refreshBefore=refresh->property("count").toInt();
+ QSignalSpy notesGlobalChanges(game,SIGNAL(changed()));
  const auto original=body->property("text").toString();body->setProperty("cursorPosition",original.size());
  for(QChar ch:QString(" typing test")){QInputMethodEvent commit;commit.setCommitString(QString(ch));QGuiApplication::sendEvent(body,&commit);QTest::qWait(50);if(!body->property("activeFocus").toBool())return 27;}
- QTest::qWait(850);if(refresh->property("count").toInt()!=refreshBefore||!body->property("activeFocus").toBool())return 28;
- if(game->property("typedNotesPages").toList()[0].toMap()["text"].toString()!=original+" typing test")return 29;
+ QTest::qWait(2200);if(refresh->property("count").toInt()!=refreshBefore||!body->property("activeFocus").toBool())return 28;
+ if(game->property("typedNotesPages").toList()[0].toMap()["text"].toString()!=original+" typing test"||notesGlobalChanges.count()!=0)return 29;
  auto textViewport=qobject_cast<QQuickItem*>(root->findChild<QObject*>("typedTextViewport"));if(!textViewport||textViewport->height()<window.height()*.70)return 30;
  auto fullHeight=textViewport->height();
  typed->setProperty("keyboardGeometry",QRectF(0,0,1404,600));typed->setProperty("keyboardVisible",true);QTest::qWait(100);
@@ -54,7 +56,7 @@ int main(int argc,char **argv){
  window.resize(1404,1872);root->setSize({1404,1872});typed->setProperty("keyboardVisible",false);QTest::qWait(120);
  if(qAbs(textViewport->height()-fullHeight)>1)return 35;
 
- title->setProperty("text","Session one");body->setProperty("text","Autosaved on page one.");QTest::qWait(850);pages=game->property("typedNotesPages").toList();if(pages[0].toMap()["text"].toString()!="Autosaved on page one.")return 11;
+ title->setProperty("text","Session one");body->setProperty("text","Autosaved on page one.");QTest::qWait(2200);pages=game->property("typedNotesPages").toList();if(pages[0].toMap()["text"].toString()!="Autosaved on page one.")return 11;
  QMetaObject::invokeMethod(root->findChild<QObject *>("addTypedPage"),"activated");QTest::qWait(80);if(game->property("typedNotesPages").toList().size()!=2||typed->property("pageIndex").toInt()!=1)return 12;
  body->setProperty("text","Second page must survive navigation.");QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,0));QTest::qWait(50);pages=game->property("typedNotesPages").toList();if(pages[1].toMap()["text"].toString()!="Second page must survive navigation.")return 13;
  QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,13));QTest::qWait(80);QMetaObject::invokeMethod(root->findChild<QObject *>("typedNotesNavToggle"),"activated");QTest::qWait(50);
