@@ -55,7 +55,7 @@ int main(int argc,char**argv){
   auto viewport=root->findChild<QObject*>("mainViewport");CHECK(viewport);QMetaObject::invokeMethod(viewport,"rebuildPages");waitForUi(root,150);QVariant valid;QMetaObject::invokeMethod(viewport,"validatePages",Q_RETURN_ARG(QVariant,valid));CHECK(valid.toBool());if(page.first==0)CHECK(viewport->property("pageCount").toInt()==1);
   auto frame=window.grabWindow();CHECK(frame.size()==QSize(width,height));CHECK(frame.save(output+"/"+page.second+".png"));qInfo()<<"Captured public demo"<<page.second<<"page 1 of"<<viewport->property("pageCount");
  }
- for(int page=0;page<14;++page){
+ for(int page=0;page<15;++page){
   QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,page));waitForUi(root,220);
   auto viewport=root->findChild<QObject*>("mainViewport");CHECK(viewport);
   if(viewport->property("visible").toBool()){QMetaObject::invokeMethod(viewport,"rebuildPages");waitForUi(root,80);QVariant valid;CHECK(QMetaObject::invokeMethod(viewport,"validatePages",Q_RETURN_ARG(QVariant,valid)));CHECK(valid.toBool());}

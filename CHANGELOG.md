@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0 / Paper Pro beta 12
+
+- Split About and Settings / Backup into separate destinations, available from Characters and the ellipsis menu.
+- Save device-wide clearing preferences: every transition, every 2–20 transitions, or never. Optional D20 long press manually clears in interval/never modes.
+- Show the logo, app name and LOADING... on the initial startup screen.
+
 ## 1.5.5 / Paper Pro beta 11
 
 - Preload and prepare the spell/equipment catalog while idle, then warm saving throws, HP, rest controls and all other dialog shells one at a time. Pause for interaction and keep hidden warmup silent and unfocused.

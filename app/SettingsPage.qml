@@ -1,0 +1,50 @@
+import QtQuick
+Column {
+    id:root;objectName:"settingsPage"
+    property var game
+    property real scaleUnit:1
+    readonly property var settings:game.screenRefresh
+    property string error:""
+    property string backupMessage:""
+    spacing:22*scaleUnit
+    function save(mode,interval,manual){if(game.setScreenRefresh(mode,interval,manual)){error="";return true}error=game.characterError;return false}
+    function choose(mode){save(mode,Number(settings.interval),!!settings.manual)}
+    function saveInterval(){var text=intervalInput.text.trim();if(!/^\d{1,2}$/.test(text)||Number(text)<2||Number(text)>20){error="Enter a whole number from 2 to 20.";return false}return save(settings.mode,Number(text),!!settings.manual)}
+    Connections {target:root.game;function onRefreshSettingsChanged(){if(!intervalInput.activeFocus)intervalInput.text=String(root.settings.interval)}}
+    Text {text:"SETTINGS / BACKUP";font.pixelSize:38*root.scaleUnit;font.bold:true}
+    Text {text:"Settings apply to all characters on this tablet.";font.pixelSize:25*root.scaleUnit}
+    Rectangle {
+        width:parent.width;height:options.implicitHeight+40*root.scaleUnit;color:"white";border.width:2;border.color:"#222";radius:10*root.scaleUnit
+        Column {id:options;x:20*root.scaleUnit;y:20*root.scaleUnit;width:parent.width-40*root.scaleUnit;spacing:14*root.scaleUnit
+            Text {text:"Refresh the screen:";font.pixelSize:32*root.scaleUnit;font.bold:true}
+            Text {text:"Choose how often to clear ghost images. Page, dialog and menu changes count as transitions.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:24*root.scaleUnit}
+            UiButton {objectName:"refreshAlways";label:"EVERY PAGE TRANSITION";selected:root.settings.mode==="always";width:parent.width;height:72*root.scaleUnit;fontSize:28*root.scaleUnit;onActivated:root.choose("always")}
+            Row {width:parent.width;spacing:14*root.scaleUnit
+                UiButton {objectName:"refreshInterval";label:"EVERY";selected:root.settings.mode==="interval";width:220*root.scaleUnit;height:72*root.scaleUnit;fontSize:28*root.scaleUnit;onActivated:root.choose("interval")}
+                Rectangle {width:110*root.scaleUnit;height:72*root.scaleUnit;border.width:2;border.color:intervalInput.acceptableInput?"#222":"#777";color:root.settings.mode==="interval"?"white":"#ddd"
+                    TextInput {id:intervalInput;objectName:"refreshIntervalInput";anchors.fill:parent;anchors.margins:10*root.scaleUnit;text:String(root.settings.interval);enabled:root.settings.mode==="interval";validator:IntValidator {bottom:2;top:20} inputMethodHints:Qt.ImhDigitsOnly;horizontalAlignment:TextInput.AlignHCenter;verticalAlignment:TextInput.AlignVCenter;font.pixelSize:31*root.scaleUnit;selectByMouse:true;onEditingFinished:root.saveInterval()}
+                }
+                Text {text:"PAGE TRANSITIONS";height:72*root.scaleUnit;verticalAlignment:Text.AlignVCenter;font.pixelSize:27*root.scaleUnit}
+                UiButton {objectName:"refreshIntervalSave";label:"SAVE";enabled:root.settings.mode==="interval";width:130*root.scaleUnit;height:72*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.saveInterval()}
+            }
+            UiButton {objectName:"refreshNever";label:"NEVER";selected:root.settings.mode==="never";width:parent.width;height:72*root.scaleUnit;fontSize:28*root.scaleUnit;onActivated:root.choose("never")}
+            UiButton {objectName:"manualRefreshToggle";label:"";enabled:root.settings.mode!=="always";width:parent.width;height:90*root.scaleUnit;onActivated:root.save(root.settings.mode,Number(root.settings.interval),!root.settings.manual)
+                Row {x:14*root.scaleUnit;anchors.verticalCenter:parent.verticalCenter;spacing:14*root.scaleUnit
+                    Rectangle {width:30*root.scaleUnit;height:30*root.scaleUnit;border.width:2;border.color:"#222";color:root.settings.manual?"#171717":"white";Text {anchors.centerIn:parent;visible:!!root.settings.manual;text:"✓";color:"white";font.pixelSize:25*root.scaleUnit;font.bold:true}}
+                    Text {text:"Long press the d20 button to manually refresh the screen";width:root.width-124*root.scaleUnit;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;color:root.settings.mode==="always"?"#666":"#171717"}
+                }
+            }
+            Text {objectName:"refreshSettingsError";visible:root.error.length>0;text:root.error;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit;font.bold:true}
+        }
+    }
+    Text {text:"BACKUP & IMPORT";font.pixelSize:33*root.scaleUnit;font.bold:true}
+    Text {text:"Active character: "+(root.game.hasCharacter?root.game.character.name:"None yet");width:parent.width;elide:Text.ElideRight;font.pixelSize:29*root.scaleUnit}
+    Row {width:parent.width;spacing:18*root.scaleUnit
+        UiButton {objectName:"exportCharacterButton";enabled:root.game.hasCharacter;label:"EXPORT CHARACTER";width:(parent.width-18*root.scaleUnit)/2;height:86*root.scaleUnit;fontSize:28*root.scaleUnit;onActivated:{root.game.exportToFile();root.backupMessage=root.game.lastAction.message||""}}
+        UiButton {objectName:"importCharacterButton";label:"IMPORT CHARACTER";width:(parent.width-18*root.scaleUnit)/2;height:86*root.scaleUnit;fontSize:28*root.scaleUnit;onActivated:{root.game.importFromFile();root.backupMessage=root.game.lastAction.message||""}}
+    }
+    Text {text:"Export saves the active character to /home/root/diceleaf-export.json. To import, place a reDiceable character file at /home/root/diceleaf-import.json. Import replaces the active character; Undo can restore the previous state.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit}
+    Text {text:"Characters save automatically on the tablet. Native reMarkable notebooks are managed by reMarkable and are not included in this character export.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit}
+    Text {objectName:"backupActionMessage";visible:root.backupMessage.length>0;text:root.backupMessage;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;font.bold:true}
+}
+

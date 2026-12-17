@@ -52,3 +52,22 @@ bool CharacterState::setTypedNotesOnNav(bool enabled){
     if(enabled==typedNotesOnNav())return true;
     auto preferences=m_preferences;preferences["typedNotesOnNav"]=enabled;return savePreferences(preferences);
 }
+
+QVariantMap CharacterState::screenRefresh() const {
+    const auto settings=m_preferences.value("screenRefresh").toObject();
+    QString mode=settings.value("mode").toString("always");
+    if(mode!="always"&&mode!="interval"&&mode!="never")mode="always";
+    return {{"mode",mode},{"interval",qBound(2,settings.value("interval").toInt(5),20)},{"manual",mode!="always"&&settings.value("manual").toBool()}};
+}
+bool CharacterState::setScreenRefresh(const QString &mode,int interval,bool manual) {
+    if(mode!="always"&&mode!="interval"&&mode!="never")return characterFailure("Choose a screen refresh option.");
+    if(interval<2||interval>20)return characterFailure("Enter a whole number from 2 to 20 page transitions.");
+    const QVariantMap settings{{"mode",mode},{"interval",interval},{"manual",mode!="always"&&manual}};
+    if(settings!=screenRefresh()){
+        auto preferences=m_preferences;preferences["screenRefresh"]=QJsonObject::fromVariantMap(settings);
+        if(!savePreferences(preferences))return false;
+        emit refreshSettingsChanged();
+    }
+    if(!m_characterError.isEmpty()){m_characterError.clear();emit charactersChanged();}
+    return true;
+}

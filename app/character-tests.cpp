@@ -24,7 +24,7 @@ int main(int argc,char **argv){
  QQmlComponent stub(&engine);stub.setData("import QtQml; QtObject { function refresh() {} }",QUrl());auto refresh=stub.create();root->setProperty("refreshService",QVariant::fromValue(refresh));window.show();waitForUi(root,120);
  auto game=root->property("game").value<QObject *>();if(!game)return 2;
  if(game->property("hasCharacter").toBool()||!game->property("characters").toList().isEmpty()||root->property("page").toInt()!=11||QFile::exists(folder.path()+"/character.json"))return 40;
- QMetaObject::invokeMethod(root->findChild<QObject *>("charactersAboutButton"),"activated");waitForUi(root,80);
+ QMetaObject::invokeMethod(root->findChild<QObject *>("charactersSettingsButton"),"activated");waitForUi(root,80);
  if(root->findChild<QObject *>("exportCharacterButton")->property("enabled").toBool())return 41;
  QMetaObject::invokeMethod(root->findChild<QObject *>("aboutBackButton"),"activated");
  delete root;root=qobject_cast<QQuickItem *>(component.create());if(!root)return 42;
@@ -55,8 +55,8 @@ int main(int argc,char **argv){
  if(root->findChild<QObject *>("characterHeader")->property("visible").toBool()||root->findChild<QObject *>("mainTabs")->property("visible").toBool()||root->findChild<QObject *>("statusPane")->property("visible").toBool()||!root->findChild<QObject *>("charactersExitButton")->property("visible").toBool())return 31;
  window.grabWindow().save("/home/root/apps/diceleaf/characters-clean-header.png");
  QMetaObject::invokeMethod(root->findChild<QObject *>("charactersAboutButton"),"activated");waitForUi(root,160);
- if(root->property("page").toInt()!=12||!root->findChild<QObject *>("aboutPage")||!root->findChild<QObject *>("exportCharacterButton")||root->findChild<QObject *>("githubQr")->property("status").toInt()!=1)return 32;
- if(root->findChild<QObject *>("appVersion")->property("text").toString()!="Version 1.5.5")return 33;
+ if(root->property("page").toInt()!=12||!root->findChild<QObject *>("aboutPage")||root->findChild<QObject *>("aboutPage")->findChild<QObject *>("exportCharacterButton")||root->findChild<QObject *>("githubQr")->property("status").toInt()!=1)return 32;
+ if(root->findChild<QObject *>("appVersion")->property("text").toString()!="Version 1.6.0")return 33;
  window.grabWindow().save("/home/root/apps/diceleaf/about-backup.png");
  QMetaObject::invokeMethod(root->findChild<QObject *>("aboutBackButton"),"activated");waitForUi(root,80);if(root->property("page").toInt()!=11)return 34;
  QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,0));QMetaObject::invokeMethod(root->findChild<QObject *>("oldNotesMenuItem"),"activated");waitForUi(root,100);

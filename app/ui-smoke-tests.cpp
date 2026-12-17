@@ -33,6 +33,6 @@ int main(int argc,char **argv){
  QMetaObject::invokeMethod(catalog,"close");activate("addInventoryButton");window.grabWindow().save("/home/root/apps/diceleaf/add-entry-preview.png");
  QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,2));waitForUi(root);if(popup->property("visible").toBool()){qCritical()<<"FAIL line"<<__LINE__<<"code 19";return 19;}
  qInfo()<<"PASS: list + buttons, popup Cancel/library/manual choices, New Spell guide preserves draft, inventory editor/library and navigation cleanup";
- for(int page=0;page<14;++page){QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,page));waitForUi(root,page==5?300:120);if(page==7)continue;auto view=root->findChild<QObject *>("mainViewport");QMetaObject::invokeMethod(view,"rebuildPages");QVariant valid;QMetaObject::invokeMethod(view,"validatePages",Q_RETURN_ARG(QVariant,valid));if(!valid.toBool()){qCritical()<<"FAIL line"<<__LINE__<<"code 2";return 2;}}
- delete root;if(warnings){qCritical()<<"FAIL line"<<__LINE__<<"code 3";return 3;}qInfo()<<"PASS: all fourteen public UI pages load with whole-block pagination and no QML warnings";return 0;
+ for(int page=0;page<15;++page){QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,page));waitForUi(root,page==5?300:120);if(page==7)continue;auto view=root->findChild<QObject *>("mainViewport");QMetaObject::invokeMethod(view,"rebuildPages");QVariant valid;QMetaObject::invokeMethod(view,"validatePages",Q_RETURN_ARG(QVariant,valid));if(!valid.toBool()){qCritical()<<"FAIL line"<<__LINE__<<"code 2";return 2;}}
+ delete root;if(warnings){qCritical()<<"FAIL line"<<__LINE__<<"code 3";return 3;}qInfo()<<"PASS: all fifteen public UI pages load with whole-block pagination and no QML warnings";return 0;
 }

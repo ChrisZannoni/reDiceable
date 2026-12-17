@@ -10,12 +10,14 @@ Column {
     Timer {id:switchDelay;interval:180;onTriggered:{if(!root.game.switchCharacter(root.switchingId)){root.switchingId="";root.refreshRequested()}}}
     signal createRequested()
     signal aboutRequested()
+    signal settingsRequested()
     signal deleteRequested(string characterId,string characterName)
     spacing:18*scaleUnit
     Row {width:parent.width;spacing:16*root.scaleUnit
-        Text {text:"CHARACTERS";width:parent.width-652*root.scaleUnit;height:76*root.scaleUnit;font.pixelSize:36*root.scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter}
-        UiButton {objectName:"charactersAboutButton";enabled:!root.switchingId.length;label:"ABOUT / BACKUP";width:260*root.scaleUnit;height:76*root.scaleUnit;fontSize:24*root.scaleUnit;onActivated:root.aboutRequested()}
-        UiButton {objectName:"newCharacterButton";enabled:!root.switchingId.length;label:"NEW CHARACTER";dark:true;width:360*root.scaleUnit;height:76*root.scaleUnit;fontSize:27*root.scaleUnit;onActivated:root.createRequested()}
+        Text {text:"CHARACTERS";width:parent.width-888*root.scaleUnit;height:76*root.scaleUnit;font.pixelSize:36*root.scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter}
+        UiButton {objectName:"charactersAboutButton";enabled:!root.switchingId.length;label:"ABOUT";width:180*root.scaleUnit;height:76*root.scaleUnit;fontSize:24*root.scaleUnit;onActivated:root.aboutRequested()}
+        UiButton {objectName:"charactersSettingsButton";enabled:!root.switchingId.length;label:"SETTINGS / BACKUP";width:320*root.scaleUnit;height:76*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.settingsRequested()}
+        UiButton {objectName:"newCharacterButton";enabled:!root.switchingId.length;label:"NEW CHARACTER";dark:true;width:340*root.scaleUnit;height:76*root.scaleUnit;fontSize:27*root.scaleUnit;onActivated:root.createRequested()}
     }
     Text {text:root.game.characters.length?"Choose a character to continue. Each character keeps its own sheet, inventory, spells and progress.":"No characters yet. Tap NEW CHARACTER to begin.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit}
     Text {visible:root.game.characterError.length>0;text:root.game.characterError;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;font.bold:true}

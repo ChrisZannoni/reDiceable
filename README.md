@@ -2,9 +2,9 @@
 
 An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a compact interface designed for an e-ink screen.
 
-**Version:** 1.5.5
+**Version:** 1.6.0
 
-**Compiled app:** [reDiceable 1.5.5 ZIP](dist/reDiceable-1.5.5.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
+**Compiled app:** [reDiceable 1.6.0 ZIP](dist/reDiceable-1.6.0.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
 
 The compiled package needs no Qt SDK. First installs render the included SRD using Python/PyMuPDF; upgrades can reuse library images. See INSTALL.md for the tested model/firmware and existing Xovi/AppLoad prerequisites.
 
@@ -40,7 +40,7 @@ Demonstration character, captured from the compiled app on reMarkable 2. Click a
 - Automatic dice or Roll Your Own Dice instructions, roll feedback, and Undo for the last three actions in a session.
 - A searchable offline SRD library with full-page and enlarged column reading.
 - Native reMarkable handwriting through a notebook named for the active character, plus a separate Beta in-app notes page for legacy notes.
-- About/Backup with character JSON export/import and a repository QR code.
+- Separate About and Settings/Backup pages, with refresh controls, character JSON export/import and a repository QR code.
 
 Character creation provides class-specific prompts and original SRD page links. Final choices and values are manual. New characters log leveled spell casts; their slot counters are used separately. Class features and condition markers do not automatically apply all game effects. Higher starting levels require reviewing each intervening class/subclass choice.
 
@@ -94,13 +94,13 @@ For an app that is already open, upload replacement resources/native modules to 
 
 ## Characters and notes
 
-Open **… → Characters** to switch characters or start the creation flow. Characters has a standalone Return to reMarkable header and an About/Backup button. About/Backup is also available in the ellipsis menu; Beta in-app notes is a separate destination.
+Open **… → Characters** to switch characters or start the creation flow. Characters has a standalone Return to reMarkable header and separate About and Settings/Backup buttons. Both pages are also available in the ellipsis menu; Beta in-app notes is a separate destination.
 
 The compatibility data directory is `/home/root/.local/share/Diceleaf/Diceleaf/`. `character.json` is the active character and `characters/<UUID>.json` holds each saved character. Switching saves pending changes and clears the session Undo history. Character names may be duplicated; IDs identify their saves.
 
 **Notes** opens the native reMarkable writing interface. The first-use prompt shows the active character's notebook name. Matching ignores case and surrounding spaces. Once a matching notebook is opened, its document ID is remembered on this tablet. Each character has its own notebook; duplicate character names receive a short character-ID suffix. An earlier shared **reDiceable** or **Diceleaf Notes** notebook can be opened from the setup prompt and renamed for the character it belongs to. Native notebooks are not part of the app's JSON export. Close it and reopen reDiceable from AppLoad to return to the app.
 
-About/Backup exports the active character to `/home/root/diceleaf-export.json`. To import, place a complete character file at `/home/root/diceleaf-import.json`, then use Import Character. Import replaces the active character while retaining its ID. To back up all app characters, separately copy the compatibility data directory. Native notebooks should be backed up using your normal reMarkable workflow.
+Settings/Backup exports the active character to `/home/root/diceleaf-export.json`. To import, place a complete character file at `/home/root/diceleaf-import.json`, then use Import Character. Import replaces the active character while retaining its ID. To back up all app characters, separately copy the compatibility data directory. Native notebooks should be backed up using your normal reMarkable workflow.
 
 ## Validation
 
@@ -181,8 +181,10 @@ Class slot/Pact counters and Magic Initiate uses remain manually tracked. Mystic
 
 `diceleaf-spell-setup-tests` checks guided navigation, class/level/ritual filters, separate grant counts, Pact and Magic Initiate counters, spellbook preparation, duplicate linking, all Arcanum levels, draft isolation and step pagination across classes and starting levels.
 
-## Version 1.5.5 interface and distribution
+## Version 1.6.0 interface and distribution
 
 Character creation keeps Back/Next at the top, above the keyboard. Character cards show Switching before the saved character opens. Library navigation/pages show Opening while loading. Saving a changed character name displays the expected native notebook name; existing document-ID bindings continue to work. Character identity editing has no unnecessary Prev/Next controls. Combat names wrap to two lines, the HP dialog includes +10 HP, and the skill heading says Tap to Roll.
 
 The compiled release and installation guide are linked at the top of this document. Rebuild the allowlisted archive after compiling resources/native code with `python packaging/build-release.py`. It includes no saves, notebooks, SDK, OS or launcher binaries. The Windows installer validates file hashes, keeps private tablet-side rollback backups, and stages replacements before reloading. `diceleaf-release-tests` verifies the new UI behavior and version; release ZIP hashes and both library renderers are checked separately. See [CHANGELOG.md](CHANGELOG.md).
+
+Screen clearing can be configured in **Settings/Backup**: every page transition, every 2–20 transitions, or Never. Page, dialog and menu changes count; tapping the active destination does not. These preferences apply to all characters on the tablet. Interval and Never modes also offer a checkbox to enable a long press on the top D20 button for a manual clearing refresh. A manual refresh resets the interval counter. Normal screen drawing continues in every mode.

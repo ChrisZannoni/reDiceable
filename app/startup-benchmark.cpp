@@ -44,14 +44,14 @@ int main(int argc,char**argv){
  auto viewport=main->findChild<QObject*>("mainViewport");CHECK(viewport);
  for(int i=0;i<2;i++){CHECK(QMetaObject::invokeMethod(viewport,"rebuildPages"));QTest::qWait(220);}
  CHECK(refreshStub->property("count").toInt()==1);qInfo()<<"PASS: Sheet opens with one clearing refresh; later layout rebuilds do not repeat it";
- const QList<QPair<int,QString>> destinations={{8,"featuresMenuItem"},{9,"trainingMenuItem"},{10,"backgroundMenuItem"},{4,"levelUpMenuItem"},{5,"libraryMenuItem"},{13,"typedNotesMenuItem"},{11,"charactersMenuItem"},{12,"aboutMenuItem"},{7,"oldNotesMenuItem"}};
+ const QList<QPair<int,QString>> destinations={{8,"featuresMenuItem"},{9,"trainingMenuItem"},{10,"backgroundMenuItem"},{4,"levelUpMenuItem"},{5,"libraryMenuItem"},{13,"typedNotesMenuItem"},{11,"charactersMenuItem"},{12,"aboutMenuItem"},{14,"settingsMenuItem"},{7,"oldNotesMenuItem"}};
  for(const auto&destination:destinations){
   CHECK(QMetaObject::invokeMethod(main,"navigate",Q_ARG(QVariant,0)));waitForUi(main,100);QTest::qWait(250);refreshStub->setProperty("count",0);
   CHECK(QMetaObject::invokeMethod(main->findChild<QObject*>("moreButton"),"activated"));
   CHECK(QMetaObject::invokeMethod(main->findChild<QObject*>(destination.second),"activated"));waitForUi(main,100);QTest::qWait(300);
   CHECK(main->property("page").toInt()==destination.first);if(refreshStub->property("count").toInt()!=1)qWarning()<<"Menu refresh count"<<destination.second<<refreshStub->property("count");CHECK(refreshStub->property("count").toInt()==1);
  }
- qInfo()<<"PASS: nine ellipsis destinations have one clearing refresh, without a separate menu-close clear";
+ qInfo()<<"PASS: ten ellipsis destinations have one clearing refresh, without a separate menu-close clear";
  qInfo()<<"STARTUP compile_ms"<<compile<<"create_ms"<<create<<"first_content_frame_ms"<<firstFrame<<"objects"<<firstObjects<<"creator_present"<<firstCreator<<"catalog_present"<<firstCatalog;
  CHECK(!warnings);delete root;return 0;
 }

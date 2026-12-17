@@ -11,20 +11,53 @@ Rectangle {
     function unloading() { flushTypedDraft();game.flushInk() }
     property var game: Native.CharacterState {}
     property var refreshService: null
-    function clearGhosting() {
+    readonly property var refreshSettings:game.screenRefresh
+    readonly property bool manualD20Enabled:refreshSettings.mode!=="always"&&!!refreshSettings.manual
+    property string lastRefreshContext:""
+    property int transitionsSinceRefresh:0
+    property bool actionRefreshPending:false
+    function collectPagePositions(item,out){
+        if(!item||!item.visible)return
+        var names=["pageNumber","pageIndex","step","stepIndex","documentPage","resultPage","columnIndex","partIndex","columnMode"],state=[]
+        for(var i=0;i<names.length;i++){var value=item[names[i]];if(typeof value==="number"||typeof value==="boolean")state.push(names[i]+":"+value)}
+        if(state.length)out.push((item.objectName||"")+"="+state.join(","))
+        var children=item.children||[];for(var j=0;j<children.length;j++)collectPagePositions(children[j],out)
+    }
+    function refreshContext(){
+        var positions=[];collectPagePositions(screenLoader.item,positions)
+        var dialogs=[];for(var name in overlays){var view=overlays[name];if(view.item&&view.item.visible){dialogs.push(name);collectPagePositions(view.item,positions)}}
+        return JSON.stringify([game.activeCharacterId,page,scroller.pageNumber,moreOpen,dialogs,positions])
+    }
+    function automaticRefreshDue(){
+        var key=refreshContext(),initial=!lastRefreshContext.length,transition=!initial&&key!==lastRefreshContext
+        lastRefreshContext=key
+        if(transition)transitionsSinceRefresh++
+        var action=actionRefreshPending;actionRefreshPending=false
+        if(refreshSettings.mode==="never")return false
+        if(refreshSettings.mode==="always"){transitionsSinceRefresh=0;return initial||transition||action}
+        if(transition&&transitionsSinceRefresh>=Number(refreshSettings.interval)){transitionsSinceRefresh=0;return true}
+        return false
+    }
+    function manualRefresh(){
+        if(!manualD20Enabled)return false
+        pauseBackground();refreshTimer.stop();actionRefreshPending=false;transitionsSinceRefresh=0;lastRefreshContext=refreshContext();clearGhosting(true);return true
+    }
+    function clearGhosting(force) {
         if (!app.visible || !app.Window.window || !app.Window.window.visible) return
         if (app.loadingMessage.length) return
-        if (app.page===13 && Qt.inputMethod.visible) return
+        if (!force && app.page===13 && Qt.inputMethod.visible) return
+        if (!force && !automaticRefreshDue()) return
         try {
             if (!refreshService)
                 refreshService = Qt.createQmlObject('import QtQuick; import com.remarkable 1.0; QtObject { function refresh() { EPFramebuffer.clearGhosting(); console.log("Diceleaf: native full ghost-clearing refresh") } }', app, "DiceleafRefreshService")
             refreshService.refresh()
         } catch (error) { console.warn("Diceleaf refresh unavailable: " + error) }
     }
-    function requestFullRefresh() { if(!app.loadingMessage.length)refreshTimer.restart() }
+    function requestFullRefresh(reason) {if(reason==="action")actionRefreshPending=true;if(!app.loadingMessage.length)refreshTimer.restart()}
     // Listen to the action notification, not the result value: identical rerolls still need clearing.
     Connections {
         target: game
+        function onRefreshSettingsChanged(){refreshTimer.stop();actionRefreshPending=false;transitionsSinceRefresh=0;lastRefreshContext=refreshContext()}
         function onCharacterSwitched() {
             nativeNotesDelay.stop();navigationDelay.stop();pageSettleDelay.stop();backgroundPreload.stop();requestedPage=-1
             screenLoader.resetCache()
@@ -34,12 +67,12 @@ Rectangle {
         function onActionChanged() {
             app.pauseBackground()
             var roll=game.lastAction.roll
-            if(roll && roll.dice && roll.dice.length) app.requestFullRefresh()
+            if(roll && roll.dice && roll.dice.length) app.requestFullRefresh("action")
         }
     }
     function dismissKeyboard() { app.forceActiveFocus(); Qt.inputMethod.hide() }
     Component.onCompleted: {page=game.hasCharacter?0:11;screenLoader.ensure(page,false);requestFullRefresh()}
-    Timer { id: refreshTimer; objectName:"ghostRefreshTimer"; interval: 160; onTriggered: app.clearGhosting() }
+    Timer { id: refreshTimer; objectName:"ghostRefreshTimer"; interval: 160; onTriggered: app.clearGhosting(false) }
     onPageChanged: { addEntryPopup.close();moreOpen=false; repaintPaper=!repaintPaper; dismissKeyboard(); requestFullRefresh() }
     onInkIndexChanged: requestFullRefresh()
     visible: true
@@ -307,8 +340,8 @@ Rectangle {
     }
     function finishLoading(owner){if(loadingOwner!==owner)return;clearLoadingButton();loadingOwner=null;loadingMessage="";loadingError=false;requestFullRefresh()}
     function loadingFailed(owner,message){if(loadingOwner!==owner)return;clearLoadingButton();loadingOwner=null;loadingMessage=message;loadingError=true;requestedPage=-1}
-    function pageSource(number){var sources=["pages/SheetPane.qml", "pages/CombatPane.qml", "pages/SpellsPane.qml", "pages/InventoryPane.qml", "pages/AdvancementPane.qml", "pages/LibraryPane.qml", "pages/DicePane.qml", "", "pages/FeaturesPane.qml", "pages/TrainingPane.qml", "pages/BackgroundPane.qml", "pages/CharactersPane.qml", "pages/AboutPane.qml", "pages/TypedNotesPane.qml"];return sources[number]?Qt.resolvedUrl(sources[number]):""}
-    function pageTitle(number){return ["Sheet","Combat","Spells","Inventory","Level Up","Library","Dice","Beta Notes","Features","Proficiencies","Background","Characters","About","Typed Notes"][number]||"screen"}
+    function pageSource(number){var sources=["pages/SheetPane.qml", "pages/CombatPane.qml", "pages/SpellsPane.qml", "pages/InventoryPane.qml", "pages/AdvancementPane.qml", "pages/LibraryPane.qml", "pages/DicePane.qml", "", "pages/FeaturesPane.qml", "pages/TrainingPane.qml", "pages/BackgroundPane.qml", "pages/CharactersPane.qml", "pages/AboutPane.qml", "pages/TypedNotesPane.qml", "pages/SettingsPane.qml"];return sources[number]?Qt.resolvedUrl(sources[number]):""}
+    function pageTitle(number){return ["Sheet","Combat","Spells","Inventory","Level Up","Library","Dice","Beta Notes","Features","Proficiencies","Background","Characters","About","Typed Notes","Settings / Backup"][number]||"screen"}
     Timer {id:navigationDelay;interval:160;onTriggered:{var target=app.requestedPage;screenLoader.ensure(target,true);app.page=target;scroller.contentY=0;if(screenLoader.status===Loader.Ready||app.page===7)pageSettleDelay.restart()}}
     Timer {id:pageSettleDelay;interval:24;onTriggered:app.pageReady()}
     function pageReady(){
@@ -364,14 +397,14 @@ Rectangle {
             if(focus&&typeof focus.cursorPosition!=="undefined"){backgroundPreload.restart();return}
             var dialogs=app.overlays;for(var key in dialogs){var dialog=dialogs[key];if(dialog.item&&dialog.item.visible){backgroundPreload.restart();return}}
             for(var dialogKey in dialogs){if(dialogs[dialogKey].preloading)return}
-            for(var i=0;i<14;i++){var pending=panes[i];if(pending&&pending.status===Loader.Loading)return}
+            for(var i=0;i<15;i++){var pending=panes[i];if(pending&&pending.status===Loader.Loading)return}
             for(var early=1;early<=3;early++){if(!panes[early]){ensure(early,false);return}}
             if(catalogPicker.preloading)return
             if(!catalogPicker.ready&&!catalogPicker.preloadFailed){catalogPicker.preload();return}
             if(catalogPicker.ready&&!catalogPicker.item.preparedFor(app.catalogClass(),Number(app.c.level)||1)){
                 catalogPicker.item.prepareBackground(app.catalogClass(),Number(app.c.level)||1);app.continueBackground();return
             }
-            var order=[[6,savingThrowPopup],[13,hpPopup],[8,defensePopup],[9,spellcastingPopup],[10,conditionsPopup],[4,restWizard],[5,coinPopup],[11,armorTrainingPopup],[12,exhaustionPopup],[0,spellItemPopup]]
+            var order=[[6,savingThrowPopup],[13,hpPopup],[8,defensePopup],[9,spellcastingPopup],[10,conditionsPopup],[4,restWizard],[5,coinPopup],[11,armorTrainingPopup],[12,exhaustionPopup],[14,proficiencyPopup],[0,spellItemPopup]]
             for(var j=0;j<order.length;j++){
                 if(!panes[order[j][0]]){ensure(order[j][0],false);return}
                 var popup=order[j][1]
@@ -381,6 +414,8 @@ Rectangle {
         }
     }
     Timer {id:backgroundPreload;objectName:"backgroundPreloadTimer";interval:800;onTriggered:screenLoader.preloadNext()}
+    property int settingsReturnPage:0
+    function openSettings(){if(page===14&&requestedPage<0){navigate(14);return}settingsReturnPage=page;navigate(14)}
     property int aboutReturnPage:0
     function openAbout() {if(page===12&&requestedPage<0){navigate(12);return}aboutReturnPage=page;navigate(12)}
     function openOldNotes() {if(page===7&&requestedPage<0){navigate(7);return}if(!flushTypedDraft())return;notesReturnPage=page;navigate(7)}
@@ -463,7 +498,7 @@ Rectangle {
     Rectangle {
         id: top
         objectName:"characterHeader"
-        visible: app.page !== 7 && app.page !== 11 && app.page !== 12
+        visible: app.page !== 7 && app.page !== 11 && app.page !== 12 && app.page !== 14
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
@@ -517,7 +552,11 @@ Rectangle {
                 Connections {target:app;function onPageChanged(){diceFace.requestPaint()}}
                 Text {anchors.centerIn:parent;anchors.verticalCenterOffset:5*app.scaleUnit;text:app.requestedPage===6?"LOADING":"20";font.bold:true;font.pixelSize:(app.requestedPage===6?15:29)*app.scaleUnit;color:app.page===6?"white":"#171717"}
             }
-            MouseArea {anchors.fill:parent;onClicked:app.navigate(6)}
+            MouseArea {objectName:"d20TapArea";anchors.fill:parent;property bool held:false;pressAndHoldInterval:700
+                onPressed:held=false
+                onPressAndHold:function(mouse){if(app.manualD20Enabled){held=true;app.manualRefresh()}else mouse.accepted=false}
+                onClicked:if(!held)app.navigate(6)
+            }
         }
         Rectangle {
             anchors.bottom: parent.bottom
@@ -530,7 +569,7 @@ Rectangle {
     Grid {
         id: tabs
         objectName:"mainTabs"
-        visible: app.page !== 7 && app.page !== 11 && app.page !== 12
+        visible: app.page !== 7 && app.page !== 11 && app.page !== 12 && app.page !== 14
         anchors.top: top.bottom
         anchors.left: parent.left
         anchors.right: parent.right
@@ -557,16 +596,16 @@ Rectangle {
                 }
             }
         }
-        UiButton {objectName:"moreButton";label:"…";width:(tabs.width-tabs.columnSpacing*4)/5;height:64*scaleUnit;fontSize:38*scaleUnit;dark:app.moreOpen;selected:[4,5,7,8,9,10,11,12].indexOf(app.page)>=0||(app.page===13&&!game.typedNotesOnNav);onActivated:{app.moreOpen=!app.moreOpen;app.requestFullRefresh()}}
+        UiButton {objectName:"moreButton";label:"…";width:(tabs.width-tabs.columnSpacing*4)/5;height:64*scaleUnit;fontSize:38*scaleUnit;dark:app.moreOpen;selected:[4,5,7,8,9,10,11,12,14].indexOf(app.page)>=0||(app.page===13&&!game.typedNotesOnNav);onActivated:{app.moreOpen=!app.moreOpen;app.requestFullRefresh()}}
     }
 
     Rectangle {
         id:standaloneHeader
         objectName:"standaloneHeader"
-        visible:app.page===11||app.page===12
+        visible:app.page===11||app.page===12||app.page===14
         anchors.top:parent.top;anchors.left:parent.left;anchors.right:parent.right;height:104*scaleUnit;color:"#F7F7F2"
         Row {anchors.left:parent.left;anchors.top:parent.top;anchors.margins:18*scaleUnit;spacing:18*scaleUnit;height:70*scaleUnit
-            UiButton {objectName:"aboutBackButton";visible:app.page===12;label:"BACK";width:220*scaleUnit;height:parent.height;fontSize:27*scaleUnit;onActivated:app.navigate(app.aboutReturnPage)}
+            UiButton {objectName:"aboutBackButton";visible:app.page===12||app.page===14;label:"BACK";width:220*scaleUnit;height:parent.height;fontSize:27*scaleUnit;onActivated:app.navigate(app.page===14?app.settingsReturnPage:app.aboutReturnPage)}
             UiButton {objectName:"charactersExitButton";label:"RETURN TO REMARKABLE";width:440*scaleUnit;height:parent.height;fontSize:26*scaleUnit;onActivated:app.exitApp()}
         }
         Rectangle {anchors.bottom:parent.bottom;width:parent.width;height:2*scaleUnit;color:"#222"}
@@ -577,9 +616,9 @@ Rectangle {
         id: scroller
         objectName: "mainViewport"
         contentTopMargin:(app.page===2||app.page===4)?18*scaleUnit:0
-        showControls: page!==13&&((page!==0&&page!==11&&page!==12) || contentHeight>height)
+        showControls: page!==13&&((page!==0&&page!==11&&page!==12&&page!==14) || contentHeight>height)
         visible: app.page !== 7
-        anchors.top: (app.page===11||app.page===12)?standaloneHeader.bottom:tabs.bottom
+        anchors.top: (app.page===11||app.page===12||app.page===14)?standaloneHeader.bottom:tabs.bottom
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
@@ -621,7 +660,7 @@ Rectangle {
 
     LastAction {
         id:bottom;objectName:"statusPane"
-        visible:app.page!==7&&app.page!==11&&app.page!==12;parent:top
+        visible:app.page!==7&&app.page!==11&&app.page!==12&&app.page!==14;parent:top
         anchors.right:parent.right;anchors.rightMargin:12*scaleUnit
         anchors.top:parent.top;anchors.topMargin:12*scaleUnit
         width:parent.width/2-82*scaleUnit;height:144*scaleUnit
@@ -658,7 +697,8 @@ Rectangle {
                 UiButton {objectName:"typedNotesMenuItem";visible:!game.typedNotesOnNav;selected:app.page===13;label:"TYPED NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.navigate(13)}
                 UiButton {objectName:"nativeNotesMenuItem";visible:game.typedNotesOnNav;label:"NATIVE NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openNotes()}
                 UiButton {objectName:"oldNotesMenuItem";selected:app.page===7;label:"BETA IN-APP NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openOldNotes()}
-                UiButton {objectName:"aboutMenuItem";selected:app.page===12;label:"ABOUT / BACKUP";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openAbout()}
+                UiButton {objectName:"aboutMenuItem";selected:app.page===12;label:"ABOUT";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openAbout()}
+                UiButton {objectName:"settingsMenuItem";selected:app.page===14;label:"SETTINGS / BACKUP";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openSettings()}
                 UiButton {objectName:"undoMenuItem";label:"UNDO LAST ACTION"+(game.undoCount?" ("+game.undoCount+")":"");enabled:game.undoCount>0;width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:{game.undoLastAction();app.moreOpen=false;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
                 Item {objectName:"menuSectionDivider";width:parent.width;height:24*scaleUnit;Rectangle {anchors.verticalCenter:parent.verticalCenter;width:parent.width;height:2*scaleUnit;color:"#555"}}
                 UiButton {objectName:"exitButton";label:"RETURN TO REMARKABLE";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.exitApp()}
