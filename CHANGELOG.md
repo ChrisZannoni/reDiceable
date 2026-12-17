@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.3 / Paper Pro beta 3
+
+- Moved the main-navigation checkbox beside the Typed Notes heading, removing its separate row and giving that space to the editor.
+
+
 ## 1.4.2 / Paper Pro beta 2
 
 - Typed notes no longer use page-turn refreshes for cursor movement or reflow. Input and autosave retain focus; text sections advance instantly without dismissing the keyboard.

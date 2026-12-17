@@ -2,17 +2,17 @@
 
 An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a compact interface designed for an e-ink screen.
 
-**Version:** 1.4.2
+**Version:** 1.4.3
 
-**Paper Pro beta:** [ARM64 app, setup scripts and instructions](docs/paper-pro.md). Built for Paper Pro (ferrari), software 3.29.1.0 / OS 6.0.112. Verified under ARM64 emulation; physical Paper Pro testing is still needed. Choose the Paper Pro download rather than the RM2 package below.
-
-**Compiled app:** [reDiceable 1.4.2 ZIP](dist/reDiceable-1.4.2.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
+**Compiled app:** [reDiceable 1.4.3 ZIP](dist/reDiceable-1.4.3.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
 
 The compiled package needs no Qt SDK. First installs render the included SRD using Python/PyMuPDF; upgrades can reuse library images. See INSTALL.md for the tested model/firmware and existing Xovi/AppLoad prerequisites.
 
 **Easy Windows setup:** [Download setup ZIP](dist/reDiceable-Setup-Windows.zip?raw=true) · [Step-by-step instructions](installers/README.md). Choose **Install-Existing-AppLoad.ps1** if you already have Xovi + AppLoad, or **Install-With-Xovi-AppLoad.ps1** to install missing launcher components too. Both download and verify the compiled app. Supported setup: reMarkable 2, software 3.29.2.1.
 **Creator:** Chris Stagg
 **Co-Creator:** Codex (GPT-6.1 sol)
+
+**Paper Pro beta:** [ARM64 app, setup scripts and instructions](docs/paper-pro.md). Built for Paper Pro (ferrari), software 3.29.1.0 / OS 6.0.112. Verified under ARM64 emulation; physical Paper Pro testing is still needed. Choose the Paper Pro download rather than the RM2 package above.
 
 ## Screenshots
 
@@ -173,7 +173,7 @@ Class slot/Pact counters and Magic Initiate uses remain manually tracked. Mystic
 
 `diceleaf-spell-setup-tests` checks guided navigation, class/level/ritual filters, separate grant counts, Pact and Magic Initiate counters, spellbook preparation, duplicate linking, all Arcanum levels, draft isolation and step pagination across classes and starting levels.
 
-## Version 1.4.2 interface and distribution
+## Version 1.4.3 interface and distribution
 
 Character creation keeps Back/Next at the top, above the keyboard. Character cards show Switching before the saved character opens. Library navigation/pages show Opening while loading. Saving a changed character name displays the expected native notebook name; existing document-ID bindings continue to work. Character identity editing has no unnecessary Prev/Next controls. Combat names wrap to two lines, the HP dialog includes +10 HP, and the skill heading says Tap to Roll.
 

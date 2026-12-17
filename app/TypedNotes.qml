@@ -30,7 +30,13 @@ Item {
     Column {
         id:toolbar;width:parent.width;spacing:8*root.scaleUnit
         Row {width:parent.width;spacing:8*root.scaleUnit
-            Text {text:"TYPED NOTES";width:parent.width-476*root.scaleUnit;height:48*root.scaleUnit;font.pixelSize:30*root.scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
+            Text {text:"TYPED NOTES";width:parent.width-954*root.scaleUnit;height:48*root.scaleUnit;font.pixelSize:30*root.scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
+            UiButton {id:navToggle;objectName:"typedNotesNavToggle";label:"";width:470*root.scaleUnit;height:42*root.scaleUnit;onActivated:{if(root.game.setTypedNotesOnNav(!root.game.typedNotesOnNav))root.error="";else root.error=root.game.characterError;root.refreshRequested()}
+            Row {x:10*root.scaleUnit;anchors.verticalCenter:parent.verticalCenter;spacing:12*root.scaleUnit
+                Rectangle {width:26*root.scaleUnit;height:26*root.scaleUnit;border.width:2;border.color:"#222";color:root.game.typedNotesOnNav?"#171717":"white";Text {visible:root.game.typedNotesOnNav;text:"✓";anchors.centerIn:parent;color:"white";font.bold:true;font.pixelSize:23*root.scaleUnit}}
+                Text {text:"Show this on the main nav";font.pixelSize:25*root.scaleUnit;color:navToggle.inverted?"white":"#171717"}
+            }
+        }
             UiButton {objectName:"previousTypedPage";label:"PREV";enabled:root.pageIndex>0;width:100*root.scaleUnit;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.turnPage(-1)}
             Text {objectName:"typedPageNumber";text:(root.pageIndex+1)+" / "+root.pages.length;width:92*root.scaleUnit;height:48*root.scaleUnit;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignHCenter;font.pixelSize:25*root.scaleUnit;font.bold:true}
             UiButton {objectName:"nextTypedPage";label:"NEXT";enabled:root.pageIndex+1<root.pages.length;width:100*root.scaleUnit;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.turnPage(1)}
@@ -42,12 +48,7 @@ Item {
             }
             UiButton {objectName:"saveTypedNotes";label:"SAVE";width:120*root.scaleUnit;height:56*root.scaleUnit;fontSize:24*root.scaleUnit;onActivated:{root.saveDraft();Qt.inputMethod.hide();root.forceActiveFocus()}}
         }
-        UiButton {id:navToggle;objectName:"typedNotesNavToggle";label:"";width:470*root.scaleUnit;height:42*root.scaleUnit;onActivated:{if(root.game.setTypedNotesOnNav(!root.game.typedNotesOnNav))root.error="";else root.error=root.game.characterError;root.refreshRequested()}
-            Row {x:10*root.scaleUnit;anchors.verticalCenter:parent.verticalCenter;spacing:12*root.scaleUnit
-                Rectangle {width:26*root.scaleUnit;height:26*root.scaleUnit;border.width:2;border.color:"#222";color:root.game.typedNotesOnNav?"#171717":"white";Text {visible:root.game.typedNotesOnNav;text:"✓";anchors.centerIn:parent;color:"white";font.bold:true;font.pixelSize:23*root.scaleUnit}}
-                Text {text:"Show this on the main nav";font.pixelSize:25*root.scaleUnit;color:navToggle.inverted?"white":"#171717"}
-            }
-        }
+
     }
     Rectangle {
         anchors.top:toolbar.bottom;anchors.topMargin:10*root.scaleUnit;width:parent.width
