@@ -1,8 +1,10 @@
 # Easy Windows setup
 
-Download [reDiceable-Setup-Windows.zip](../dist/reDiceable-Setup-Windows.zip?raw=true), right-click it, choose **Extract All**, and open the extracted folder. Keep all three PowerShell scripts together. No Git, Qt SDK, WSL, or compilation is needed.
+Download [reDiceable-Setup-Windows.zip](../dist/reDiceable-Setup-Windows.zip?raw=true), right-click it, choose **Extract All**, and open the extracted folder. Keep all scripts and targets.json together. No Git, Qt SDK, WSL, or compilation is needed.
 
 These installers support **reMarkable 2 running software 3.29.2.1**. They check the model, CPU architecture and software before changing the tablet. Other firmware and Paper Pro/Move are not supported by this build.
+
+**Paper Pro:** use the separate [Paper Pro beta download and guide](../docs/paper-pro.md) and the **Install-PaperPro-** entry points. They select ARM64 binaries and reject RM2/Move. Developer Mode is required; read the guide's backup/reset instructions first.
 
 ## Before starting
 
@@ -50,3 +52,5 @@ To return to stock, reboot the tablet or run `ssh root@10.11.99.1 /home/root/xov
 - If the resource-table builder is interrupted, setup attempts to restart the normal tablet interface. Reboot if necessary, then rerun setup. For an incomplete launcher install, follow upstream recovery instructions.
 
 Downloads are pinned to reDiceable **1.4.1**, Xovi **v19-23052026**, and AppLoad **v0.6.0**. Upstream archives were downloaded and checked; the installers are tested with download verification and simulated SSH installation paths. A fresh launcher installation has not been tested on a factory-clean tablet. The existing app build was tested on the model/firmware above. No third-party binaries are redistributed in this setup ZIP.
+
+The model checks accept the matching SDK/OS number **6.0.112**, which differs from the version displayed in Settings. This corrects the original setup script's assumption that those version numbers were identical.

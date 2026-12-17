@@ -9,6 +9,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 function Invoke-Tool([string]$Name, [string[]]$ToolArgs) {
+    if ($Name -eq 'ssh') { $ToolArgs = @($ToolArgs | ForEach-Object { $_.Replace("`r`n", "`n") }) }
     & $Name @ToolArgs
     if ($LASTEXITCODE -ne 0) { throw "$Name failed (exit $LASTEXITCODE). Installation stopped." }
 }
@@ -26,6 +27,17 @@ Write-Host "Verified reDiceable $($package.version), source tag $($package.sourc
 if ($VerifyOnly) { return }
 Get-Command ssh,scp -ErrorAction Stop | Out-Null
 $target = "$User@$Tablet"
+if ($package.target.model -eq 'paperpro') {
+    $compatibility = @'
+set -e
+test "$(uname -m)" = aarch64 || { echo 'This package requires an ARM64 Paper Pro.' >&2; exit 1; }
+model=$(cat /sys/devices/soc0/machine /sys/firmware/devicetree/base/model /sys/firmware/devicetree/base/compatible 2>/dev/null | tr '\000' ' ' || true)
+printf '%s' "$model" | grep -iq ferrari || { echo 'This package is only for Paper Pro (ferrari), not Move or RM2.' >&2; exit 1; }
+. /etc/os-release
+test "$VERSION_ID" = 6.0.112 || { echo 'This beta requires SDK/OS 6.0.112 (software 3.29.1.0 family).' >&2; exit 1; }
+'@
+    Invoke-Tool 'ssh' @($target, $compatibility)
+}
 Invoke-Tool 'ssh' @($target, 'test -x /home/root/xovi/start && test -d /home/root/xovi/exthome/appload')
 if (-not $SkipLibrary) {
     Get-Command python -ErrorAction Stop | Out-Null

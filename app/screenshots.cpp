@@ -20,7 +20,8 @@ int main(int argc,char**argv){
  CHECK(QResource::registerResource("/home/root/xovi/exthome/appload/diceleaf/resources.rcc"));QQmlEngine engine;bool warnings=false;
  QObject::connect(&engine,&QQmlEngine::warnings,&engine,[&](const QList<QQmlError>&e){warnings=true;qWarning()<<e;});
  QQmlComponent component(&engine,QUrl("qrc:/diceleaf-appload/Main.qml"));auto root=qobject_cast<QQuickItem*>(component.create());if(!root)qCritical()<<component.errors();CHECK(root);
- QQuickWindow window;window.resize(1404,1872);root->setParentItem(window.contentItem());root->setSize({1404,1872});
+ const int width=qEnvironmentVariableIntValue("REDICEABLE_WIDTH")?qEnvironmentVariableIntValue("REDICEABLE_WIDTH"):1404; const int height=qEnvironmentVariableIntValue("REDICEABLE_HEIGHT")?qEnvironmentVariableIntValue("REDICEABLE_HEIGHT"):1872;
+ QQuickWindow window;window.resize(width,height);root->setParentItem(window.contentItem());root->setSize({qreal(width),qreal(height)});
  QQmlComponent stub(&engine);stub.setData("import QtQml; QtObject {function refresh(){}}",QUrl());root->setProperty("refreshService",QVariant::fromValue(stub.create()));window.show();
  auto game=qobject_cast<CharacterState*>(root->property("game").value<QObject*>());CHECK(game);
  CHECK(game->createCharacter(json({
@@ -43,15 +44,20 @@ int main(int argc,char**argv){
  window.grabWindow();QTest::qWait(80);auto initialViewport=root->findChild<QObject*>("mainViewport");CHECK(initialViewport);QMetaObject::invokeMethod(initialViewport,"rebuildPages");QTest::qWait(150);window.grabWindow();QTest::qWait(30);
 
  std::function<QQuickItem*(QQuickItem*,int)> findSave=[&](QQuickItem*item,int index)->QQuickItem*{if(item->objectName()=="abilitySaveButton"&&item->property("abilityIndex").toInt()==index)return item;for(auto child:item->childItems())if(auto found=findSave(child,index))return found;return nullptr;};
- for(int i=0;i<6;++i){auto button=findSave(root,i);CHECK(button&&button->isVisible());CHECK(button->height()==34&&button->property("fontSize").toInt()==19);CHECK(button->width()>=120);}
+ for(int i=0;i<6;++i){auto button=findSave(root,i);CHECK(button&&button->isVisible());CHECK(qAbs(button->height()-34*root->property("scaleUnit").toReal())<0.1&&button->property("fontSize").toInt()==qRound(19*root->property("scaleUnit").toReal()));CHECK(button->width()>=120);}
  auto before=game->lastAction();auto button=findSave(root,0);qInfo()<<"Save button position"<<button->mapToScene({0,0})<<"size"<<button->size()<<"window"<<window.size()<<"enabled"<<button->isEnabled();window.grabWindow().save(output+"/tap-debug.png");QTest::mouseClick(&window,Qt::LeftButton,Qt::NoModifier,button->mapToScene({button->width()/2,button->height()/2}).toPoint());QTest::qWait(80);
  auto popup=root->findChild<QObject*>("savingThrowPopup");qInfo()<<"Tap result popup"<<(popup?popup->property("visible"):QVariant())<<"last action"<<game->lastAction();CHECK(popup&&popup->property("visible").toBool()&&popup->property("abilityIndex").toInt()==0);CHECK(game->lastAction()==before);QMetaObject::invokeMethod(popup,"close");
- auto card=button->parentItem()->parentItem();QTest::mouseClick(&window,Qt::LeftButton,Qt::NoModifier,card->mapToScene({card->width()/2,65}).toPoint());QTest::qWait(80);CHECK(game->character()["lastRoll"].toMap()["modifier"].toInt()==-1);
+ auto card=button->parentItem()->parentItem();QTest::mouseClick(&window,Qt::LeftButton,Qt::NoModifier,card->mapToScene({card->width()/2,65*root->property("scaleUnit").toReal()}).toPoint());QTest::qWait(80);CHECK(game->character()["lastRoll"].toMap()["modifier"].toInt()==-1);
  game->rollInitiative();QTest::qWait(300);
  for(auto page:QList<QPair<int,QString>>{{0,"sheet"},{1,"combat"},{2,"spells"}}){
   QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,page.first));QTest::qWait(300);
   auto viewport=root->findChild<QObject*>("mainViewport");CHECK(viewport);QMetaObject::invokeMethod(viewport,"rebuildPages");QTest::qWait(150);QVariant valid;QMetaObject::invokeMethod(viewport,"validatePages",Q_RETURN_ARG(QVariant,valid));CHECK(valid.toBool());if(page.first==0)CHECK(viewport->property("pageCount").toInt()==1);
-  auto frame=window.grabWindow();CHECK(frame.size()==QSize(1404,1872));CHECK(frame.save(output+"/"+page.second+".png"));qInfo()<<"Captured public demo"<<page.second<<"page 1 of"<<viewport->property("pageCount");
+  auto frame=window.grabWindow();CHECK(frame.size()==QSize(width,height));CHECK(frame.save(output+"/"+page.second+".png"));qInfo()<<"Captured public demo"<<page.second<<"page 1 of"<<viewport->property("pageCount");
+ }
+ for(int page=0;page<14;++page){
+  QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,page));QTest::qWait(220);
+  auto viewport=root->findChild<QObject*>("mainViewport");CHECK(viewport);
+  if(viewport->property("visible").toBool()){QMetaObject::invokeMethod(viewport,"rebuildPages");QTest::qWait(80);QVariant valid;CHECK(QMetaObject::invokeMethod(viewport,"validatePages",Q_RETURN_ARG(QVariant,valid)));CHECK(valid.toBool());}
  }
  CHECK(!warnings);delete root;qInfo()<<"PASS: six compact Save buttons; pointer opens save dialog without rolling ability; Sheet/Combat/Spells captures use temporary demo data";return 0;
 }

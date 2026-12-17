@@ -4,6 +4,8 @@ An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a com
 
 **Version:** 1.4.1
 
+**Paper Pro beta:** [ARM64 app, setup scripts and instructions](docs/paper-pro.md). Built for Paper Pro (ferrari), software 3.29.1.0 / OS 6.0.112. Verified under ARM64 emulation; physical Paper Pro testing is still needed. Choose the Paper Pro download rather than the RM2 package below.
+
 **Compiled app:** [reDiceable 1.4.1 ZIP](dist/reDiceable-1.4.1.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
 
 The compiled package needs no Qt SDK. First installs render the included SRD using Python/PyMuPDF; upgrades can reuse library images. See INSTALL.md for the tested model/firmware and existing Xovi/AppLoad prerequisites.

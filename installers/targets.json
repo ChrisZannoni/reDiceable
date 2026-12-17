@@ -1,0 +1,40 @@
+{
+  "rm2": {
+    "archive": "reDiceable-1.4.1.zip",
+    "folder": "reDiceable-1.4.1",
+    "url": "https://github.com/ChrisZannoni/reDiceable/raw/v1.4.1/dist/reDiceable-1.4.1.zip",
+    "sha256": "b7409c45b308b77a0378f5372349dd679ab0f47e5738c691e1edc32dcf362b04",
+    "cpu": "armv7l",
+    "machinePattern": "reMarkable[[:space:]]*2",
+    "osPattern": "6.0.112|3.29.2.1",
+    "xovi": {
+      "file": "xovi-arm32.tar.gz",
+      "url": "https://github.com/asivery/rm-xovi-extensions/releases/download/v19-23052026/xovi-arm32.tar.gz",
+      "sha256": "9aa00537ad41e9be0c3151992bfc25106465318cf5bb4c41cf59b3ddd4866377"
+    },
+    "appload": {
+      "file": "appload-arm32.tar.gz",
+      "url": "https://github.com/asivery/rm-appload/releases/download/v0.6.0/appload-arm32.tar.gz",
+      "sha256": "25aa54735742ea63c0a043cba5496987dd4ca742d8b3fc26a21b7368372bf44f"
+    }
+  },
+  "paperpro": {
+    "archive": "reDiceable-1.4.1-PaperPro-beta.1.zip",
+    "folder": "reDiceable-1.4.1-PaperPro-beta.1",
+    "url": "https://github.com/ChrisZannoni/reDiceable/raw/paperpro-v1.4.1-beta.1/dist/reDiceable-1.4.1-PaperPro-beta.1.zip",
+    "sha256": "b0046724f04e78c2a3ffe396526300631ae1b82848265dcc8f9a7ba4acbd7580",
+    "cpu": "aarch64",
+    "machinePattern": "ferrari",
+    "osPattern": "6.0.112",
+    "xovi": {
+      "file": "xovi-aarch64.tar.gz",
+      "url": "https://github.com/asivery/rm-xovi-extensions/releases/download/v19-23052026/xovi-aarch64.tar.gz",
+      "sha256": "32d64d1262ddc984e3235c7d0340a398fe6d5b3efa6a979865f5977b32630d27"
+    },
+    "appload": {
+      "file": "appload-aarch64.tar.gz",
+      "url": "https://github.com/asivery/rm-appload/releases/download/v0.6.0/appload-aarch64.tar.gz",
+      "sha256": "2e7912d15df910631dab847ea5d344081ad75c02a46aaac78bdf731accc53a1f"
+    }
+  }
+}

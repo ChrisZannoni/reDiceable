@@ -1,5 +1,7 @@
 # Install reDiceable 1.4.1 (compiled app)
 
+**Paper Pro:** this page describes the RM2 build. Use the separate [Paper Pro beta package and model-specific installer guide](docs/paper-pro.md).
+
 ## Easy Windows setup (recommended)
 
 Download and extract the [Windows setup ZIP](dist/reDiceable-Setup-Windows.zip?raw=true). It contains two entry points and their shared helper:

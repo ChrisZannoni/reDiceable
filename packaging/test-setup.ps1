@@ -1,8 +1,10 @@
 # Run after Install-With-Xovi-AppLoad.ps1 -DownloadOnly -WorkDirectory build/setup-download-test.
 # Replaces SSH/SCP with in-process doubles: never connects to a tablet.
+param([ValidateSet('rm2','paperpro')][string]$Model = 'rm2')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$work = Join-Path $root 'build/setup-download-test'
+$work = Join-Path $root ('build/setup-download-test' + $(if($Model -eq 'paperpro'){'-paperpro'}else{''}))
+$prefix = if($Model -eq 'paperpro'){'Install-PaperPro-'}else{'Install-'}
 function Assert($Condition, [string]$Message) { if (-not $Condition) { throw $Message } }
 function ssh {
     $command = $args[-1]
@@ -24,9 +26,9 @@ foreach ($scenario in @('existing','new-launcher','unsupported-device','failed-r
     $previousPath = $env:PATH
     try {
         if ($scenario -eq 'existing') {
-            & (Join-Path $root 'installers/Install-Existing-AppLoad.ps1') -SkipLibrary -WorkDirectory $work
+            & (Join-Path $root ('installers/' + $prefix + 'Existing-AppLoad.ps1')) -SkipLibrary -WorkDirectory $work
         } else {
-            & (Join-Path $root 'installers/Install-With-Xovi-AppLoad.ps1') -SkipLibrary -WorkDirectory $work
+            & (Join-Path $root ('installers/' + $prefix + 'With-Xovi-AppLoad.ps1')) -SkipLibrary -WorkDirectory $work
         }
     } catch { $failed = $true; Write-Host $_.Exception.Message }
     Assert ($env:PATH -eq $previousPath) 'PATH must be restored'
@@ -46,15 +48,16 @@ foreach ($scenario in @('existing','new-launcher','unsupported-device','failed-r
             Assert ($global:setupTest_calls -contains 'ssh /home/root/xovi/rebuild_hashtable') 'New launcher must build resource table'
         }
     }
-    Write-Host "PASS: $scenario"
+    Write-Host "PASS: $Model $scenario"
 }
 # A corrupt download must fail before any connection or extraction.
-$bad = Join-Path $root 'build/setup-corrupt-test'
+$bad = Join-Path $root ('build/setup-corrupt-test-' + $Model)
 New-Item -ItemType Directory -Force $bad | Out-Null
-[IO.File]::WriteAllText((Join-Path $bad 'reDiceable-1.4.1.zip'), 'invalid download')
+$profiles = Get-Content (Join-Path $root 'installers/targets.json') -Raw | ConvertFrom-Json
+[IO.File]::WriteAllText((Join-Path $bad $profiles.$Model.archive), 'invalid download')
 $global:setupTest_calls.Clear()
 $failed = $false
-try { & (Join-Path $root 'installers/Install-Existing-AppLoad.ps1') -DownloadOnly -WorkDirectory $bad } catch { $failed = $true; Write-Host $_.Exception.Message }
+try { & (Join-Path $root ('installers/' + $prefix + 'Existing-AppLoad.ps1')) -DownloadOnly -WorkDirectory $bad } catch { $failed = $true; Write-Host $_.Exception.Message }
 Assert $failed 'Corrupt download must fail checksum validation'
 Assert ($global:setupTest_calls.Count -eq 0) 'Corrupt download must not connect to a tablet'
 Write-Host 'PASS: checksum failure stops before connection'

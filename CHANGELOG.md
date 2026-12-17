@@ -1,5 +1,11 @@
 # Changelog
 
+## Paper Pro 1.4.1 beta 1
+
+- Added a separate ARM64 ferrari-SDK build, model-specific Windows installers, checksum-pinned aarch64 launcher downloads and Developer Mode/backup instructions. Physical Paper Pro testing is still pending; package validation uses ARM64 emulation and a 1620 × 2160 offscreen UI.
+- The Paper Pro beta canvas uses calibrated Qt pen and eraser events instead of the RM2 evdev device/rotation mapping. Shared responsive UI and character format are retained.
+- Fixed easy setup OS checks to distinguish the SDK/OS version from the version displayed in tablet Settings. Existing RM2 compiled releases are unchanged.
+
 ## Installer updates
 
 - Added a downloadable Windows setup bundle with separate entry points for existing AppLoad installations and missing Xovi + AppLoad components.

@@ -28,8 +28,14 @@ public:
             m_window = window;
             if (m_window) m_window->installEventFilter(this);
         });
+#ifdef REDICEABLE_PAPER_PRO
+        // Paper Pro has different pen hardware and orientation. Qt supplies calibrated
+        // window coordinates; never apply the RM2 evdev transform to that device.
+        const QByteArray path;
+#else
         const auto path = qEnvironmentVariable("DICELEAF_PEN_INPUT", "/dev/input/event1").toLocal8Bit();
-        m_fd = ::open(path.constData(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+#endif
+        if (!path.isEmpty()) m_fd = ::open(path.constData(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
         if (m_fd >= 0) {
             input_absinfo info{};
             if (ioctl(m_fd, EVIOCGABS(ABS_X), &info) == 0) { m_minX=info.minimum; m_maxX=info.maximum; }
@@ -50,7 +56,8 @@ public:
                 }
             });
             qInfo() << "Diceleaf: Marker device ready";
-        } else qWarning() << "Diceleaf: Marker device unavailable";
+        } else if (!path.isEmpty()) qWarning() << "Diceleaf: Marker device unavailable";
+        else qInfo() << "reDiceable: using Qt tablet input";
     }
     void paint(QPainter *) override {}
     ~PenInput() override { if (m_fd >= 0) ::close(m_fd); }
@@ -66,6 +73,14 @@ protected:
             && event->type() != QEvent::TabletRelease) return false;
         if (!isVisible() || !isEnabled()) return false;
         auto tablet = static_cast<QTabletEvent *>(event);
+        if (tablet->pointerType() == QPointingDevice::PointerType::Eraser && m_fd < 0) {
+            const QPointF point = mapFromScene(tablet->position());
+            if (!m_erasing && !contains(point)) return false;
+            if (event->type() == QEvent::TabletRelease) {
+                m_erasing = false; emit eraserReleased();
+            } else { m_erasing = true; emit eraserMoved(point.x(), point.y()); }
+            event->accept(); return true;
+        }
         if (tablet->pointerType() != QPointingDevice::PointerType::Pen) return false;
         const QPointF point = mapFromScene(tablet->position());
         if (event->type() == QEvent::TabletPress) {
