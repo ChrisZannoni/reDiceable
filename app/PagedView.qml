@@ -29,6 +29,7 @@ Rectangle {
     property real contentTopMargin:0
     readonly property real availableHeight: Math.max(1, height - controlHeight - contentBottomMargin - contentTopMargin)
     readonly property real pageStep: availableHeight
+    readonly property real pageSpan: sheets.length && sheetIndex<sheets.length ? Math.min(availableHeight, Math.max(1,sheets[sheetIndex].end-sheets[sheetIndex].start)) : availableHeight
     property var sheets: [{start:0, end:1}]
     property int sheetIndex: 0
     readonly property real maxY: sheets.length ? sheets[sheets.length-1].start : 0
@@ -126,7 +127,7 @@ Rectangle {
         id: viewport
         objectName:"pagedViewport"
         anchors { left: parent.left; right: parent.right; top: parent.top; topMargin:root.contentTopMargin }
-        height: Math.min(root.availableHeight, Math.max(1, root.sheets[root.sheetIndex].end-root.sheets[root.sheetIndex].start))
+        height: root.availableHeight
         clip: true
         interactive: false
         boundsBehavior: Flickable.StopAtBounds
@@ -150,6 +151,15 @@ Rectangle {
             }
             onTranslationChanged: (delta) => { distanceX += delta.x; distanceY += delta.y }
         }
+    }
+    // Keep the native clip at the full viewport size across page changes.
+    // Cover the unused tail instead of shrinking the shared Flickable clip.
+    Rectangle {
+        objectName:"pageEndCover"
+        x:0;y:root.contentTopMargin+root.pageSpan;width:root.width
+        height:Math.max(0,root.availableHeight-root.pageSpan)
+        visible:height>0;color:root.color
+        MouseArea {anchors.fill:parent}
     }
     Rectangle {
         id: controls

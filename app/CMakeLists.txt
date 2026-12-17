@@ -81,3 +81,6 @@ add_executable(rediceable-settings-tests settings-tests.cpp)
 target_link_libraries(rediceable-settings-tests PRIVATE diceleafnative Qt6::Quick Qt6::Qml Qt6::Test)
 add_executable(rediceable-settings-ui-tests settings-ui-tests.cpp)
 target_link_libraries(rediceable-settings-ui-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)
+
+add_executable(rediceable-warlock-viewport-tests warlock-viewport-tests.cpp)
+target_link_libraries(rediceable-warlock-viewport-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)

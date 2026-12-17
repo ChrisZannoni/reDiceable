@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.4 / Paper Pro beta 16
+
+- Keep the native scrolling clip at full viewport height and cover unused page space with an opaque rectangle, avoiding short clips retained after Settings/About.
+- Add a legacy Warlock regression using actual ellipsis/Back taps without intermediate forced renders, and a short-page cover test.
+
 ## 1.6.3 / Paper Pro beta 15
 
 - Repaint the full content background after viewport and pagination geometry settle, including returns from standalone screens. Background repaint colors survive RGB565 conversion without requesting an extra clearing flash.
