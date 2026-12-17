@@ -73,3 +73,6 @@ target_link_libraries(rediceable-roll-benchmark PRIVATE Qt6::Quick Qt6::Qml Qt6:
 
 add_executable(rediceable-roll-tests roll-tests.cpp)
 target_link_libraries(rediceable-roll-tests PRIVATE diceleafnative Qt6::Quick Qt6::Qml Qt6::Test)
+
+add_executable(rediceable-catalog-benchmark catalog-benchmark.cpp)
+target_link_libraries(rediceable-catalog-benchmark PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.5 / Paper Pro beta 11
+
+- Preload and prepare the spell/equipment catalog while idle, then warm saving throws, HP, rest controls and all other dialog shells one at a time. Pause for interaction and keep hidden warmup silent and unfocused.
+- Batch catalog filter resets, cache immutable query results/class guides, and retain spell/equipment result rows. Prepared normal catalog opens skip the loading delay; unfinished or new queries keep feedback.
+- Keep hidden dice-details data idle between rolls, and repaint preloaded dice glyphs when shown.
+- Verify background preparation leaves character data unchanged, opens no dialogs, and requests no refresh.
+
 ## 1.5.4 / Paper Pro beta 10
 
 - Show loading feedback before opening the Library spell or equipment catalog, including when the shared picker is already cached. Keep the cached picker while delaying its filter/query work until the loading indicator can paint.

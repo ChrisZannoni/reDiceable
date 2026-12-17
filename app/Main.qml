@@ -32,6 +32,7 @@ Rectangle {
             defensePopup.close();savingThrowPopup.close();spellcastingPopup.close();spellItemPopup.close();proficiencyPopup.close();restWizard.close();exhaustionPopup.close();app.pendingInventoryEdit=-1;app.editorReturnPage=-1;editorOverlay.close();profileEditor.close();profileDetails.visible=false;ruleReader.visible=false;characterCreator.close();armorTrainingPopup.visible=false;carryPopup.visible=false;hpPopup.visible=false;conditionsPopup.visible=false;coinPopup.visible=false;rollDetails.visible=false;notesSetup.close();catalogPicker.close();addEntryPopup.close();app.inkIndex=0;app.navigate(game.hasCharacter?0:11)
         }
         function onActionChanged() {
+            app.pauseBackground()
             var roll=game.lastAction.roll
             if(roll && roll.dice && roll.dice.length) app.requestFullRefresh()
         }
@@ -64,7 +65,7 @@ Rectangle {
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit})})
         Connections {target:editorOverlay.item
             function onClosed(){if(app.editorReturnPage>=0){var target=app.editorReturnPage;app.editorReturnPage=-1;app.page=target}}
-            function onRefreshRequested(){app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
+            function onRefreshRequested(){if(!editorOverlay.shouldRefresh())return;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -72,7 +73,7 @@ Rectangle {
         viewSource:Qt.resolvedUrl("LibraryReader.qml");loadingTitle:"library page"
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),libraryDirectory:game.libraryPageDirectory})
         Connections {target:ruleReader.item
-            function onRefreshRequested(){app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
+            function onRefreshRequested(){if(!ruleReader.shouldRefresh())return;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -80,7 +81,7 @@ Rectangle {
         viewSource:Qt.resolvedUrl("ArmorTrainingPopup.qml");loadingTitle:"armor training"
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game})
         Connections {target:armorTrainingPopup.item
-            function onRefreshRequested(){app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
+            function onRefreshRequested(){if(!armorTrainingPopup.shouldRefresh())return;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -88,7 +89,7 @@ Rectangle {
         viewSource:Qt.resolvedUrl("CarryPopup.qml");loadingTitle:"carry"
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game})
         Connections {target:carryPopup.item
-            function onRefreshRequested(){app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
+            function onRefreshRequested(){if(!carryPopup.shouldRefresh())return;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -97,7 +98,7 @@ Rectangle {
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game})
         Connections {target:hpPopup.item
             function onDeathSaveRequested(){savingThrowPopup.open(-1)}
-            function onRefreshRequested(){app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
+            function onRefreshRequested(){if(!hpPopup.shouldRefresh())return;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -106,7 +107,7 @@ Rectangle {
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game})
         Connections {target:defensePopup.item
             function onItemRequested(index){spellItemPopup.open(index)}
-            function onRefreshRequested(){app.requestFullRefresh()}
+            function onRefreshRequested(){if(!defensePopup.shouldRefresh())return;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -114,7 +115,7 @@ Rectangle {
         viewSource:Qt.resolvedUrl("SavingThrowPopup.qml");loadingTitle:"saving throw"
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game})
         Connections {target:savingThrowPopup.item
-            function onRefreshRequested(){app.requestFullRefresh()}
+            function onRefreshRequested(){if(!savingThrowPopup.shouldRefresh())return;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -123,7 +124,7 @@ Rectangle {
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game})
         Connections {target:spellcastingPopup.item
             function onItemRequested(index){spellItemPopup.open(index)}
-            function onRefreshRequested(){app.requestFullRefresh()}
+            function onRefreshRequested(){if(!spellcastingPopup.shouldRefresh())return;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -131,7 +132,7 @@ Rectangle {
         viewSource:Qt.resolvedUrl("SpellItemPopup.qml");loadingTitle:"spell item"
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game})
         Connections {target:spellItemPopup.item
-            function onRefreshRequested(){app.requestFullRefresh()}
+            function onRefreshRequested(){if(!spellItemPopup.shouldRefresh())return;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -139,7 +140,7 @@ Rectangle {
         viewSource:Qt.resolvedUrl("ProficiencyPopup.qml");loadingTitle:"proficiency"
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game})
         Connections {target:proficiencyPopup.item
-            function onRefreshRequested(){app.requestFullRefresh()}
+            function onRefreshRequested(){if(!proficiencyPopup.shouldRefresh())return;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -147,7 +148,7 @@ Rectangle {
         viewSource:Qt.resolvedUrl("RestWizard.qml");loadingTitle:"rest guide"
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game})
         Connections {target:restWizard.item
-            function onRefreshRequested(){app.requestFullRefresh()}
+            function onRefreshRequested(){if(!restWizard.shouldRefresh())return;app.requestFullRefresh()}
             function onRuleRequested(page,heading){ruleReader.show(page,heading,"")}
         }
     }
@@ -156,7 +157,7 @@ Rectangle {
         viewSource:Qt.resolvedUrl("ExhaustionPopup.qml");loadingTitle:"exhaustion"
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game})
         Connections {target:exhaustionPopup.item
-            function onRefreshRequested(){app.requestFullRefresh()}
+            function onRefreshRequested(){if(!exhaustionPopup.shouldRefresh())return;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -165,7 +166,7 @@ Rectangle {
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game})
         Connections {target:conditionsPopup.item
             function onExhaustionRequested(){exhaustionPopup.open()}
-            function onRefreshRequested(){app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
+            function onRefreshRequested(){if(!conditionsPopup.shouldRefresh())return;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -173,7 +174,7 @@ Rectangle {
         viewSource:Qt.resolvedUrl("CoinPopup.qml");loadingTitle:"coin"
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game})
         Connections {target:coinPopup.item
-            function onRefreshRequested(){app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
+            function onRefreshRequested(){if(!coinPopup.shouldRefresh())return;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -182,7 +183,7 @@ Rectangle {
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game})
         Connections {target:profileEditor.item
             function onNotebookRenameRequested(name){notebookRenameNotice.open(name)}
-            function onRefreshRequested(){app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
+            function onRefreshRequested(){if(!profileEditor.shouldRefresh())return;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -191,7 +192,7 @@ Rectangle {
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit})})
         Connections {target:profileDetails.item
             function onEditRequested(kind,title,fields,index){profileEditor.openEditor(kind,title,fields,index)}
-            function onRefreshRequested(){app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
+            function onRefreshRequested(){if(!profileDetails.shouldRefresh())return;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -199,7 +200,7 @@ Rectangle {
         viewSource:Qt.resolvedUrl("NotebookRenameNotice.qml");loadingTitle:"notebook rename notice"
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit})})
         Connections {target:notebookRenameNotice.item
-            function onRefreshRequested(){app.requestFullRefresh()}
+            function onRefreshRequested(){if(!notebookRenameNotice.shouldRefresh())return;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -207,7 +208,7 @@ Rectangle {
         viewSource:Qt.resolvedUrl("DeleteCharacterDialog.qml");loadingTitle:"delete character dialog"
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game})
         Connections {target:deleteCharacterDialog.item
-            function onRefreshRequested(){app.requestFullRefresh()}
+            function onRefreshRequested(){if(!deleteCharacterDialog.shouldRefresh())return;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -217,22 +218,28 @@ Rectangle {
         Connections {target:addEntryPopup.item
             function onLibraryRequested(kind){app.openCatalog(kind,"")}
             function onNewRequested(kind,owner){if(!owner)return;if(kind==="spell")owner.selectSpell(-1);else owner.editItem(-1)}
-            function onRefreshRequested(){app.requestFullRefresh()}
+            function onRefreshRequested(){if(!addEntryPopup.shouldRefresh())return;app.requestFullRefresh()}
         }
     }
-    function catalogClass(){var name=c.className||c.classLevel||"Custom",classes=game.creationClasses;for(var i=0;i<classes.length;i++)if(name===classes[i].name||name.indexOf(classes[i].name+" ")===0)return classes[i].name;return "Custom"}
+    property var catalogClassMemo:({names:null})
+    function catalogClass(){
+        if(!catalogClassMemo.names){var names=[],classes=game.creationClasses;for(var j=0;j<classes.length;j++)names.push(classes[j].name);catalogClassMemo.names=names}
+        var name=c.className||c.classLevel||"Custom"
+        for(var i=0;i<catalogClassMemo.names.length;i++)if(name===catalogClassMemo.names[i]||name.indexOf(catalogClassMemo.names[i]+" ")===0)return catalogClassMemo.names[i]
+        return "Custom"
+    }
     function openCatalog(kind,query,guide){guidedSpellBucket="";catalogPicker.perform("open",[kind,catalogClass(),Number(c.level)||1,false,query||""],function(picker){if(guide)picker.showGuide=true})}
     property string guidedSpellBucket:""
     DeferredOverlay {
         id:catalogPicker;objectName:"catalogPickerLoader";anchors.fill:parent;z:99;coordinator:app
         deferReadyOperations:true
         viewSource:Qt.resolvedUrl("CatalogPicker.qml");loadingTitle:"library catalog"
-        viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game,selectedIds:Qt.binding(function(){return characterCreator.draft.catalogSpells||[]})})
+        viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game,kind:"spell",className:Qt.binding(function(){return app.catalogClass()}),characterLevel:Qt.binding(function(){return Number(app.c.level)||1}),maxLevel:Qt.binding(function(){return Number(game.spellCreationGuide(app.catalogClass(),Number(app.c.level)||1).maxSpellLevel)}),selectedIds:Qt.binding(function(){return characterCreator.draft.catalogSpells||[]})})
         Connections {target:catalogPicker.item
             function onPicked(id,quantity){if(guidedSpellBucket.length)characterCreator.assignSpellGroup(id,guidedSpellBucket);characterCreator.addCatalog(id,quantity)}
             function onCountersRequested(text){characterCreator.addCounters(text)}
             function onRuleRequested(page,heading){ruleReader.show(page,heading,"")}
-            function onRefreshRequested(){app.requestFullRefresh()}
+            function onRefreshRequested(){if(!catalogPicker.shouldRefresh())return;app.requestFullRefresh()}
         }
     }
     DeferredOverlay {
@@ -240,7 +247,7 @@ Rectangle {
         viewSource:Qt.resolvedUrl("CharacterCreator.qml");loadingTitle:"character creation"
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game})
         Connections {target:characterCreator.item
-            function onRefreshRequested(){app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
+            function onRefreshRequested(){if(!characterCreator.shouldRefresh())return;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
             function onRuleRequested(page,heading){ruleReader.show(page,heading,"")}
             function onCreated(){app.navigate(0)}
             function onGuidedSpellsRequested(bucket,cls,minLevel,maxLevel,prompt){
@@ -262,7 +269,7 @@ Rectangle {
         viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),game:app.game})
         Connections {target:notesSetup.item
             function onOpened(){app.exitApp()}
-            function onRefreshRequested(){app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
+            function onRefreshRequested(){if(!notesSetup.shouldRefresh())return;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
         }
     }
     function exitApp(){if(flushTypedDraft())app.close()}
@@ -286,7 +293,10 @@ Rectangle {
     property var visitedPages:({})
     readonly property bool openingLibrary:requestedPage===5
     readonly property bool navigationBusy:requestedPage>=0||(page!==7&&screenLoader.status!==Loader.Ready)
-    function beginButtonAction(button){actionButton=button;backgroundPreload.restart()}
+    property double lastActivity:Date.now()
+    function pauseBackground(){lastActivity=Date.now();backgroundPreload.interval=800;backgroundPreload.restart()}
+    function continueBackground(){backgroundPreload.interval=160;backgroundPreload.restart()}
+    function beginButtonAction(button){actionButton=button;pauseBackground()}
     function endButtonAction(button){if(actionButton===button)actionButton=null}
     function clearLoadingButton(){try{if(loadingButton)loadingButton.loading=false}catch(error){}loadingButton=null}
     function beginLoading(owner,title){
@@ -306,7 +316,7 @@ Rectangle {
         if(page!==7&&screenLoader.status!==Loader.Ready)return
         navigationDelay.stop()
         if(page===3&&pendingInventoryEdit>=0&&screenLoader.item){var index=pendingInventoryEdit;pendingInventoryEdit=-1;screenLoader.item.editItem(index)}
-        var visited=Object.assign({},visitedPages);visited[page]=true;visitedPages=visited;requestedPage=-1;finishLoading(screenLoader);backgroundPreload.restart()
+        var visited=Object.assign({},visitedPages);visited[page]=true;visitedPages=visited;requestedPage=-1;finishLoading(screenLoader);pauseBackground()
     }
     Rectangle {objectName:"openingLibraryNotice";visible:app.loadingMessage.length>0;anchors.fill:parent;z:200;color:"#F7F7F2"
         Text {anchors.centerIn:parent;width:parent.width-80*app.scaleUnit;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap;text:app.loadingMessage;font.pixelSize:38*app.scaleUnit;font.bold:true}
@@ -319,6 +329,7 @@ Rectangle {
             return
         }
         if(!flushTypedDraft())return
+        pauseBackground()
         // A pending menu-opening refresh belongs to the old view, not the destination.
         refreshTimer.stop()
         if(loadingOwner&&loadingOwner!==screenLoader&&typeof loadingOwner.close==="function")loadingOwner.close()
@@ -348,16 +359,25 @@ Rectangle {
         }
         function resetCache(){var old=panes;panes=[];for(var i=0;i<old.length;i++){var pane=old[i];if(pane){pane.active=false;pane.destroy()}}}
         function preloadNext(){
-            if(app.navigationBusy||app.loadingMessage.length||Qt.inputMethod.visible||app.moreOpen||app.page===7){backgroundPreload.restart();return}
+            if(Date.now()-app.lastActivity<800||app.navigationBusy||app.loadingMessage.length||Qt.inputMethod.visible||app.moreOpen||app.page===7){backgroundPreload.restart();return}
             var focus=app.Window.window?app.Window.window.activeFocusItem:null
             if(focus&&typeof focus.cursorPosition!=="undefined"){backgroundPreload.restart();return}
             var dialogs=app.overlays;for(var key in dialogs){var dialog=dialogs[key];if(dialog.item&&dialog.item.visible){backgroundPreload.restart();return}}
+            for(var dialogKey in dialogs){if(dialogs[dialogKey].preloading)return}
             for(var i=0;i<14;i++){var pending=panes[i];if(pending&&pending.status===Loader.Loading)return}
-            var order=[1,2,3,6,13,8,9,10,4,5,11,12,0]
-            for(var j=0;j<order.length;j++){
-                var pane=panes[order[j]]
-                if(!pane){ensure(order[j],false);return}
+            for(var early=1;early<=3;early++){if(!panes[early]){ensure(early,false);return}}
+            if(catalogPicker.preloading)return
+            if(!catalogPicker.ready&&!catalogPicker.preloadFailed){catalogPicker.preload();return}
+            if(catalogPicker.ready&&!catalogPicker.item.preparedFor(app.catalogClass(),Number(app.c.level)||1)){
+                catalogPicker.item.prepareBackground(app.catalogClass(),Number(app.c.level)||1);app.continueBackground();return
             }
+            var order=[[6,savingThrowPopup],[13,hpPopup],[8,defensePopup],[9,spellcastingPopup],[10,conditionsPopup],[4,restWizard],[5,coinPopup],[11,armorTrainingPopup],[12,exhaustionPopup],[0,spellItemPopup]]
+            for(var j=0;j<order.length;j++){
+                if(!panes[order[j][0]]){ensure(order[j][0],false);return}
+                var popup=order[j][1]
+                if(!popup.ready&&!popup.preloadFailed){popup.preload();return}
+            }
+            for(var remaining in dialogs){var view=dialogs[remaining];if(!view.ready&&!view.preloadFailed){view.preload();return}}
         }
     }
     Timer {id:backgroundPreload;objectName:"backgroundPreloadTimer";interval:800;onTriggered:screenLoader.preloadNext()}
@@ -594,7 +614,7 @@ Rectangle {
                             else if(status===Loader.Ready)pageSettleDelay.restart()
                             else if(status===Loader.Error)app.loadingFailed(screenLoader,"Unable to open this screen. Please try another screen.")
                         }
-                        if(status===Loader.Ready||status===Loader.Error)backgroundPreload.restart()
+                        if(status===Loader.Ready||status===Loader.Error)app.continueBackground()
                     }
                 }
             }
@@ -612,9 +632,9 @@ Rectangle {
     DeferredOverlay {
         id:rollDetails;objectName:"rollDetailsLoader";anchors.fill:parent;z:110;coordinator:app
         viewSource:Qt.resolvedUrl("RollDetails.qml");loadingTitle:"roll details"
-        viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),roll:Qt.binding(function(){return game.lastAction.roll||({})}),message:Qt.binding(function(){return game.lastAction.message||""})})
+        viewProperties:({scaleUnit:Qt.binding(function(){return app.scaleUnit}),roll:Qt.binding(function(){return rollDetails.item&&rollDetails.item.visible?(game.lastAction.roll||({})):({})}),message:Qt.binding(function(){return rollDetails.item&&rollDetails.item.visible?(game.lastAction.message||""):""})})
         Connections {target:rollDetails.item
-            function onRefreshRequested(){app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
+            function onRefreshRequested(){if(!rollDetails.shouldRefresh())return;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
         }
     }
 

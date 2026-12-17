@@ -10,6 +10,12 @@ Item {
     width:64*unit;height:86*unit
     Canvas {
         id:face
+        function repaintWhenReady(){if(available&&visible&&width>0&&height>0)requestPaint()}
+        onAvailableChanged:repaintWhenReady()
+        onVisibleChanged:repaintWhenReady()
+        onWidthChanged:repaintWhenReady()
+        onHeightChanged:repaintWhenReady()
+        Component.onCompleted:Qt.callLater(repaintWhenReady)
         opacity:die.kept?1:0.35
         width:64*die.unit;height:64*die.unit;anchors.horizontalCenter:parent.horizontalCenter
         onPaint:{

@@ -60,18 +60,19 @@ int main(int argc,char**argv){
   CHECK(perform(proxy(name),method,args));waitForUi(root);auto item=proxy(name)->property("item").value<QObject*>();CHECK(item);CHECK(item->property("visible").toBool());if(key=="savingThrowPopup")CHECK(item->property("abilityIndex").toInt()==0);QMetaObject::invokeMethod(proxy(name),"close");
  }
  QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,1));QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,2));waitForUi(root);CHECK(root->property("page").toInt()==2);
- // Both Library buttons need feedback when the shared catalog is already cached.
+ // Unprepared queries show feedback; prepared normal queries open immediately.
  CHECK(QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,5)));waitForUi(root);window.grabWindow();
  auto retainedCatalog=proxy("catalogPicker")->property("item").value<QObject*>();CHECK(retainedCatalog);
  for(const auto&label:{QString("ADD SPELLS"),QString("ADD EQUIPMENT"),QString("ADD SPELLS")}){
+  const QString kind=label=="ADD SPELLS"?"spell":"item";QQmlExpression prepared(qmlContext(root),root,"overlays.catalogPicker.item.canRunImmediately('open',['"+kind+"',catalogClass(),Number(c.level)||1,false,''])");const bool immediate=prepared.evaluate().toBool();CHECK(!prepared.hasError());
   auto target=button(root,label);CHECK(target);window.grabWindow();QTest::mouseClick(&window,Qt::LeftButton,{},target->mapToScene({target->width()/2,target->height()/2}).toPoint());
-  CHECK(target->property("loading").toBool());CHECK(!root->property("loadingMessage").toString().isEmpty());QTest::qWait(40);CHECK(target->property("loading").toBool());waitForUi(root);
+  CHECK(target->property("loading").toBool()==!immediate);CHECK(root->property("loadingMessage").toString().isEmpty()==immediate);waitForUi(root);
   CHECK(!target->property("loading").toBool());CHECK(proxy("catalogPicker")->property("item").value<QObject*>()==retainedCatalog);CHECK(retainedCatalog->property("visible").toBool());CHECK(retainedCatalog->property("kind").toString()==(label=="ADD SPELLS"?"spell":"item"));
   CHECK(QMetaObject::invokeMethod(proxy("catalogPicker"),"close"));
  }
  // Leaving one screen idle must warm every normal pane without a loading veil.
  QElapsedTimer warming;warming.start();
- auto allReady=[&](){for(int i=0;i<14;i++){if(i==7)continue;auto pane=root->findChild<QObject*>("cachedScreen"+QString::number(i));if(!pane||pane->property("status").toInt()!=1)return false;}return true;};
+ auto allReady=[&](){for(int i=0;i<14;i++){if(i==7)continue;auto pane=root->findChild<QObject*>("cachedScreen"+QString::number(i));if(!pane||pane->property("status").toInt()!=1)return false;}for(const auto&name:names)if(!proxy(name)->property("ready").toBool())return false;return true;};
  while(!allReady()){CHECK(root->property("loadingMessage").toString().isEmpty());CHECK(warming.elapsed()<60000);QTest::qWait(40);}
  CHECK(!root->findChild<QObject*>("nativeInkRenderer"));
  QSignalSpy loadingMessages(root,SIGNAL(loadingMessageChanged()));
@@ -79,6 +80,10 @@ int main(int argc,char**argv){
   auto pane=root->findChild<QObject*>("cachedScreen"+QString::number(page));auto retained=pane->property("item").value<QObject*>();CHECK(retained);
   CHECK(QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,page)));CHECK(root->property("page").toInt()==page);CHECK(root->property("loadingMessage").toString().isEmpty());CHECK(pane->property("item").value<QObject*>()==retained);
   QTest::qWait(30);
+ }
+ CHECK(QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,5)));waitForUi(root);window.grabWindow();
+ for(const auto&label:{QString("ADD SPELLS"),QString("ADD EQUIPMENT"),QString("ADD SPELLS")}){
+  auto target=button(root,label);CHECK(target);window.grabWindow();QTest::mouseClick(&window,Qt::LeftButton,{},target->mapToScene({target->width()/2,target->height()/2}).toPoint());CHECK(!target->property("loading").toBool());CHECK(root->property("loadingMessage").toString().isEmpty());CHECK(QMetaObject::invokeMethod(proxy("catalogPicker"),"close"));
  }
  CHECK(loadingMessages.count()==0);
  // Active navigation must preserve position/focus and schedule no clearing flash.
@@ -94,5 +99,5 @@ int main(int argc,char**argv){
  QQmlComponent failureComponent(&engine);failureComponent.setData("import QtQuick; import \"qrc:/diceleaf-appload\"; DeferredOverlay {viewSource: \"qrc:/diceleaf-appload/MissingTestOverlay.qml\";loadingTitle: \"test\"}",QUrl());auto failure=qobject_cast<QQuickItem*>(failureComponent.create());CHECK(failure);failure->setParentItem(root);failure->setSize(root->size());failure->setProperty("coordinator",QVariant::fromValue(root));CHECK(perform(failure,"open"));CHECK(await([&](){return root->property("loadingError").toBool();}));CHECK(!failure->property("loading").toBool());root->setProperty("loadingMessage","");root->setProperty("loadingError",false);
  failure->setProperty("viewSource",QUrl("qrc:/diceleaf-appload/CoinPopup.qml"));failure->setProperty("viewProperties",QVariantMap{{"scaleUnit",1},{"game",QVariant::fromValue(game)}});CHECK(perform(failure,"open",{"GP"}));waitForUi(root);CHECK(failure->property("item").value<QObject*>());QMetaObject::invokeMethod(failure,"close");delete failure;
  QSignalSpy closed(entry,SIGNAL(close()));CHECK(QMetaObject::invokeMethod(root,"close"));CHECK(closed.count()==1);CHECK(QMetaObject::invokeMethod(entry,"unloading"));CHECK(!warnings);delete entry;
- qInfo()<<"PASS: minimal startup shell, no eager dialogs/catalog/ink, first-click labels, all 23 overlay APIs, cached reopen, guided catalog setup, valid editor host, cancellation, all panes, idle background warmup, retained tab instances without loading messages, cached Library spell/equipment loading feedback, active-nav no-op and menu-close exception, load-error recovery, close forwarding";return 0;
+ qInfo()<<"PASS: minimal startup shell, no eager dialogs/catalog/ink, first-click labels, all 23 overlay APIs, cached reopen, guided catalog setup, valid editor host, cancellation, all panes, idle background warmup, retained tab instances without loading messages, background prepared Library spell/equipment fast opens and all-dialog preloading, active-nav no-op and menu-close exception, load-error recovery, close forwarding";return 0;
 }
