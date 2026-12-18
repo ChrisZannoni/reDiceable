@@ -127,7 +127,7 @@ public:
     Q_INVOKABLE void setAbility(int index, int score);
     Q_INVOKABLE void addFeature(const QString &feature);
     Q_INVOKABLE void removeFeature(int index);
-    Q_INVOKABLE void upsertAttack(int index, const QString &name, int hit, const QString &damage, const QString &type, const QString &extra);
+    Q_INVOKABLE void upsertAttack(int index, const QString &name, int hit, const QString &damage, const QString &type, const QString &extra, const QString &extraType = QString());
     Q_INVOKABLE void deleteAttack(int index);
     Q_INVOKABLE void addInkPage();
     Q_INVOKABLE void deleteInkPage(int index);
@@ -261,6 +261,6 @@ private:
     mutable QJsonArray m_rollDice;
     void finish(const QString &message = {}, const QJsonObject &roll = {});
     void finishRoll(const QString &message, int total, int kept = -1, const QString &label = "TOTAL", int secondary = -1);
-    int rollExpression(const QString &expr, QString &breakdown);
+    int rollExpression(const QString &expr, QString &breakdown, const QString &damageType = QString());
     int rollOne(int faces) const;
 };

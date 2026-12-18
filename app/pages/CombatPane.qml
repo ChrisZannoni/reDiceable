@@ -90,7 +90,10 @@ Repeater {
                             id:combatWeaponBody
                             anchors.fill:parent; anchors.margins:17*scaleUnit; spacing:12*scaleUnit
                             Style.RuledText {font.family:Style.Theme.headingFont;objectName:"combatWeaponTitle";text:"EQUIPPED "+((modelData.equippedHands||[]).join(" + ").toUpperCase())+" · "+modelData.name+"   "+app.signed(app.hitFromWeapon(modelData))+" TO HIT"+(app.weaponDisadv(modelData)?" · DISADV.":"")+(app.isWeaponBlocked(modelData)?" · BLOCKED":"");font.pixelSize:30*scaleUnit;font.bold:true;width:parent.width-68*scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}
-                            Style.RuledText {font.family:Style.Theme.bodyFont;text:app.mainDamage(modelData)+" "+(modelData.damageType||"")+(modelData.extraDamage?"   +   "+modelData.extraDamage+" "+(modelData.extraType||"extra"):"");font.pixelSize:26*scaleUnit;width:parent.width;elide:Text.ElideRight}
+                            Flow {width:parent.width;spacing:12*scaleUnit
+                                DamageLabel {font.family:Style.Theme.bodyFont;text:app.mainDamage(modelData)+" "+(modelData.damageType||"");font.pixelSize:26*scaleUnit;width:Math.min(implicitWidth,parent.width);wrapMode:Text.WordWrap}
+                                DamageLabel {visible:!!modelData.extraDamage;font.family:Style.Theme.bodyFont;text:"+ "+(modelData.extraDamage||"")+" "+(modelData.extraType||"extra");font.pixelSize:26*scaleUnit;width:Math.min(implicitWidth,parent.width);wrapMode:Text.WordWrap}
+                            }
                             Flow {width:parent.width;spacing:14*scaleUnit
                                 UiButton {label:"ROLL ATTACK";dark:true;enabled:!app.isWeaponBlocked(modelData);width:295*scaleUnit;height:67*scaleUnit;fontSize:23*scaleUnit;rollFeedback:true;onActivated:game.rollEquipmentAttack(index)}
                                 UiButton {label:"ALL DAMAGE";enabled:!app.isWeaponBlocked(modelData);width:280*scaleUnit;height:67*scaleUnit;fontSize:23*scaleUnit;rollFeedback:true;onActivated:game.rollEquipmentDamage(index,false)}
@@ -98,7 +101,7 @@ Repeater {
                                 UiButton {label:"EDIT";width:125*scaleUnit;height:67*scaleUnit;fontSize:22*scaleUnit;onActivated:app.editCombatItem(index)}
                             }
                             Column {visible:(modelData.equippedHands||[]).indexOf("off")>=0 && c.lightExtraAvailable;spacing:5*scaleUnit
-                                Style.RuledText {font.family:Style.Theme.bodyFont;text:"LIGHT EXTRA · BONUS ACTION  ·  "+app.lightExtraDamage(modelData)+" "+(modelData.damageType||"")+" (ability bonus omitted unless Two-Weapon Fighting)";font.pixelSize:23*scaleUnit;width:combatGear.width-45*scaleUnit;elide:Text.ElideRight}
+                                DamageLabel {font.family:Style.Theme.bodyFont;text:"LIGHT EXTRA · BONUS ACTION  ·  "+app.lightExtraDamage(modelData)+" "+(modelData.damageType||"")+" (ability bonus omitted unless Two-Weapon Fighting)";font.pixelSize:23*scaleUnit;width:combatGear.width-45*scaleUnit;elide:Text.ElideRight}
                                 Flow {width:parent.width;spacing:14*scaleUnit
                                     UiButton {label:"EXTRA ATTACK";enabled:app.turn().lightTriggered&&!app.turn().bonusUsed;width:290*scaleUnit;height:60*scaleUnit;fontSize:21*scaleUnit;rollFeedback:true;onActivated:game.rollEquipmentLightAttack(index)}
                                     UiButton {label:"EXTRA DAMAGE";enabled:app.turn().lightExtraUsed;width:290*scaleUnit;height:60*scaleUnit;fontSize:21*scaleUnit;rollFeedback:true;onActivated:game.rollEquipmentLightDamage(index)}
@@ -127,7 +130,10 @@ Repeater {
                         x: 20 * scaleUnit; y: 13 * scaleUnit
                         spacing: 11 * scaleUnit
                         Style.RuledText {font.family:Style.Theme.headingFont;objectName:"combatAttackTitle"; text: modelData.name + "    " + app.signed(modelData.hit) + " to hit"; font.bold: true; font.pixelSize: 34 * scaleUnit; width:parent.width-68*scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight }
-                        Style.RuledText {font.family:Style.Theme.bodyFont; text: modelData.damage + " " + modelData.type + (modelData.extraDamage ? "  ·  extra " + modelData.extraDamage : ""); font.pixelSize: 26 * scaleUnit }
+                        Flow {width:parent.width;spacing:12*scaleUnit
+                            DamageLabel {font.family:Style.Theme.bodyFont;text:modelData.damage+" "+modelData.type;font.pixelSize:26*scaleUnit;width:Math.min(implicitWidth,parent.width);wrapMode:Text.WordWrap}
+                            DamageLabel {visible:!!modelData.extraDamage;font.family:Style.Theme.bodyFont;text:"+ "+(modelData.extraDamage||"")+" "+(modelData.extraType||"");font.pixelSize:26*scaleUnit;width:Math.min(implicitWidth,parent.width);wrapMode:Text.WordWrap}
+                        }
                         Flow {width:parent.width;
                             spacing: 15 * scaleUnit
                             UiButton { label: "ROLL ATTACK"; width: 310 * scaleUnit; height: 67 * scaleUnit; dark: true; fontSize: 24 * scaleUnit; rollFeedback:true;onActivated: game.rollAttack(index) }

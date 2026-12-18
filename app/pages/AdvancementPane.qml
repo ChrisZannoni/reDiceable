@@ -56,11 +56,11 @@ Column {
             Repeater {model:c.attacks||[]
                 Row {spacing:12*scaleUnit
                     Style.RuledText {font.family:Style.Theme.bodyFont;text:modelData.name+"  "+modelData.damage;width:590*scaleUnit;elide:Text.ElideRight;font.pixelSize:25*scaleUnit}
-                    UiButton {label:"EDIT";width:160*scaleUnit;height:67*scaleUnit;onActivated:{attIndex=index;attName.value=modelData.name;attHit.value=""+modelData.hit;attDamage.value=modelData.damage;attType.value=modelData.type;attExtra.value=modelData.extraDamage||""}}
+                    UiButton {label:"EDIT";width:160*scaleUnit;height:67*scaleUnit;onActivated:{attIndex=index;attName.value=modelData.name;attHit.value=""+modelData.hit;attDamage.value=modelData.damage;attType.value=modelData.type;attExtra.value=modelData.extraDamage||"";attExtraType.value=modelData.extraType||""}}
                 }
             }
             property int attIndex:-1
-            UiButton {label:"NEW ATTACK";width:260*scaleUnit;height:75*scaleUnit;onActivated:{attIndex=-1;attName.value="";attHit.value="0";attDamage.value="1d6";attType.value="";attExtra.value=""}}
+            UiButton {label:"NEW ATTACK";width:260*scaleUnit;height:75*scaleUnit;onActivated:{attIndex=-1;attName.value="";attHit.value="0";attDamage.value="1d6";attType.value="";attExtra.value="";attExtraType.value=""}}
             EditLine {id:attName;width:parent.width;caption:"Attack name";textScale:scaleUnit}
             Row {spacing:12*scaleUnit
                 EditLine {id:attHit;width:195*scaleUnit;caption:"To hit";textScale:scaleUnit}
@@ -68,8 +68,9 @@ Column {
                 EditLine {id:attType;width:280*scaleUnit;caption:"Damage type";textScale:scaleUnit}
             }
             EditLine {id:attExtra;width:parent.width;caption:"Extra damage dice (optional)";textScale:scaleUnit}
+            EditLine {id:attExtraType;width:parent.width;caption:"Extra damage type (optional, e.g. Cold)";textScale:scaleUnit}
             Row {spacing:12*scaleUnit
-                UiButton {label:"SAVE ATTACK";width:300*scaleUnit;height:80*scaleUnit;dark:true;onActivated:game.upsertAttack(attIndex,attName.value,Number(attHit.value),attDamage.value,attType.value,attExtra.value)}
+                UiButton {label:"SAVE ATTACK";width:300*scaleUnit;height:80*scaleUnit;dark:true;onActivated:game.upsertAttack(attIndex,attName.value,Number(attHit.value),attDamage.value,attType.value,attExtra.value,attExtraType.value)}
                 UiButton {label:"REMOVE SELECTED";width:340*scaleUnit;height:80*scaleUnit;onActivated:game.deleteAttack(attIndex)}
             }
         }

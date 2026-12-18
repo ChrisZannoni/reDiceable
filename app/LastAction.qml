@@ -1,5 +1,6 @@
 import QtQuick
 import "style" as Style
+import "DamageDice.js" as DamageDice
 Rectangle {
     id:root
     property var roll:({})
@@ -21,9 +22,22 @@ Rectangle {
     readonly property real diceAreaWidth:summary.x-16*scaleUnit
     readonly property int diceCapacity:Math.max(1,Math.floor((diceAreaWidth+separatorWidth)/(64*scaleUnit+separatorWidth)))
     readonly property int shownDice:rolled?Math.min(roll.dice.length,roll.dice.length>diceCapacity?Math.max(1,diceCapacity-1):diceCapacity):0
+    readonly property var damageGroups: DamageDice.groups(roll.dice)
+    readonly property bool typedDamage:damageGroups.some(function(g){return !!g.type})
+    Row {
+        visible:root.rolled&&root.typedDamage;x:8*root.scaleUnit;y:44*root.scaleUnit;spacing:0
+        Repeater {model:DamageDice.preview(root.roll.dice,root.diceAreaWidth,root.scaleUnit)
+            Item {
+                width:modelData.overflow?44*root.scaleUnit:groupView.width+(index?18*root.scaleUnit:0);height:90*root.scaleUnit
+                Text {visible:index>0&&!modelData.overflow;text:"+";font.pixelSize:24*root.scaleUnit;y:20*root.scaleUnit}
+                DamageDiceGroup {id:groupView;x:index?18*root.scaleUnit:0;visible:!modelData.overflow;group:modelData;manual:!!root.roll.manual;unit:root.scaleUnit}
+                Text {visible:!!modelData.overflow;text:"+"+modelData.overflow;font.pixelSize:24*root.scaleUnit;y:20*root.scaleUnit}
+            }
+        }
+    }
     Row {
         objectName:"rollDiceRow"
-        visible:root.rolled;x:8*root.scaleUnit;y:44*root.scaleUnit;spacing:0
+        visible:root.rolled&&!root.typedDamage;x:8*root.scaleUnit;y:44*root.scaleUnit;spacing:0
         Repeater {model:root.shownDice
             Item {width:64*root.scaleUnit+(index>0?root.separatorWidth:0);height:86*root.scaleUnit
                 Text {font.family:Style.Theme.buttonFont;visible:index>0;x:0;y:20*root.scaleUnit;width:root.separatorWidth;text:root.roll.selection||root.roll.choice?"/":"+";font.pixelSize:25*root.scaleUnit;font.bold:true;horizontalAlignment:Text.AlignHCenter}

@@ -1,5 +1,6 @@
 import QtQuick
 import "style" as Style
+import "DamageDice.js" as DamageDice
 Rectangle {
     id:root
     objectName:"rollDetails"
@@ -18,11 +19,18 @@ Rectangle {
             Style.RuledText {font.family:Style.Theme.headingFont;width:parent.width;text:root.roll.manual?"ROLL YOUR OWN":(root.roll.label||"TOTAL")+"  "+(root.roll.total===undefined?"":root.roll.total)+(root.roll.secondary>=0?"    DAMAGE  "+root.roll.secondary:"");font.pixelSize:56*root.scaleUnit;font.bold:true;wrapMode:Text.WordWrap}
             Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;text:root.roll.manual?"MODIFIER "+(root.roll.modifier>=0?"+":"")+root.roll.modifier+(root.roll.choice?" · "+root.roll.choice:""):root.message;font.pixelSize:32*root.scaleUnit;wrapMode:Text.WordWrap}
             Style.RuledText {font.family:Style.Theme.headingFont;text:"DICE  ·  CROSSED OUT = NOT KEPT";font.pixelSize:25*root.scaleUnit;font.bold:true}
-            Grid {width:parent.width;columns:8;columnSpacing:20*root.scaleUnit;rowSpacing:24*root.scaleUnit
-                Repeater {model:root.roll.dice||[]
-                    Item {width:(root.roll.manual?135:115.2)*root.scaleUnit;height:154.8*root.scaleUnit
-                        Style.RuledText {font.family:Style.Theme.headingFont;visible:!!root.roll.manual&&index>0;text:"+";width:20*root.scaleUnit;y:45*root.scaleUnit;font.pixelSize:30*root.scaleUnit;font.bold:true}
-                        DiceGlyph {x:root.roll.manual?20*root.scaleUnit:0;sides:modelData.sides;value:modelData.value||0;manual:!!root.roll.manual;kept:modelData.kept;unit:1.8*root.scaleUnit}
+            Column {width:parent.width;spacing:20*root.scaleUnit
+                Repeater {model:DamageDice.groups(root.roll.dice)
+                    Column {width:body.width;spacing:10*root.scaleUnit
+                        Row {spacing:12*root.scaleUnit
+                            DamageSymbol {visible:!!modelData.type;damageType:modelData.type;width:32*root.scaleUnit;height:width}
+                            Style.RuledText {text:modelData.type||"Dice";font.pixelSize:28*root.scaleUnit}
+                        }
+                        Flow {width:parent.width;spacing:12*root.scaleUnit
+                            Repeater {model:modelData.dice
+                                DiceGlyph {sides:modelData.sides;value:modelData.value||0;manual:!!root.roll.manual;kept:modelData.kept;unit:1.8*root.scaleUnit}
+                            }
+                        }
                     }
                 }
             }

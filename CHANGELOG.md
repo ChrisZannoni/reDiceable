@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0 / Paper Pro beta 24
+
+- Add monochrome damage-type symbols to Combat damage descriptions and matching corner badges in the roll info pane. Keep multi-die damage components together inside a frame, with separate groups for base and extra damage.
+- Show damage-type names and symbols in Roll Details, with overflow access for larger rolls. Preserve damage groups in manual dice instructions, saved roll results and Undo.
+- Add regression checks for mixed slashing/cold damage, group boundaries, manual dice, overflow, ordinary d20 rolls and all 13 vector symbols.
+
 ## 2.2.0 / Paper Pro beta 23
 
 - Align Journal writing to a shared ruled-paper grid, including page turns. Present Inventory as three-line handwritten entries with bold underlined Main, Off, Edit, quantity and equipment actions.

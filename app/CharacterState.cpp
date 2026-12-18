@@ -591,9 +591,9 @@ void CharacterState::rollEquipmentDamage(int index, bool extraOnly)
     const QJsonObject it=a.at(index).toObject();
     if(slotOf(it)!="weapon"||!it.value("equipped").toBool()||it.value("qty").toInt()<1)return;
     QString mainRoll,extraRoll;
-    const int base=extraOnly?0:rollExpression(it.value("damageDice").toString("1d6"),mainRoll);
+    const int base=extraOnly?0:rollExpression(it.value("damageDice").toString("1d6"),mainRoll,it.value("damageType").toString());
     const int mod=extraOnly?0:(it.value("damageAbility").toBool(true)?abilityModifier(m_data,it.value("attackAbility").toString("STR")):0)+it.value("damageBonus").toInt();
-    const int extra=it.value("extraDamage").toString().isEmpty()?0:rollExpression(it.value("extraDamage").toString(),extraRoll);
+    const int extra=it.value("extraDamage").toString().isEmpty()?0:rollExpression(it.value("extraDamage").toString(),extraRoll,it.value("extraType").toString());
     finishRoll(QString("%1: %2 %3 damage (%4 %5 %6; extra %7 %8 %9)")
         .arg(it.value("name").toString()).arg(base+mod+extra).arg(extraOnly?"EXTRA":"TOTAL")
         .arg(mainRoll).arg(mod).arg(it.value("damageType").toString())
@@ -632,11 +632,11 @@ void CharacterState::rollEquipmentLightDamage(int index)
     const auto items=m_data.value("inventory").toArray();if(index<0||index>=items.size())return;
     const QJsonObject it=items[index].toObject();if(!it.value("equippedHands").toArray().contains("off"))return;
     QString mainRoll, extraRoll;
-    const int base=rollExpression(it.value("damageDice").toString("1d6"),mainRoll);
+    const int base=rollExpression(it.value("damageDice").toString("1d6"),mainRoll,it.value("damageType").toString());
     const int ability=it.value("damageAbility").toBool(true)?abilityModifier(m_data,it.value("attackAbility").toString("STR")):0;
     const int mod=(m_data.value("twoWeaponFightingStyle").toBool()?ability:qMin(0,ability))+
         it.value("damageBonus").toInt();
-    const int extra=it.value("extraDamage").toString().isEmpty()?0:rollExpression(it.value("extraDamage").toString(),extraRoll);
+    const int extra=it.value("extraDamage").toString().isEmpty()?0:rollExpression(it.value("extraDamage").toString(),extraRoll,it.value("extraType").toString());
     finishRoll(QString("LIGHT extra (Bonus Action) %1: %2 damage [%3 + %4 %5; extra %6 %7]")
         .arg(it.value("name").toString()).arg(base+mod+extra).arg(mainRoll).arg(mod)
         .arg(it.value("damageType").toString()).arg(extraRoll).arg(extra), base+mod+extra, -1, "DAMAGE");
@@ -1166,8 +1166,9 @@ void CharacterState::rollDie(int sides)
     finishRoll(QString("d%1 = %2").arg(sides).arg(die),die);
 }
 
-int CharacterState::rollExpression(const QString &expression, QString &breakdown)
+int CharacterState::rollExpression(const QString &expression, QString &breakdown, const QString &damageType)
 {
+    const int group=m_rollDice.size();
     const QString expr = expression.simplified().remove(' ');
     if (expr == "0") { breakdown = "0"; return 0; }
     static const QRegularExpression pattern("^(\\d{1,3})d(\\d{1,4})([+-]\\d{1,4})?$", QRegularExpression::CaseInsensitiveOption);
@@ -1178,7 +1179,7 @@ int CharacterState::rollExpression(const QString &expression, QString &breakdown
     const int flatBonus = match.captured(3).toInt();
     int total = flatBonus;
     QStringList parts;
-    for (int i=0; i<count; ++i) { int r=rollOne(faces); total+=r; parts.append(QString::number(r)); }
+    for (int i=0; i<count; ++i) { int r=rollOne(faces); if(!damageType.trimmed().isEmpty()){auto die=m_rollDice.last().toObject();die["damageType"]=damageType.trimmed();die["damageGroup"]=group;m_rollDice[m_rollDice.size()-1]=die;} total+=r; parts.append(QString::number(r)); }
     breakdown = QString("%1: [%2] %3%4").arg(expr, parts.join(','), flatBonus>=0?"+":"", QString::number(flatBonus));
     return total;
 }
@@ -1203,7 +1204,7 @@ void CharacterState::rollDamage(int index)
     if (index < 0 || index >= attacks.size()) return;
     const QJsonObject a = attacks.at(index).toObject();
     QString breakdown;
-    const int amount = rollExpression(textVal(a,"damage"), breakdown);
+    const int amount = rollExpression(textVal(a,"damage"), breakdown,textVal(a,"type"));
     // Extra damage is shown as a separate roll so the player can apply it when appropriate.
     finishRoll(QString("%1: %2 damage (%3). Extra damage, if applicable: %4")
            .arg(textVal(a,"name")).arg(amount).arg(breakdown)
@@ -1218,7 +1219,7 @@ void CharacterState::rollExtraDamage(int index)
     const QString expr = textVal(a, "extraDamage");
     if (expr.isEmpty()) { finish("No extra damage defined"); return; }
     QString breakdown;
-    int amount = rollExpression(expr, breakdown);
+    int amount = rollExpression(expr, breakdown,textVal(a,"extraType"));
     finishRoll(QString("%1 extra damage: %2 (%3)")
            .arg(textVal(a,"name")).arg(amount).arg(breakdown), amount, -1, "DAMAGE");
 }
@@ -1309,7 +1310,7 @@ void CharacterState::hurlProduceFlame()
     turn["actionUsed"]=true;m_data["turn"]=turn;
     int spellIndex=-1;auto spells=m_data.value("spells").toArray();for(int i=0;i<spells.size();++i)if(spells[i].toObject().value("name")=="Produce Flame")spellIndex=i;const int spellBonus=spellcastingForSpell(spellIndex).value("attack").toInt();
     const int first=rollOne(20),level=val(m_data,"level");
-    QString breakdown;const int amount=rollExpression(QString::number(level>=17?4:level>=11?3:level>=5?2:1)+"d8",breakdown);
+    QString breakdown;const int amount=rollExpression(QString::number(level>=17?4:level>=11?3:level>=5?2:1)+"d8",breakdown,"Fire");
     finishRoll(QString("HURL PRODUCE FLAME · Magic Action · spell attack %1 + %2 = %3 · %4 Fire damage (%5); flame remains active")
         .arg(first).arg(spellBonus).arg(first+spellBonus).arg(amount).arg(breakdown), first+spellBonus, 0, "ATTACK", amount);
 }
@@ -1497,7 +1498,7 @@ void CharacterState::setAbility(int index,int score){
 }
 void CharacterState::addFeature(const QString &feature){if(feature.trimmed().isEmpty())return;QJsonArray a=m_data.value("features").toArray();a.append(feature.left(300));m_data["features"]=a;finish("Feature added");}
 void CharacterState::removeFeature(int index){QJsonArray a=m_data.value("features").toArray();if(index<0||index>=a.size())return;a.removeAt(index);m_data["features"]=a;finish("Feature removed");}
-void CharacterState::upsertAttack(int index,const QString &name,int hit,const QString &damage,const QString &type,const QString &extra){if(name.trimmed().isEmpty())return;QJsonArray a=m_data.value("attacks").toArray();QJsonObject e{{"name",name.left(100)},{"hit",qBound(-99,hit,99)},{"damage",damage.left(50)},{"type",type.left(100)},{"extraDamage",extra.left(50)},{"note",""}};if(index>=0&&index<a.size())a.replace(index,e);else a.append(e);m_data["attacks"]=a;finish("Attack saved");}
+void CharacterState::upsertAttack(int index,const QString &name,int hit,const QString &damage,const QString &type,const QString &extra,const QString &extraType){if(name.trimmed().isEmpty())return;QJsonArray a=m_data.value("attacks").toArray();QJsonObject e{{"name",name.left(100)},{"hit",qBound(-99,hit,99)},{"damage",damage.left(50)},{"type",type.left(100)},{"extraDamage",extra.left(50)},{"extraType",extraType.left(100)},{"note",""}};if(index>=0&&index<a.size())a.replace(index,e);else a.append(e);m_data["attacks"]=a;finish("Attack saved");}
 void CharacterState::deleteAttack(int index){QJsonArray a=m_data.value("attacks").toArray();if(index<0||index>=a.size())return;a.removeAt(index);m_data["attacks"]=a;finish("Attack removed");}
 void CharacterState::addInkPage(){QJsonArray a=m_data.value("inkPages").toArray();a.append(QJsonObject{{"title",QString("Session %1").arg(a.size()+1)},{"strokes",QJsonArray()}});m_data["inkPages"]=a;finish("New handwriting page");}
 void CharacterState::deleteInkPage(int index){QJsonArray a=m_data.value("inkPages").toArray();if(index<0||index>=a.size()||a.size()<=1)return;a.removeAt(index);m_data["inkPages"]=a;finish("Handwriting page deleted");}
