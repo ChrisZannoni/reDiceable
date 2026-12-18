@@ -1,4 +1,5 @@
 import QtQuick
+import "../style" as Style
 import QtQuick.Window
 import ".."
 
@@ -28,9 +29,9 @@ Column {
                         width: (parent.width - 36 * scaleUnit) / 4
                         height: 125 * scaleUnit
                         color:rolling?"#171717":"white"
-                        border.width: 2
+                        border.width:Style.Theme.lineWidth(2)
                         border.color: "#1B1B1B"
-                        radius: 10
+                        radius:Style.Theme.radius(10)
                         signal activated()
                         objectName:modelData.label==="INIT"?"initiativeButton":modelData.label==="HIT POINTS"?"sheetHpButton":"sheetStat"
                         onActivated:{if(modelData.label==="INIT"){initiativeFeedback.restart();game.rollInitiative()}else if(modelData.label==="HIT POINTS")app.overlays.hpPopup.open()}
@@ -38,22 +39,22 @@ Column {
                         Column {
                             anchors.centerIn: parent
                             spacing: 9 * scaleUnit
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.label==="INIT"?"INIT · TAP TO ROLL":modelData.label==="HIT POINTS"?"HIT POINTS · EDIT":modelData.label; font.pixelSize: 20 * scaleUnit; font.bold: true; color:statCard.rolling?"white":"#555" }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text:statCard.rolling?"ROLLING…":modelData.value; font.pixelSize:(statCard.rolling?32:41)*scaleUnit; font.bold:true;color:statCard.rolling?"white":"#171717" }
+                            Text {font.family:Style.Theme.headingFont; anchors.horizontalCenter: parent.horizontalCenter; text: modelData.label==="INIT"?"INIT · TAP TO ROLL":modelData.label==="HIT POINTS"?"HIT POINTS · EDIT":modelData.label; font.pixelSize: 20 * scaleUnit; font.bold: true; color:statCard.rolling?"white":"#555" }
+                            Text {font.family:Style.Theme.headingFont; anchors.horizontalCenter: parent.horizontalCenter; text:statCard.rolling?"ROLLING…":modelData.value; font.pixelSize:(statCard.rolling?32:41)*scaleUnit; font.bold:true;color:statCard.rolling?"white":"#171717" }
                         }
                     }
                 }
             }
             Row {width:parent.width;spacing:12*scaleUnit;height:36*scaleUnit
-                Text {text:"EQUIPMENT EFFECTS";font.bold:true;font.pixelSize:29*scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter}
+                Text {font.family:Style.Theme.headingFont;text:"EQUIPMENT EFFECTS";font.bold:true;font.pixelSize:29*scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter}
                 UiButton {objectName:"sheetDefenseEdit";label:"EDIT";width:120*scaleUnit;height:parent.height;fontSize:22*scaleUnit;onActivated:app.overlays.defensePopup.open()}
             }
-            Text { width:parent.width; wrapMode:Text.WordWrap; font.pixelSize:24*scaleUnit;
+            Text {font.family:Style.Theme.bodyFont; width:parent.width; wrapMode:Text.WordWrap; font.pixelSize:24*scaleUnit;
                    text: "Stealth: " + (c.stealthDisadvantage?"DISADVANTAGE":"normal") +
                          "   |   Spellcasting: " + (c.spellcastingBlocked?"BLOCKED":"allowed") +
                          "   |   Speed: " + (c.effectiveSpeed===undefined?c.speed:c.effectiveSpeed) + " ft" }
             Repeater { model:c.equipmentWarnings||[]
-                Text { width:parent.width; wrapMode:Text.WordWrap; color:"#333";font.pixelSize:22*scaleUnit;
+                Text {font.family:Style.Theme.bodyFont; width:parent.width; wrapMode:Text.WordWrap; color:"#333";font.pixelSize:22*scaleUnit;
                        text:"! "+modelData }
             }
             Column {
@@ -61,13 +62,13 @@ Column {
                 width:parent.width;spacing:6*scaleUnit
                 Row {
                     width:parent.width;height:36*scaleUnit;spacing:12*scaleUnit
-                    Text {objectName:"conditionsHeading";text:"CONDITIONS";width:implicitWidth;height:parent.height;verticalAlignment:Text.AlignVCenter;font.bold:true;font.pixelSize:29*scaleUnit}
+                    Text {font.family:Style.Theme.headingFont;objectName:"conditionsHeading";text:"CONDITIONS";width:implicitWidth;height:parent.height;verticalAlignment:Text.AlignVCenter;font.bold:true;font.pixelSize:29*scaleUnit}
                     UiButton {objectName:"editConditionsButton";label:"EDIT";width:120*scaleUnit;height:parent.height;fontSize:22*scaleUnit;onActivated:app.overlays.conditionsPopup.open()}
                     UiButton {objectName:"sheetExhaustion";label:"EXHAUSTION "+Number(c.exhaustion||0);selected:Number(c.exhaustion||0)>0;width:280*scaleUnit;height:parent.height;fontSize:22*scaleUnit;onActivated:app.overlays.exhaustionPopup.open()}
                 }
-                Text {objectName:"conditionsSummary";text:(c.activeConditions||[]).map(function(n){return n==="Exhaustion"?"Exhaustion "+c.exhaustion+(Number(c.exhaustion)===6?" (dead)":""):n}).join(", ")||"None";width:parent.width;elide:Text.ElideRight;font.pixelSize:24*scaleUnit}
+                Text {font.family:Style.Theme.bodyFont;objectName:"conditionsSummary";text:(c.activeConditions||[]).map(function(n){return n==="Exhaustion"?"Exhaustion "+c.exhaustion+(Number(c.exhaustion)===6?" (dead)":""):n}).join(", ")||"None";width:parent.width;elide:Text.ElideRight;font.pixelSize:24*scaleUnit}
             }
-            Text { text: "ABILITIES · TAP TO ROLL · TAP SAVE FOR SAVING THROW"; font.bold: true; font.pixelSize: 30 * scaleUnit }
+            Text {font.family:Style.Theme.headingFont; text: "ABILITIES · TAP TO ROLL · TAP SAVE FOR SAVING THROW"; font.bold: true; font.pixelSize: 30 * scaleUnit }
             Grid {
                 width: parent.width
                 columns: 6
@@ -83,14 +84,14 @@ Column {
                         height: 150 * scaleUnit
                         color:rolling?"#171717":"white"
                         border.color: "#222"
-                        border.width: 2
-                        radius: 10
+                        border.width:Style.Theme.lineWidth(2)
+                        radius:Style.Theme.radius(10)
                         Column {
                             z:2
                             anchors.centerIn: parent
                             spacing: 4 * scaleUnit
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.name; font.pixelSize:27*scaleUnit;font.bold:true;color:abilityCard.rolling?"white":"#171717" }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text:abilityCard.rolling?"ROLLING…":modelData.score+"    "+app.signed(modelData.modifier);font.pixelSize:(abilityCard.rolling?27:40)*scaleUnit;color:abilityCard.rolling?"white":"#171717" }
+                            Text {font.family:Style.Theme.headingFont; anchors.horizontalCenter: parent.horizontalCenter; text: modelData.name; font.pixelSize:27*scaleUnit;font.bold:true;color:abilityCard.rolling?"white":"#171717" }
+                            Text {font.family:Style.Theme.bodyFont; anchors.horizontalCenter: parent.horizontalCenter; text:abilityCard.rolling?"ROLLING…":modelData.score+"    "+app.signed(modelData.modifier);font.pixelSize:(abilityCard.rolling?27:40)*scaleUnit;color:abilityCard.rolling?"white":"#171717" }
                             UiButton {
                                 objectName:"abilitySaveButton";property int abilityIndex:index
                                 anchors.horizontalCenter:parent.horizontalCenter
@@ -104,7 +105,7 @@ Column {
                     }
                 }
             }
-            Text {objectName:"skillChecksHeading"; text: "SKILL CHECKS  ·  TAP TO ROLL  ·  ? FOR RULES"; font.bold: true; font.pixelSize: 30 * scaleUnit }
+            Text {font.family:Style.Theme.headingFont;objectName:"skillChecksHeading"; text: "SKILL CHECKS  ·  TAP TO ROLL  ·  ? FOR RULES"; font.bold: true; font.pixelSize: 30 * scaleUnit }
             Grid {
                 width: parent.width
                 columns: 2
@@ -123,19 +124,19 @@ Column {
                          (modelData.name==="Stealth"&&c.stealthDisadvantage))?-1:0)
                     Row {
                         z:1;visible:!skillCard.busy;anchors.verticalCenter:parent.verticalCenter;x:12*scaleUnit;spacing:10*scaleUnit
-                        Text {text:modelData.name+(((c.armorCheckDisadvantage&&(modelData.ability==="STR"||modelData.ability==="DEX")) || (modelData.name==="Stealth"&&c.stealthDisadvantage))?" [DISADV.]":"");width:skillCard.width-236*scaleUnit;elide:Text.ElideRight;font.pixelSize:32*scaleUnit;color:skillCard.inverted?"white":"#171717"}
-                        Text {text:modelData.ability;width:60*scaleUnit;font.pixelSize:27*scaleUnit;color:skillCard.inverted?"white":"#555555"}
-                        Text {text:app.signed(modelData.bonus);width:50*scaleUnit;font.pixelSize:35*scaleUnit;font.bold:true;color:skillCard.inverted?"white":"#171717"}
+                        Text {font.family:Style.Theme.bodyFont;text:modelData.name+(((c.armorCheckDisadvantage&&(modelData.ability==="STR"||modelData.ability==="DEX")) || (modelData.name==="Stealth"&&c.stealthDisadvantage))?" [DISADV.]":"");width:skillCard.width-236*scaleUnit;elide:Text.ElideRight;font.pixelSize:32*scaleUnit;color:skillCard.inverted?"white":"#171717"}
+                        Text {font.family:Style.Theme.bodyFont;text:modelData.ability;width:60*scaleUnit;font.pixelSize:27*scaleUnit;color:skillCard.inverted?"white":"#555555"}
+                        Text {font.family:Style.Theme.headingFont;text:app.signed(modelData.bonus);width:50*scaleUnit;font.pixelSize:35*scaleUnit;font.bold:true;color:skillCard.inverted?"white":"#171717"}
                         UiButton {objectName:"ruleHelp";visible:game.referencePage(modelData.name,"skill")>0;label:"?";width:54*scaleUnit;height:60*scaleUnit;fontSize:30*scaleUnit;onActivated:app.openRule(modelData.name,"skill")}
                     }
                 }
             }
             }
-            Text { text: "REST & RECOVERY"; font.bold: true; font.pixelSize: 30 * scaleUnit }
+            Text {font.family:Style.Theme.headingFont; text: "REST & RECOVERY"; font.bold: true; font.pixelSize: 30 * scaleUnit }
             Row {
                 spacing: 15 * scaleUnit
                 UiButton { label: "SHORT REST"; width: 380 * scaleUnit; height: 90 * scaleUnit; onActivated: app.overlays.restWizard.open(false) }
                 UiButton { label: "LONG REST"; width: 380 * scaleUnit; height: 90 * scaleUnit; dark: true; onActivated: app.overlays.restWizard.open(true) }
             }
-            Text { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 24 * scaleUnit; text: "Rest opens a guided review for healing, Hit Dice, resources and class choices. Apply when ready; Undo reverses the whole rest." }
+            Text {font.family:Style.Theme.bodyFont; width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 24 * scaleUnit; text: "Rest opens a guided review for healing, Hit Dice, resources and class choices. Apply when ready; Undo reverses the whole rest." }
         }

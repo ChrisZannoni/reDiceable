@@ -1,6 +1,7 @@
 import QtQuick
+import "style" as Style
 Rectangle {
- id:root;objectName:"spellItemPopup";visible:false;color:"#F7F7F2"
+ id:root;objectName:"spellItemPopup";visible:false;color:Style.Theme.paperFor("#F7F7F2")
  property var game
  property real scaleUnit:1
  property int itemIndex:-1
@@ -25,18 +26,18 @@ Rectangle {
  MouseArea {anchors.fill:parent}
  Row {id:header;x:24*root.scaleUnit;y:20*root.scaleUnit;width:parent.width-48*root.scaleUnit;height:76*root.scaleUnit;spacing:16*root.scaleUnit
   UiButton {label:"BACK";width:180*root.scaleUnit;height:parent.height;onActivated:root.close()}
-  Text {text:"MAGIC-ITEM EFFECTS";width:parent.width-432*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:34*root.scaleUnit;font.bold:true}
+  Text {font.family:Style.Theme.headingFont;text:"MAGIC-ITEM EFFECTS";width:parent.width-432*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:34*root.scaleUnit;font.bold:true}
   UiButton {objectName:"spellItemSave";label:"SAVE";dark:true;width:220*root.scaleUnit;height:parent.height;onActivated:root.save()}
  }
  PagedView {id:pages;objectName:"spellItemPages";anchors{left:parent.left;right:parent.right;top:header.bottom;bottom:parent.bottom;margins:24*root.scaleUnit}contentTopMargin:18*root.scaleUnit;contentWidth:width;contentHeight:body.implicitHeight;onPageTurned:{Qt.inputMethod.hide();root.refreshRequested()}
   Column {id:body;width:pages.width;spacing:22*root.scaleUnit
-   Text {text:root.item.name||"";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:36*root.scaleUnit;font.bold:true}
-   Text {text:root.error;visible:text.length>0;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:27*root.scaleUnit;font.bold:true}
+   Text {font.family:Style.Theme.headingFont;text:root.item.name||"";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:36*root.scaleUnit;font.bold:true}
+   Text {font.family:Style.Theme.headingFont;text:root.error;visible:text.length>0;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:27*root.scaleUnit;font.bold:true}
    UiButton {objectName:"spellItemActive";label:(root.active?"✓ ":"□ ")+"EQUIPPED · held / worn / orbiting as required";enabled:(root.item.equipSlot||"gear")==="gear";selected:root.active;width:parent.width;height:80*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:root.active=!root.active}
    UiButton {objectName:"spellItemAttuned";label:(root.attuned?"✓ ":"□ ")+"I have completed attunement to this item";selected:root.attuned;width:parent.width;height:80*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:root.attuned=!root.attuned}
-   Text {width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;text:"Attunement is confirmed manually after following the item's rules. Equipped confirms the physical use requirement; it does not assign a hand. Check free hands and other equipment. Armor, shields and weapons must also be equipped in Inventory. Quantity zero removes the bonus."}
+   Text {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;text:"Attunement is confirmed manually after following the item's rules. Equipped confirms the physical use requirement; it does not assign a hand. Check free hands and other equipment. Armor, shields and weapons must also be equipped in Inventory. Quantity zero removes the bonus."}
    UiButton {visible:root.rules.known===true;label:(root.custom?"✓ ":"□ ")+"Use custom rules instead of recognized item rules";selected:root.custom;width:parent.width;height:80*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.custom=!root.custom}
-   Text {visible:!root.custom;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:28*root.scaleUnit;text:"Recognized rules: spell attack +"+(root.rules.variantRequired?root.variant:Number(root.rules.attack)||0)+", spell DC +"+(root.rules.variantRequired?(root.rules.family==="rod-of-the-pact-keeper"?root.variant:0):Number(root.rules.dc)||0)+". Attunement: "+(root.rules.attuneClasses||(root.rules.spellcasterRequired?"a spellcaster":"any character"))+". DC applies to: "+(root.rules.dcClasses||"all spell sources")+". AC bonus +"+Number(root.rules.ac||0)+"; all saves +"+Number(root.rules.saves||0)+(root.rules.baseAC?"; unarmored base "+root.rules.baseAC+" + DEX":"")+(root.rules.noArmor?"; requires no armor":"")+(root.rules.noShield?"; requires no shield":"")+(root.rules.spellAdvantage?"; advantage vs spells":"")+(root.rules.magicAdvantage?"; advantage vs other magic":"")+". Other item properties remain manual."}
+   Text {font.family:Style.Theme.bodyFont;visible:!root.custom;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:28*root.scaleUnit;text:"Recognized rules: spell attack +"+(root.rules.variantRequired?root.variant:Number(root.rules.attack)||0)+", spell DC +"+(root.rules.variantRequired?(root.rules.family==="rod-of-the-pact-keeper"?root.variant:0):Number(root.rules.dc)||0)+". Attunement: "+(root.rules.attuneClasses||(root.rules.spellcasterRequired?"a spellcaster":"any character"))+". DC applies to: "+(root.rules.dcClasses||"all spell sources")+". AC bonus +"+Number(root.rules.ac||0)+"; all saves +"+Number(root.rules.saves||0)+(root.rules.baseAC?"; unarmored base "+root.rules.baseAC+" + DEX":"")+(root.rules.noArmor?"; requires no armor":"")+(root.rules.noShield?"; requires no shield":"")+(root.rules.spellAdvantage?"; advantage vs spells":"")+(root.rules.magicAdvantage?"; advantage vs other magic":"")+". Other item properties remain manual."}
    Row {visible:!root.custom&&root.rules.variantRequired===true;spacing:14*root.scaleUnit
     Repeater {model:3
      UiButton {objectName:"spellItemVariant";property int bonusVariant:index+1;label:"+"+(index+1);selected:root.variant===index+1;width:280*root.scaleUnit;height:76*root.scaleUnit;onActivated:root.variant=index+1}
@@ -53,7 +54,7 @@ Rectangle {
     EditLine {id:classes;width:parent.width;caption:"Attunement classes (comma-separated; blank = any)";textScale:root.scaleUnit}
     EditLine {id:attackClasses;width:parent.width;caption:"Attack bonus spell classes (blank = all)";textScale:root.scaleUnit}
     EditLine {id:dcClasses;width:parent.width;caption:"DC bonus spell classes (blank = all)";textScale:root.scaleUnit}
-    Text {width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit;text:"Use your actual item's rules. These fields add spell attack, DC, AC and all-saving-throw bonuses. Do not repeat an armor/shield AC bonus already entered in equipment. A magic weapon's attack/damage bonus or an item's fixed spell DC belongs elsewhere. Other activation restrictions must be confirmed before enabling Active."}
+    Text {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit;text:"Use your actual item's rules. These fields add spell attack, DC, AC and all-saving-throw bonuses. Do not repeat an armor/shield AC bonus already entered in equipment. A magic weapon's attack/damage bonus or an item's fixed spell DC belongs elsewhere. Other activation restrictions must be confirmed before enabling Active."}
    }
   }
  }

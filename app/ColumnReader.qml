@@ -1,9 +1,10 @@
 import QtQuick
+import "style" as Style
 import "ReadingOrder.js" as Order
 Rectangle {
     id:root
     objectName:"columnReader"
-    color:"#F7F7F2";clip:true
+    color:Style.Theme.paperFor("#F7F7F2");clip:true
     property real scaleUnit:1
     property var columns:[]
     property string source:""

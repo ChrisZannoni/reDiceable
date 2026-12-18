@@ -1,4 +1,5 @@
 import QtQuick
+import "style" as Style
 
 Item {
     id:root

@@ -1,4 +1,5 @@
 import QtQuick
+import "style" as Style
 import QtQuick.Window
 import "file:/home/root/xovi/exthome/appload/diceleaf/native" as Native
 
@@ -6,10 +7,11 @@ Rectangle {
     id: app
     objectName:"reDiceableMain"
     property bool repaintPaper: false
-    color: repaintPaper ? "#F7F7F2" : "#F7F7F3"
+    color: repaintPaper ? Style.Theme.paperFor("#F7F7F2") : Style.Theme.paperFor("#F7F7F3")
     signal close
     function unloading() { if(characterCreator.item&&characterCreator.item.visible)characterCreator.item.saveDraft();flushTypedDraft();game.flushInk() }
     property var game: Native.CharacterState {}
+    Binding {target:Style.Theme;property:"name";value:app.game.appTheme}
     property var refreshService: null
     readonly property var refreshSettings:game.screenRefresh
     readonly property bool manualD20Enabled:refreshSettings.mode!=="always"&&!!refreshSettings.manual
@@ -57,6 +59,7 @@ Rectangle {
     // Listen to the action notification, not the result value: identical rerolls still need clearing.
     Connections {
         target: game
+        function onAppThemeChanged(){app.repaintPaper=!app.repaintPaper;app.requestFullRefresh("action")}
         function onRefreshSettingsChanged(){refreshTimer.stop();actionRefreshPending=false;transitionsSinceRefresh=0;lastRefreshContext=refreshContext()}
         function onCharacterSwitched() {
             nativeNotesDelay.stop();navigationDelay.stop();pageSettleDelay.stop();backgroundPreload.stop();requestedPage=-1
@@ -352,8 +355,8 @@ Rectangle {
         if(page===3&&pendingInventoryEdit>=0&&screenLoader.item){var index=pendingInventoryEdit;pendingInventoryEdit=-1;screenLoader.item.editItem(index)}
         var visited=Object.assign({},visitedPages);visited[page]=true;visitedPages=visited;requestedPage=-1;finishLoading(screenLoader);pauseBackground()
     }
-    Rectangle {objectName:"openingLibraryNotice";visible:app.loadingMessage.length>0;anchors.fill:parent;z:200;color:"#F7F7F2"
-        Text {anchors.centerIn:parent;width:parent.width-80*app.scaleUnit;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap;text:app.loadingMessage;font.pixelSize:38*app.scaleUnit;font.bold:true}
+    Rectangle {objectName:"openingLibraryNotice";visible:app.loadingMessage.length>0;anchors.fill:parent;z:200;color:Style.Theme.paperFor("#F7F7F2")
+        Text {font.family:Style.Theme.headingFont;anchors.centerIn:parent;width:parent.width-80*app.scaleUnit;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.WordWrap;text:app.loadingMessage;font.pixelSize:38*app.scaleUnit;font.bold:true}
         MouseArea {anchors.fill:parent}
         UiButton {visible:app.loadingError;anchors.horizontalCenter:parent.horizontalCenter;anchors.bottom:parent.bottom;anchors.bottomMargin:60*app.scaleUnit;label:"BACK";onActivated:{app.loadingMessage="";app.loadingError=false;app.requestFullRefresh()}}
     }
@@ -505,7 +508,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.top: parent.top
         height: 168 * scaleUnit
-        color: "#F7F7F2"
+        color: Style.Theme.paperFor("#F7F7F2")
         Rectangle {
             id:characterButton
             objectName:"sheetShortcut"
@@ -513,17 +516,17 @@ Rectangle {
             signal activated()
             x:12*scaleUnit;y:12*scaleUnit
             width:parent.width/2-82*scaleUnit;height:144*scaleUnit
-            radius:12*scaleUnit;color:selected?"#171717":"#F7F7F2"
-            border.color:"#171717";border.width:selected?3*scaleUnit:1*scaleUnit
+            radius:Style.Theme.radius(12)*scaleUnit;color:selected?"#171717":Style.Theme.paperFor("#F7F7F2")
+            border.color:"#171717";border.width:Style.Theme.lineWidth(selected?3*scaleUnit:1*scaleUnit)
             onActivated:app.navigate(0)
-            Text {x:12*scaleUnit;y:3*scaleUnit;width:parent.width-148*scaleUnit;text:"reDiceable · SHEET";font.pixelSize:21*scaleUnit;font.bold:true;color:characterButton.selected?"#DDDDDD":"#555555"}
-            Text {
+            Text {font.family:Style.Theme.headingFont;x:12*scaleUnit;y:3*scaleUnit;width:parent.width-148*scaleUnit;text:"reDiceable · SHEET";font.pixelSize:21*scaleUnit;font.bold:true;color:characterButton.selected?"#DDDDDD":"#555555"}
+            Text {font.family:Style.Theme.bodyFont;
                 id:characterName;objectName:"characterName"
                 x:12*scaleUnit;y:26*scaleUnit;width:parent.width-24*scaleUnit
                 text:app.requestedPage===0?"LOADING…":c.name||"Adventurer";elide:Text.ElideRight
                 font.pixelSize:66*scaleUnit;font.bold:true;color:characterButton.selected?"white":"#171717"
             }
-            Text {
+            Text {font.family:Style.Theme.bodyFont;
                 x:12*scaleUnit;y:103*scaleUnit;width:parent.width-24*scaleUnit
                 text:(c.classLevel||"")+"   |   "+(c.species||"");elide:Text.ElideRight
                 font.pixelSize:31*scaleUnit;color:characterButton.selected?"white":"#404040"
@@ -552,7 +555,7 @@ Rectangle {
                     c.beginPath();c.moveTo(w*.5,h*.03);c.lineTo(w*.22,h*.68);c.lineTo(w*.78,h*.68);c.closePath();c.moveTo(w*.06,h*.25);c.lineTo(w*.22,h*.68);c.lineTo(w*.5,h*.97);c.lineTo(w*.78,h*.68);c.lineTo(w*.94,h*.25);c.moveTo(w*.06,h*.75);c.lineTo(w*.22,h*.68);c.moveTo(w*.94,h*.75);c.lineTo(w*.78,h*.68);c.stroke()
                 }
                 Connections {target:app;function onPageChanged(){diceFace.requestPaint()}}
-                Text {anchors.centerIn:parent;anchors.verticalCenterOffset:5*app.scaleUnit;text:app.requestedPage===6?"LOADING":"20";font.bold:true;font.pixelSize:(app.requestedPage===6?15:29)*app.scaleUnit;color:app.page===6?"white":"#171717"}
+                Text {font.family:Style.Theme.headingFont;anchors.centerIn:parent;anchors.verticalCenterOffset:5*app.scaleUnit;text:app.requestedPage===6?"LOADING":"20";font.bold:true;font.pixelSize:(app.requestedPage===6?15:29)*app.scaleUnit;color:app.page===6?"white":"#171717"}
             }
             MouseArea {objectName:"d20TapArea";anchors.fill:parent;property bool held:false;pressAndHoldInterval:700
                 onPressed:held=false
@@ -605,7 +608,7 @@ Rectangle {
         id:standaloneHeader
         objectName:"standaloneHeader"
         visible:app.page===11||app.page===12||app.page===14
-        anchors.top:parent.top;anchors.left:parent.left;anchors.right:parent.right;height:104*scaleUnit;color:"#F7F7F2"
+        anchors.top:parent.top;anchors.left:parent.left;anchors.right:parent.right;height:104*scaleUnit;color:Style.Theme.paperFor("#F7F7F2")
         Row {anchors.left:parent.left;anchors.top:parent.top;anchors.margins:18*scaleUnit;spacing:18*scaleUnit;height:70*scaleUnit
             UiButton {objectName:"aboutBackButton";visible:app.page===12||app.page===14;label:"BACK";width:220*scaleUnit;height:parent.height;fontSize:27*scaleUnit;onActivated:app.navigate(app.page===14?app.settingsReturnPage:app.aboutReturnPage)}
             UiButton {objectName:"charactersExitButton";label:"RETURN TO REMARKABLE";width:440*scaleUnit;height:parent.height;fontSize:26*scaleUnit;onActivated:app.exitApp()}
@@ -687,7 +690,7 @@ Rectangle {
         Rectangle {
             objectName:"moreMenu"
             anchors.right:parent.right;anchors.rightMargin:12*scaleUnit;y:tabs.y+tabs.height+12*scaleUnit
-            width:510*scaleUnit;height:moreMenuItems.implicitHeight+24*scaleUnit;color:"#F7F7F2";border.color:"#171717";border.width:3
+            width:510*scaleUnit;height:moreMenuItems.implicitHeight+24*scaleUnit;color:Style.Theme.paperFor("#F7F7F2");border.color:"#171717";border.width:Style.Theme.lineWidth(3)
             Column {id:moreMenuItems;anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:12*scaleUnit;spacing:9*scaleUnit
                 UiButton {objectName:"charactersMenuItem";selected:app.page===11;label:"CHARACTERS";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.navigate(11)}
                 Item {objectName:"menuSectionDivider";width:parent.width;height:24*scaleUnit;Rectangle {anchors.verticalCenter:parent.verticalCenter;width:parent.width;height:2*scaleUnit;color:"#555"}}
@@ -725,7 +728,7 @@ Rectangle {
         anchors.fill: parent
         visible: app.page === 7
         z: 20
-        color: "#F7F7F2"
+        color: Style.Theme.paperFor("#F7F7F2")
         Column {
             anchors.fill: parent
             anchors.margins: 12 * scaleUnit
@@ -739,7 +742,7 @@ Rectangle {
                     label: "← BACK"; width: 240 * scaleUnit; height: parent.height; fontSize: 27 * scaleUnit
                     onActivated: { app.resetInkWarnings(); app.saveInkTitle(); app.page=app.notesReturnPage }
                 }
-                Text {
+                Text {font.family:Style.Theme.headingFont;
                     width: notesHeader.width - 254*scaleUnit
                     height: parent.height
                     text: "BETA IN-APP HANDWRITTEN NOTES"
@@ -749,7 +752,7 @@ Rectangle {
                 }
 
             }
-            Text {
+            Text {font.family:Style.Theme.headingFont;
                 id:betaNotesNotice
                 objectName:"betaNotesNotice"
                 width:parent.width
@@ -772,7 +775,7 @@ Rectangle {
                         enabled: app.inkIndex > 0
                         onActivated: app.showInkPage(app.inkIndex-1)
                     }
-                    Text {
+                    Text {font.family:Style.Theme.headingFont;
                         width: 135 * scaleUnit; height: parent.height
                         text: (app.inkIndex+1) + " / " + ((c.inkPages||[]).length)
                         font.pixelSize: 28*scaleUnit; font.bold: true
@@ -820,11 +823,11 @@ Rectangle {
                 Row {
                     id: inkTitleRow
                     width: parent.width; height: 75 * scaleUnit; spacing: 12*scaleUnit
-                    Text { width: 145 * scaleUnit; height: parent.height; text: "TITLE"; font.pixelSize: 27*scaleUnit; font.bold: true; verticalAlignment: Text.AlignVCenter }
+                    Text {font.family:Style.Theme.headingFont; width: 145 * scaleUnit; height: parent.height; text: "TITLE"; font.pixelSize: 27*scaleUnit; font.bold: true; verticalAlignment: Text.AlignVCenter }
                     Rectangle {
                         width: parent.width - 359*scaleUnit; height: parent.height
-                        color: "white"; border.color: "#222"; border.width: 2
-                        TextInput {
+                        color: "white"; border.color: "#222"; border.width:Style.Theme.lineWidth(2)
+                        TextInput {font.family:Style.Theme.bodyFont;
                             id: notePageTitle
                             anchors.fill: parent; anchors.margins: 11*scaleUnit
                             text: app.inkPageTitle()

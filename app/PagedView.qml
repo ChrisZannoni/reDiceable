@@ -1,11 +1,12 @@
 import QtQuick
+import "style" as Style
 
 Rectangle {
     id: root
     property bool repaintPaper: false
     property bool backgroundPhase: false
     // Independent channels prevent a scroll reset from cancelling a tab repaint.
-    color: Qt.rgba(247/255, (repaintPaper ? 243 : 247)/255, (backgroundPhase ? 234 : 242)/255, 1)
+    color: Qt.rgba(Style.Theme.paper.r, Math.max(0,Style.Theme.paper.g-(repaintPaper?4/255:0)), Math.max(0,Style.Theme.paper.b-(backgroundPhase?8/255:0)), 1)
     objectName: "pagedView"
     default property alias pageContents: pageContent.data
     property alias contentY: viewport.contentY
@@ -189,7 +190,7 @@ Rectangle {
                 enabled: root.contentX > 0
                 onActivated: root.turnColumn(-1)
             }
-            Text {
+            Text {font.family:Style.Theme.bodyFont;
                 text: root.pageNumber + " / " + root.pageCount
                 width: (parent.width - (root.maxX > 0 ? 24 : 12)) / (root.maxX > 0 ? 5 : 3)
                 height: parent.height

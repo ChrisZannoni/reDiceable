@@ -1,4 +1,5 @@
 import QtQuick
+import "style" as Style
 
 Rectangle {
     id: root
@@ -18,9 +19,9 @@ Rectangle {
     implicitHeight: 75
     color: !root.enabled ? "#D5D5D5" : root.inverted ? "#171717" : "#FFFFFF"
     border.color: root.enabled ? "#222222" : "#999999"
-    border.width: 2
-    radius: 9
-    Text {
+    border.width:Style.Theme.lineWidth(2)
+    radius:Style.Theme.radius(9)
+    Text {font.family:Style.Theme.buttonFont;
         anchors.centerIn: parent
         width: parent.width - 14
         horizontalAlignment: Text.AlignHCenter
@@ -30,6 +31,7 @@ Rectangle {
         font.bold: true
         text: root.loading ? "LOADING…" : root.busy ? "ROLLING…" : root.label
     }
+    Loader {anchors.fill:parent;active:root.visible&&height>=48&&Style.Theme.name!=="classic"&&Style.Theme.name!=="minimal";sourceComponent:Component {Style.Ornament {ink:root.inverted?Style.Theme.inverseInk:Style.Theme.ink}}}
     MouseArea {
         id: tapArea
         onPressed: if(root.acceptsTap&&root.rollFeedback)feedbackTimer.restart()

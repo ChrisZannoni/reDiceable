@@ -4,6 +4,7 @@
 #include <QSaveFile>
 #include <QUuid>
 #include <QSet>
+#include <QStringList>
 
 void CharacterState::normalizeTypedNotes(){
     QJsonArray pages=m_data.value("typedNotesPages").toArray();
@@ -67,6 +68,20 @@ bool CharacterState::setScreenRefresh(const QString &mode,int interval,bool manu
         auto preferences=m_preferences;preferences["screenRefresh"]=QJsonObject::fromVariantMap(settings);
         if(!savePreferences(preferences))return false;
         emit refreshSettingsChanged();
+    }
+    if(!m_characterError.isEmpty()){m_characterError.clear();emit charactersChanged();}
+    return true;
+}
+
+QString CharacterState::appTheme() const {
+    const auto name=m_preferences.value("appTheme").toString("classic");
+    return QStringList{"classic","medieval","minimal","arcane","journal"}.contains(name)?name:QString("classic");
+}
+bool CharacterState::setAppTheme(const QString &name) {
+    if(!QStringList{"classic","medieval","minimal","arcane","journal"}.contains(name))return characterFailure("Choose an app style.");
+    if(name!=appTheme()){
+        auto preferences=m_preferences;preferences["appTheme"]=name;if(!savePreferences(preferences))return false;
+        emit appThemeChanged();
     }
     if(!m_characterError.isEmpty()){m_characterError.clear();emit charactersChanged();}
     return true;

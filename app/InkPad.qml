@@ -1,4 +1,5 @@
 import QtQuick
+import "style" as Style
 import "file:/home/root/xovi/exthome/appload/diceleaf/native" as Native
 Rectangle {
     id: ink
@@ -8,7 +9,7 @@ Rectangle {
     signal strokeCommitted(string json)
     signal writingStarted()
     color: "white"
-    border.width: 2
+    border.width:Style.Theme.lineWidth(2)
     border.color: "#111"
     function clearInk() { renderer.clearInk() }
     function eraseLast() { renderer.eraseLast() }

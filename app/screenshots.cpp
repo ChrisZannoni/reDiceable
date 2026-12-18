@@ -24,7 +24,7 @@ int main(int argc,char**argv){
  const int width=qEnvironmentVariableIntValue("REDICEABLE_WIDTH")?qEnvironmentVariableIntValue("REDICEABLE_WIDTH"):1404; const int height=qEnvironmentVariableIntValue("REDICEABLE_HEIGHT")?qEnvironmentVariableIntValue("REDICEABLE_HEIGHT"):1872;
  QQuickWindow window;window.resize(width,height);root->setParentItem(window.contentItem());root->setSize({qreal(width),qreal(height)});
  QQmlComponent stub(&engine);stub.setData("import QtQml; QtObject {function refresh(){}}",QUrl());root->setProperty("refreshService",QVariant::fromValue(stub.create()));window.show();
- auto game=qobject_cast<CharacterState*>(root->property("game").value<QObject*>());CHECK(game);
+ auto game=qobject_cast<CharacterState*>(root->property("game").value<QObject*>());CHECK(game);if(argc>2)CHECK(game->setAppTheme(QString::fromLocal8Bit(argv[2])));
  CHECK(game->createCharacter(json({
   {"name","Rowan Ash"},{"className","Warlock"},{"level",5},{"species","Human"},{"background","Sage"},{"maxHP",38},{"initiative",2},{"speed",30},
   {"scores",QJsonObject{{"STR",8},{"DEX",14},{"CON",14},{"INT",12},{"WIS",12},{"CHA",18}}},

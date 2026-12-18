@@ -1,4 +1,5 @@
 import QtQuick
+import "../style" as Style
 import QtQuick.Window
 import ".."
 
@@ -11,7 +12,7 @@ Column {
 
             width: parent.width
             spacing: 24 * scaleUnit
-            Text { text: "QUICK DICE"; font.bold: true; font.pixelSize: 36 * scaleUnit }
+            Text {font.family:Style.Theme.headingFont; text: "QUICK DICE"; font.bold: true; font.pixelSize: 36 * scaleUnit }
             Grid {
                 width: parent.width
                 columns: 3
@@ -22,7 +23,7 @@ Column {
                     UiButton { label: "D" + modelData; width: (parent.width - 28 * scaleUnit)/3; height: 120 * scaleUnit; fontSize: 37 * scaleUnit; rollFeedback:true;onActivated: game.rollDie(modelData) }
                 }
             }
-            Text { text: "D20 ROLLS"; font.bold: true; font.pixelSize: 32 * scaleUnit }
+            Text {font.family:Style.Theme.headingFont; text: "D20 ROLLS"; font.bold: true; font.pixelSize: 32 * scaleUnit }
             Row {
                 spacing: 12 * scaleUnit
                 UiButton { label: "NORMAL"; width: 297 * scaleUnit; height: 90 * scaleUnit; rollFeedback:true;onActivated: game.rollD20(0,0) }

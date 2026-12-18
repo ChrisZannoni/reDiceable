@@ -1,10 +1,11 @@
 import QtQuick
+import "style" as Style
 import "PageCrops.js" as Crops
 Rectangle {
     id: reader
     objectName: "fullPageReader"
     visible: false
-    color: "#F7F7F2"
+    color: Style.Theme.paperFor("#F7F7F2")
     property real scaleUnit: 1
     property string libraryDirectory: ""
     property int documentPage: 1
@@ -21,7 +22,7 @@ Rectangle {
     function show(page,title,message){requestedPage=Math.max(1,Math.min(364,page));heading=title;explanation=message||"";zoom=1;visible=true;openDelay.restart();refreshRequested()}
     onOpeningChanged:refreshRequested()
     onVisibleChanged:if(!visible)openDelay.stop()
-    Rectangle {objectName:"readerOpeningNotice";visible:reader.opening;anchors.centerIn:parent;width:650*reader.scaleUnit;height:120*reader.scaleUnit;color:"#F7F7F2";border.width:2;radius:10*reader.scaleUnit;z:10;Text {anchors.centerIn:parent;text:"OPENING…";font.pixelSize:38*reader.scaleUnit;font.bold:true}}
+    Rectangle {objectName:"readerOpeningNotice";visible:reader.opening;anchors.centerIn:parent;width:650*reader.scaleUnit;height:120*reader.scaleUnit;color:Style.Theme.paperFor("#F7F7F2");border.width:Style.Theme.lineWidth(2);radius:Style.Theme.radius(10)*reader.scaleUnit;z:10;Text {font.family:Style.Theme.headingFont;anchors.centerIn:parent;text:"OPENING…";font.pixelSize:38*reader.scaleUnit;font.bold:true}}
 
     function next(){if(columnMode)columnView.next();else if(documentPage<364)documentPage++}
     function previous(){if(columnMode)columnView.previous();else if(documentPage>1)documentPage--}
@@ -34,7 +35,7 @@ Rectangle {
         y:8*reader.scaleUnit;width:116*reader.scaleUnit;spacing:12*reader.scaleUnit
         UiButton {objectName:"readerBack";label:"BACK";width:parent.width;height:78*reader.scaleUnit;fontSize:23*reader.scaleUnit;onActivated:{reader.visible=false;reader.refreshRequested()}}
         UiButton {objectName:"readerPrevious";label:"▲ PREV";width:parent.width;height:78*reader.scaleUnit;fontSize:21*reader.scaleUnit;enabled:reader.documentPage>1 || (reader.columnMode&&!columnView.atStart);onActivated:reader.previous()}
-        Text {text:reader.documentPage+" / 364"+(reader.columnMode?"\n"+columnView.position:"");width:parent.width;height:(reader.columnMode?76:40)*reader.scaleUnit;font.pixelSize:20*reader.scaleUnit;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignHCenter}
+        Text {font.family:Style.Theme.bodyFont;text:reader.documentPage+" / 364"+(reader.columnMode?"\n"+columnView.position:"");width:parent.width;height:(reader.columnMode?76:40)*reader.scaleUnit;font.pixelSize:20*reader.scaleUnit;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignHCenter}
         UiButton {objectName:"readerNext";label:"NEXT ▼";width:parent.width;height:78*reader.scaleUnit;fontSize:21*reader.scaleUnit;enabled:reader.documentPage<364 || (reader.columnMode&&!columnView.atEnd);onActivated:reader.next()}
         UiButton {objectName:"readerRead";label:reader.columnMode?"PAGE":"READ";selected:reader.columnMode;width:parent.width;height:78*reader.scaleUnit;fontSize:23*reader.scaleUnit;onActivated:reader.toggleReading()}
         UiButton {enabled:!reader.columnMode;label:"+";width:parent.width;height:78*reader.scaleUnit;fontSize:34*reader.scaleUnit;onActivated:{reader.zoom=Math.min(3,reader.zoom+.25);reader.refreshRequested()}}
@@ -45,8 +46,8 @@ Rectangle {
         id:info
         x:8*reader.scaleUnit;y:8*reader.scaleUnit;width:toolbar.x-x-8*reader.scaleUnit
         height:reader.explanation.length?94*reader.scaleUnit:52*reader.scaleUnit
-        radius:10*reader.scaleUnit;color:"#F7F7F2";border.color:"#777777";border.width:1
-        Text {anchors.fill:parent;anchors.margins:8*reader.scaleUnit;text:reader.heading+(reader.explanation.length?"\n"+reader.explanation:"");font.pixelSize:24*reader.scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:3;elide:Text.ElideRight}
+        radius:Style.Theme.radius(10)*reader.scaleUnit;color:Style.Theme.paperFor("#F7F7F2");border.color:"#777777";border.width:Style.Theme.lineWidth(1)
+        Text {font.family:Style.Theme.bodyFont;anchors.fill:parent;anchors.margins:8*reader.scaleUnit;text:reader.heading+(reader.explanation.length?"\n"+reader.explanation:"");font.pixelSize:24*reader.scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:3;elide:Text.ElideRight}
     }
     PagedView {
         id:viewport

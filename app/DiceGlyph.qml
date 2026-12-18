@@ -1,4 +1,5 @@
 import QtQuick
+import "style" as Style
 Item {
     id:die
     property int sides:20
@@ -29,9 +30,9 @@ Item {
             c.fill();c.stroke()
             if(die.sides>=12){c.strokeStyle=die.naturalExtreme?"#FFFFFF":"#171717";c.lineWidth=1*die.unit;c.beginPath();c.moveTo(w*.5,h*.02);c.lineTo(w*.18,h*.78);c.lineTo(w*.82,h*.78);c.closePath();c.stroke()}
         }
-        Text {anchors.centerIn:parent;anchors.verticalCenterOffset:die.sides===4?8*die.unit:0;text:die.manual?"?":die.value;font.pixelSize:29*die.unit;font.bold:true;color:die.naturalExtreme?"white":"#171717";style:Text.Outline;styleColor:die.naturalExtreme?"#171717":"white"}
+        Text {font.family:Style.Theme.buttonFont;anchors.centerIn:parent;anchors.verticalCenterOffset:die.sides===4?8*die.unit:0;text:die.manual?"?":die.value;font.pixelSize:29*die.unit;font.bold:true;color:die.naturalExtreme?"white":"#171717";style:Text.Outline;styleColor:die.naturalExtreme?"#171717":"white"}
         Rectangle {visible:!die.kept;anchors.centerIn:parent;width:parent.width;height:2*die.unit;rotation:-35;color:die.naturalExtreme?"white":"#171717"}
         Connections {target:die;function onSidesChanged(){face.requestPaint()} function onNaturalExtremeChanged(){face.requestPaint()}}
     }
-    Text {anchors.bottom:parent.bottom;width:parent.width;text:"d"+die.sides;font.pixelSize:18*die.unit;font.bold:true;horizontalAlignment:Text.AlignHCenter;color:"#000000"}
+    Text {font.family:Style.Theme.buttonFont;anchors.bottom:parent.bottom;width:parent.width;text:"d"+die.sides;font.pixelSize:18*die.unit;font.bold:true;horizontalAlignment:Text.AlignHCenter;color:"#000000"}
 }

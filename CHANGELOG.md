@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0 / Paper Pro beta 18
+
+- Add persistent app styles in Settings/Backup: Classic, Medieval, Minimal, Arcane, and Adventurer's Journal. Keep Classic as the default and preserve control/text sizes; apply typography, panel framing and e-ink-friendly decoration across character screens, dialogs and creation.
+- Preserve character saves, refresh preferences and native reMarkable UI when changing style. Use only fonts already available on the device.
+- Publish a D&D Beyond PDF-to-JSON prompt, native-format schema/template, optional widget extraction helper and validated Windows uploader. Upload as a new character without replacing the active save; keep the private reference sheet out of public packages.
+
 ## 1.7.0 / Paper Pro beta 17
 
 - Autosave unfinished character creation as separate draft cards; resume fields, equipment and spell choices, wizard section, page, and spell-guide step across restarts. Save & Exit keeps the active character unchanged; completion removes the draft without duplicate characters.

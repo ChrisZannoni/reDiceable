@@ -2,9 +2,9 @@
 
 An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a compact interface designed for an e-ink screen.
 
-**Version:** 1.7.0
+**Version:** 2.0.0
 
-**Compiled app:** [reDiceable 1.7.0 ZIP](dist/reDiceable-1.7.0.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
+**Compiled app:** [reDiceable 2.0.0 ZIP](dist/reDiceable-2.0.0.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
 
 The compiled package needs no Qt SDK. First installs render the included SRD using Python/PyMuPDF; upgrades can reuse library images. See INSTALL.md for the tested model/firmware and existing Xovi/AppLoad prerequisites.
 
@@ -12,11 +12,15 @@ The compiled package needs no Qt SDK. First installs render the included SRD usi
 **Creator:** Chris Stagg
 **Co-Creator:** Codex (GPT-6.1 sol)
 
-**Paper Pro beta:** [ARM64 app, setup scripts and instructions](docs/paper-pro.md). Built for Paper Pro (ferrari), software 3.29.1.0 / OS 6.0.112. Verified under ARM64 emulation; physical Paper Pro testing is still needed. Choose the Paper Pro download rather than the RM2 package above.
-
 ## Import from D&D Beyond
 
 Use the [PDF-to-JSON conversion guide and LLM prompt](tools/character-import/README.md), then the validated uploader to add a new character without replacing your active save. [Download the Windows import tools ZIP](dist/reDiceable-DnDBeyond-Import-Windows.zip?raw=true). Works with reDiceable 1.7.0+ on both supported models.
+
+## App styles
+
+Choose Classic, Medieval, Minimal, Arcane or Adventurer's Journal in **... -> Settings/Backup -> App Style**. [Preview all five styles](docs/themes.md). The choice is saved across restarts and characters.
+
+**Paper Pro beta:** [ARM64 app, setup scripts and instructions](docs/paper-pro.md). Built for Paper Pro (ferrari), software 3.29.1.0 / OS 6.0.112. Verified under ARM64 emulation; physical Paper Pro testing is still needed. Choose the Paper Pro download rather than the RM2 package above.
 
 ## Screenshots
 
@@ -185,7 +189,7 @@ Class slot/Pact counters and Magic Initiate uses remain manually tracked. Mystic
 
 `diceleaf-spell-setup-tests` checks guided navigation, class/level/ritual filters, separate grant counts, Pact and Magic Initiate counters, spellbook preparation, duplicate linking, all Arcanum levels, draft isolation and step pagination across classes and starting levels.
 
-## Version 1.7.0 interface and distribution
+## Version 2.0.0 interface and distribution
 
 Character creation keeps Back/Next at the top, above the keyboard. Character cards show Switching before the saved character opens. Library navigation/pages show Opening while loading. Saving a changed character name displays the expected native notebook name; existing document-ID bindings continue to work. Character identity editing has no unnecessary Prev/Next controls. Combat names wrap to two lines, the HP dialog includes +10 HP, and the skill heading says Tap to Roll.
 

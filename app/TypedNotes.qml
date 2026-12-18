@@ -1,4 +1,5 @@
 import QtQuick
+import "style" as Style
 import QtQuick.Window
 Item {
     id:root
@@ -40,21 +41,21 @@ Item {
     Column {
         id:toolbar;width:parent.width;spacing:8*root.scaleUnit
         Row {width:parent.width;spacing:8*root.scaleUnit
-            Text {text:"TYPED NOTES";width:parent.width-954*root.scaleUnit;height:48*root.scaleUnit;font.pixelSize:30*root.scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
+            Text {font.family:Style.Theme.headingFont;text:"TYPED NOTES";width:parent.width-954*root.scaleUnit;height:48*root.scaleUnit;font.pixelSize:30*root.scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
             UiButton {id:navToggle;objectName:"typedNotesNavToggle";label:"";width:470*root.scaleUnit;height:42*root.scaleUnit;onActivated:{if(root.game.setTypedNotesOnNav(!root.game.typedNotesOnNav))root.error="";else root.error=root.game.characterError;root.refreshRequested()}
             Row {x:10*root.scaleUnit;anchors.verticalCenter:parent.verticalCenter;spacing:12*root.scaleUnit
-                Rectangle {width:26*root.scaleUnit;height:26*root.scaleUnit;border.width:2;border.color:"#222";color:root.game.typedNotesOnNav?"#171717":"white";Text {visible:root.game.typedNotesOnNav;text:"✓";anchors.centerIn:parent;color:"white";font.bold:true;font.pixelSize:23*root.scaleUnit}}
-                Text {text:"Show this on the main nav";font.pixelSize:25*root.scaleUnit;color:navToggle.inverted?"white":"#171717"}
+                Rectangle {width:26*root.scaleUnit;height:26*root.scaleUnit;border.width:Style.Theme.lineWidth(2);border.color:"#222";color:root.game.typedNotesOnNav?"#171717":"white";Text {font.family:Style.Theme.headingFont;visible:root.game.typedNotesOnNav;text:"✓";anchors.centerIn:parent;color:"white";font.bold:true;font.pixelSize:23*root.scaleUnit}}
+                Text {font.family:Style.Theme.bodyFont;text:"Show this on the main nav";font.pixelSize:25*root.scaleUnit;color:navToggle.inverted?"white":"#171717"}
             }
         }
             UiButton {objectName:"previousTypedPage";label:"PREV";enabled:root.pageIndex>0;width:100*root.scaleUnit;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.turnPage(-1)}
-            Text {objectName:"typedPageNumber";text:(root.pageIndex+1)+" / "+root.pages.length;width:92*root.scaleUnit;height:48*root.scaleUnit;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignHCenter;font.pixelSize:25*root.scaleUnit;font.bold:true}
+            Text {font.family:Style.Theme.headingFont;objectName:"typedPageNumber";text:(root.pageIndex+1)+" / "+root.pages.length;width:92*root.scaleUnit;height:48*root.scaleUnit;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignHCenter;font.pixelSize:25*root.scaleUnit;font.bold:true}
             UiButton {objectName:"nextTypedPage";label:"NEXT";enabled:root.pageIndex+1<root.pages.length;width:100*root.scaleUnit;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.turnPage(1)}
             UiButton {objectName:"addTypedPage";label:"+ PAGE";width:120*root.scaleUnit;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.addPage()}
         }
         Row {width:parent.width;spacing:10*root.scaleUnit
-            Rectangle {width:parent.width-130*root.scaleUnit;height:56*root.scaleUnit;color:"white";border.width:2;border.color:"#222";radius:6*root.scaleUnit
-                TextInput {id:titleInput;renderType:Text.NativeRendering;objectName:"typedPageTitle";anchors.fill:parent;anchors.margins:10*root.scaleUnit;font.pixelSize:29*root.scaleUnit;clip:true;selectByMouse:true;onTextChanged:root.editChanged();onEditingFinished:if(!root.loading)root.saveDraft()}
+            Rectangle {width:parent.width-130*root.scaleUnit;height:56*root.scaleUnit;color:"white";border.width:Style.Theme.lineWidth(2);border.color:"#222";radius:Style.Theme.radius(6)*root.scaleUnit
+                TextInput {font.family:Style.Theme.bodyFont;id:titleInput;renderType:Text.NativeRendering;objectName:"typedPageTitle";anchors.fill:parent;anchors.margins:10*root.scaleUnit;font.pixelSize:29*root.scaleUnit;clip:true;selectByMouse:true;onTextChanged:root.editChanged();onEditingFinished:if(!root.loading)root.saveDraft()}
             }
             UiButton {objectName:"saveTypedNotes";label:"SAVE";width:120*root.scaleUnit;height:56*root.scaleUnit;fontSize:24*root.scaleUnit;onActivated:{root.saveDraft();Qt.inputMethod.hide();root.forceActiveFocus()}}
         }
@@ -63,7 +64,7 @@ Item {
     Rectangle {
         anchors.top:toolbar.bottom;anchors.topMargin:10*root.scaleUnit;width:parent.width
         height:Math.max(120*root.scaleUnit,root.height-toolbar.height-48*root.scaleUnit-root.keyboardInset)
-        color:"white";border.width:2;border.color:"#222"
+        color:"white";border.width:Style.Theme.lineWidth(2);border.color:"#222"
         Item {
             id:editorPages;objectName:"typedTextViewport";anchors.fill:parent;anchors.margins:12*root.scaleUnit
             property alias contentY:viewport.contentY
@@ -82,14 +83,14 @@ Item {
                 height:parent.height-(editorPages.needsControls?52*root.scaleUnit:0)
                 clip:true;interactive:false;boundsBehavior:Flickable.StopAtBounds
                 contentWidth:width;contentHeight:Math.max(height,editorPages.contentHeight)
-                TextEdit {id:bodyInput;textFormat:TextEdit.PlainText;renderType:TextEdit.NativeRendering;objectName:"typedPageBody";width:viewport.width;wrapMode:TextEdit.Wrap;selectByMouse:true;color:"#171717";font.pixelSize:31*root.scaleUnit;cursorDelegate:Rectangle {width:2*root.scaleUnit;height:bodyInput.cursorRectangle.height;color:"#171717"}onTextChanged:root.editChanged();onCursorRectangleChanged:Qt.callLater(root.ensureCursorVisible);onActiveFocusChanged:if(!activeFocus&&!root.loading)root.saveDraft()}
+                TextEdit {font.family:Style.Theme.bodyFont;id:bodyInput;textFormat:TextEdit.PlainText;renderType:TextEdit.NativeRendering;objectName:"typedPageBody";width:viewport.width;wrapMode:TextEdit.Wrap;selectByMouse:true;color:"#171717";font.pixelSize:31*root.scaleUnit;cursorDelegate:Rectangle {width:2*root.scaleUnit;height:bodyInput.cursorRectangle.height;color:"#171717"}onTextChanged:root.editChanged();onCursorRectangleChanged:Qt.callLater(root.ensureCursorVisible);onActiveFocusChanged:if(!activeFocus&&!root.loading)root.saveDraft()}
             }
             Row {visible:editorPages.needsControls;anchors.bottom:parent.bottom;width:parent.width;spacing:12*root.scaleUnit
                 UiButton {label:"PREV TEXT";width:(parent.width-180*root.scaleUnit)/2;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;enabled:editorPages.pageNumber>1;onActivated:editorPages.turnPage(-1)}
-                Text {text:editorPages.pageNumber+" / "+editorPages.pageCount;width:156*root.scaleUnit;height:48*root.scaleUnit;font.pixelSize:25*root.scaleUnit;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
+                Text {font.family:Style.Theme.bodyFont;text:editorPages.pageNumber+" / "+editorPages.pageCount;width:156*root.scaleUnit;height:48*root.scaleUnit;font.pixelSize:25*root.scaleUnit;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
                 UiButton {label:"NEXT TEXT";width:(parent.width-180*root.scaleUnit)/2;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;enabled:editorPages.pageNumber<editorPages.pageCount;onActivated:editorPages.turnPage(1)}
             }
         }
     }
-    Text {anchors.bottom:parent.bottom;anchors.bottomMargin:root.keyboardInset;width:parent.width;height:28*root.scaleUnit;text:root.error.length?root.error:root.dirty?"Unsaved changes…":"Saved automatically";elide:Text.ElideRight;font.pixelSize:23*root.scaleUnit;font.bold:root.error.length>0;color:"#444"}
+    Text {font.family:Style.Theme.bodyFont;anchors.bottom:parent.bottom;anchors.bottomMargin:root.keyboardInset;width:parent.width;height:28*root.scaleUnit;text:root.error.length?root.error:root.dirty?"Unsaved changes…":"Saved automatically";elide:Text.ElideRight;font.pixelSize:23*root.scaleUnit;font.bold:root.error.length>0;color:"#444"}
 }

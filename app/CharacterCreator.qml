@@ -1,8 +1,9 @@
 import QtQuick
+import "style" as Style
 Rectangle {
     id:root
     objectName:"characterCreator"
-    visible:false;color:"#F7F7F2"
+    visible:false;color:Style.Theme.paperFor("#F7F7F2")
     property var game
     property real scaleUnit:1
     property int step:0
@@ -75,16 +76,16 @@ Rectangle {
     onStepChanged:{scheduleDraftSave();error="";Qt.inputMethod.hide();if(pages)pages.contentY=0;refreshRequested()}
     Row {id:header;x:20*root.scaleUnit;y:12*root.scaleUnit;width:parent.width-40*root.scaleUnit;height:76*root.scaleUnit;spacing:16*root.scaleUnit
         UiButton {objectName:"creationCancel";label:"SAVE & EXIT";width:240*root.scaleUnit;height:parent.height;fontSize:26*root.scaleUnit;onActivated:root.close()}
-        Text {text:"CREATE CHARACTER  ·  "+(root.step+1)+" / 10";width:parent.width-476*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:32*root.scaleUnit;font.bold:true}
+        Text {font.family:Style.Theme.headingFont;text:"CREATE CHARACTER  ·  "+(root.step+1)+" / 10";width:parent.width-476*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:32*root.scaleUnit;font.bold:true}
         UiButton {label:"CLASS RULES";width:204*root.scaleUnit;height:parent.height;fontSize:24*root.scaleUnit;onActivated:{Qt.inputMethod.hide();root.ruleRequested(Number(root.guide.page)||22,root.draft.className||"Character creation")}}
     }
     Row {id:creationNav;objectName:"creationNavigation";x:24*root.scaleUnit;anchors.top:header.bottom;anchors.topMargin:12*root.scaleUnit;width:parent.width-48*root.scaleUnit;height:78*root.scaleUnit;spacing:20*root.scaleUnit
         UiButton {objectName:"creationBack";label:"BACK";enabled:root.step>0;width:260*root.scaleUnit;height:parent.height;onActivated:{if(root.step===8&&stepLoader.item&&stepLoader.item.backMagic&&stepLoader.item.backMagic())return;root.step--}}
-        Text {text:"Progress saves as a draft. Resume it from Characters.";width:parent.width-600*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:24*root.scaleUnit;wrapMode:Text.WordWrap}
+        Text {font.family:Style.Theme.bodyFont;text:"Progress saves as a draft. Resume it from Characters.";width:parent.width-600*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:24*root.scaleUnit;wrapMode:Text.WordWrap}
         UiButton {objectName:"creationNext";label:root.step===9?"CREATE & OPEN":root.step===8?(stepLoader.item&&stepLoader.item.magicLast?"REVIEW CHARACTER":"NEXT SPELL STEP"):"NEXT SECTION";dark:true;width:300*root.scaleUnit;height:parent.height;fontSize:27*root.scaleUnit;onActivated:root.next()}
     }
-    Text {id:stepTitle;x:24*root.scaleUnit;anchors.top:creationNav.bottom;anchors.topMargin:14*root.scaleUnit;text:root.titles[root.step];font.pixelSize:38*root.scaleUnit;font.bold:true}
-    Text {id:errorText;x:24*root.scaleUnit;anchors.top:stepTitle.bottom;width:parent.width-48*root.scaleUnit;height:root.error.length?76*root.scaleUnit:12*root.scaleUnit;text:root.error;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;font.bold:true}
+    Text {font.family:Style.Theme.headingFont;id:stepTitle;x:24*root.scaleUnit;anchors.top:creationNav.bottom;anchors.topMargin:14*root.scaleUnit;text:root.titles[root.step];font.pixelSize:38*root.scaleUnit;font.bold:true}
+    Text {font.family:Style.Theme.headingFont;id:errorText;x:24*root.scaleUnit;anchors.top:stepTitle.bottom;width:parent.width-48*root.scaleUnit;height:root.error.length?76*root.scaleUnit:12*root.scaleUnit;text:root.error;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;font.bold:true}
     PagedView {id:pages;objectName:"creationViewport";layoutKey:root.step+":"+Number(root.draft.spellGuideStep||0);anchors{top:errorText.bottom;bottom:parent.bottom;left:parent.left;right:parent.right;margins:24*root.scaleUnit} contentWidth:width;contentHeight:stepLoader.item?stepLoader.item.implicitHeight+24*root.scaleUnit:0;showControls:contentHeight>height;onPageTurned:{root.scheduleDraftSave();Qt.inputMethod.hide();root.refreshRequested()}
         Loader {id:stepLoader;width:pages.width;active:root.visible;sourceComponent:[identity,origin,scores,skills,training,stats,features,equipment,magic,review][root.step]}
     }
@@ -93,13 +94,13 @@ Rectangle {
         objectName:"creationField"
         width:parent.width;scaleUnit:root.scaleUnit;value:String(root.draft[draftKey]===undefined?"":root.draft[draftKey]);onValueChanged:{if(root.visible&&draftKey.length&&String(root.draft[draftKey])!==value)root.put(draftKey,value)}
     }
-    component Hint: Text {width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;color:"#333"}
+    component Hint: Text {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;color:"#333"}
     component CatalogSelections: Column {
         property string selectionKey
         width:parent.width;spacing:10*root.scaleUnit
         Repeater {model:root.draft[parent.selectionKey]||[]
             Row {property var selectedEntry:modelData;property int selectedIndex:index;width:parent.width;spacing:12*root.scaleUnit
-                Text {text:(typeof modelData==="string"?"":modelData.qty+" × ")+root.game.catalogEntry(typeof modelData==="string"?modelData:modelData.id).name;width:parent.width-150*root.scaleUnit;wrapMode:Text.WordWrap;font.pixelSize:28*root.scaleUnit}
+                Text {font.family:Style.Theme.bodyFont;text:(typeof modelData==="string"?"":modelData.qty+" × ")+root.game.catalogEntry(typeof modelData==="string"?modelData:modelData.id).name;width:parent.width-150*root.scaleUnit;wrapMode:Text.WordWrap;font.pixelSize:28*root.scaleUnit}
                 UiButton {label:"REMOVE";width:138*root.scaleUnit;height:60*root.scaleUnit;fontSize:22*root.scaleUnit;onActivated:root.removeCatalog(parent.parent.selectionKey,parent.selectedIndex)}
             }
         }
@@ -110,7 +111,7 @@ Rectangle {
         readonly property var options:(root.packageData[packageKind==="class"?"classes":"backgrounds"]||{})[root.draft[packageKind==="class"?"classChoice":"background"]]||[]
         readonly property var option:root.packageOption(packageKind)
         width:parent.width;spacing:12*root.scaleUnit
-        Text {visible:packRoot.packageKind==="class";text:"CLASS EQUIPMENT · "+root.draft.className;font.pixelSize:30*root.scaleUnit;font.bold:true}
+        Text {font.family:Style.Theme.headingFont;visible:packRoot.packageKind==="class";text:"CLASS EQUIPMENT · "+root.draft.className;font.pixelSize:30*root.scaleUnit;font.bold:true}
         UiButton {label:"MANUAL / SKIP PACKAGE";selected:!root.draft[packRoot.packageKind+"Package"];width:parent.width;height:66*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:{root.put(packRoot.packageKind+"Package","");root.put(packRoot.packageKind+"PackageChoice","")}}
         Repeater {model:packRoot.options
             Column {width:packRoot.width;spacing:8*root.scaleUnit
@@ -118,7 +119,7 @@ Rectangle {
                 Hint {text:root.packageText(modelData)}
             }
         }
-        Text {visible:!!packRoot.option.choice;text:"CHOOSE THE INCLUDED ITEM";font.pixelSize:27*root.scaleUnit;font.bold:true}
+        Text {font.family:Style.Theme.headingFont;visible:!!packRoot.option.choice;text:"CHOOSE THE INCLUDED ITEM";font.pixelSize:27*root.scaleUnit;font.bold:true}
         Flow {width:parent.width;spacing:10*root.scaleUnit
             Repeater {model:(root.packageData.choices||{})[packRoot.option.choice]||[]
                 UiButton {property string choiceId:modelData;label:root.game.catalogEntry(modelData).name;selected:root.draft[packRoot.packageKind+"PackageChoice"]===modelData;width:(packRoot.width-10*root.scaleUnit)/2;height:72*root.scaleUnit;fontSize:24*root.scaleUnit;onActivated:root.put(packRoot.packageKind+"PackageChoice",modelData)}
@@ -127,7 +128,7 @@ Rectangle {
     }
     Component {id:identity;Column {width:parent.width;spacing:18*root.scaleUnit
         DraftField {draftKey:"name";caption:"Character name"}
-        Text {text:"CHOOSE YOUR CLASS";font.pixelSize:29*root.scaleUnit;font.bold:true}
+        Text {font.family:Style.Theme.headingFont;text:"CHOOSE YOUR CLASS";font.pixelSize:29*root.scaleUnit;font.bold:true}
         Grid {width:parent.width;columns:3;columnSpacing:12*root.scaleUnit;rowSpacing:10*root.scaleUnit
             Repeater {model:root.classes;UiButton {label:modelData.name;selected:root.draft.classChoice===modelData.name;width:(parent.width-24*root.scaleUnit)/3;height:64*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:root.chooseClass(modelData.name)}}
         }
@@ -151,7 +152,7 @@ Rectangle {
         Grid {width:parent.width;columns:3;columnSpacing:14*root.scaleUnit;rowSpacing:16*root.scaleUnit
             Repeater {model:root.abilityNames;ProfileField {objectName:"creationScore";property string ability:modelData;width:(parent.width-28*root.scaleUnit)/3;caption:modelData+"   MOD "+(root.modifier(modelData)>=0?"+":"")+root.modifier(modelData);scaleUnit:root.scaleUnit;value:String((root.draft.scores||{})[modelData]||"");onValueChanged:if(root.visible)root.nested("scores",ability,value)}}
         }
-        Text {text:"SAVING THROW PROFICIENCIES";font.pixelSize:29*root.scaleUnit;font.bold:true}
+        Text {font.family:Style.Theme.headingFont;text:"SAVING THROW PROFICIENCIES";font.pixelSize:29*root.scaleUnit;font.bold:true}
         Hint {text:"The class suggestions are selected. Adjust for your character's rules. Trained saves add your proficiency bonus."}
         Grid {width:parent.width;columns:3;columnSpacing:14*root.scaleUnit;rowSpacing:14*root.scaleUnit
             Repeater {model:root.abilityNames;UiButton {label:modelData;selected:(root.draft.saveProficiencies||[]).indexOf(modelData)>=0;width:(parent.width-28*root.scaleUnit)/3;height:74*root.scaleUnit;onActivated:root.toggleSave(modelData)}}
@@ -165,7 +166,7 @@ Rectangle {
     }}
     Component {id:training;Column {width:parent.width;spacing:20*root.scaleUnit
         Hint {text:"Class armor and weapon training is suggested below. Add any training granted by your origin, feats or class choices. "+(root.guide.tools?"Tools: "+root.guide.tools+".":"")}
-        Text {text:"ARMOR TRAINING";font.pixelSize:29*root.scaleUnit;font.bold:true}
+        Text {font.family:Style.Theme.headingFont;text:"ARMOR TRAINING";font.pixelSize:29*root.scaleUnit;font.bold:true}
         Grid {width:parent.width;columns:2;columnSpacing:12*root.scaleUnit;rowSpacing:12*root.scaleUnit
             Repeater {model:[{key:"light",label:"LIGHT ARMOR"},{key:"medium",label:"MEDIUM ARMOR"},{key:"heavy",label:"HEAVY ARMOR"},{key:"shield",label:"SHIELDS"}];UiButton {label:modelData.label;selected:!!(root.draft.armorTraining||{})[modelData.key];width:(parent.width-12*root.scaleUnit)/2;height:76*root.scaleUnit;onActivated:root.nested("armorTraining",modelData.key,!(root.draft.armorTraining||{})[modelData.key])}}
         }
@@ -182,7 +183,7 @@ Rectangle {
         Grid {width:parent.width;columns:3;columnSpacing:14*root.scaleUnit;rowSpacing:18*root.scaleUnit
             Repeater {model:[{key:"maxHP",label:"Maximum HP"},{key:"armorClass",label:"Starting AC"},{key:"initiative",label:"Initiative"},{key:"speed",label:"Speed (ft)"}];DraftField {draftKey:modelData.key;caption:modelData.label;width:(parent.width-28*root.scaleUnit)/3}}
         }
-        Text {text:"SPELLCASTING ABILITY";font.pixelSize:29*root.scaleUnit;font.bold:true}
+        Text {font.family:Style.Theme.headingFont;text:"SPELLCASTING ABILITY";font.pixelSize:29*root.scaleUnit;font.bold:true}
         Grid {width:parent.width;columns:4;spacing:12*root.scaleUnit
             Repeater {model:["AUTO","NONE","STR","DEX","CON","INT","WIS","CHA"];UiButton {label:modelData;selected:root.draft.spellcastingAbility===modelData;width:(parent.width-36*root.scaleUnit)/4;height:68*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.put("spellcastingAbility",modelData)}}
         }
@@ -202,7 +203,7 @@ Rectangle {
     Component {id:equipment;Column {width:parent.width;spacing:20*root.scaleUnit
         Hint {text:"Choose class and background equipment separately. Each selection includes its listed gold. Switching packages replaces that choice. Added library items and manual gear are extra; gold-only choices do not buy equipment automatically."}
         PackageOptions {packageKind:"class"}
-        Text {text:"BACKGROUND EQUIPMENT";font.pixelSize:30*root.scaleUnit;font.bold:true}
+        Text {font.family:Style.Theme.headingFont;text:"BACKGROUND EQUIPMENT";font.pixelSize:30*root.scaleUnit;font.bold:true}
         Hint {text:"SRD backgrounds below have equipment choices. Other backgrounds can use manual gear and money."}
         Flow {width:parent.width;spacing:12*root.scaleUnit;Repeater {model:["Acolyte","Criminal","Sage","Soldier"];UiButton {label:modelData;selected:root.draft.background===modelData;width:270*root.scaleUnit;height:70*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:{root.put("background",modelData);root.put("backgroundPackage","");root.put("backgroundPackageChoice","")}}}}
         PackageOptions {packageKind:"background"}
@@ -232,7 +233,7 @@ Rectangle {
             }
     }}
     Component {id:review;Column {width:parent.width;spacing:24*root.scaleUnit
-        Text {text:root.draft.name||"Unnamed character";font.pixelSize:42*root.scaleUnit;font.bold:true}
+        Text {font.family:Style.Theme.headingFont;text:root.draft.name||"Unnamed character";font.pixelSize:42*root.scaleUnit;font.bold:true}
         Hint {text:root.draft.className+" "+root.draft.level+" · "+(root.draft.species||"Species not specified")+" · "+(root.draft.background||"Background not specified")}
         Hint {text:"HP "+root.draft.maxHP+"   ·   AC "+root.draft.armorClass+"   ·   Initiative "+root.draft.initiative+"   ·   Speed "+root.draft.speed+" ft\nProficiency +"+(root.draft.proficiencyOverride?Number(root.draft.bonus):2+Math.floor((Number(root.draft.level||1)-1)/4))+"   ·   Starting gold "+root.packageTotal()+" GP"}
         Hint {text:"Scores: "+root.abilityNames.map(function(n){return n+" "+(root.draft.scores||{})[n]}).join("   ")}

@@ -1,4 +1,5 @@
 import QtQuick
+import "style" as Style
 Column {
  id:root;objectName:"spellSetupWizard"
  property var creator
@@ -50,27 +51,27 @@ Column {
  function previousStep(){if(stepIndex>0)creator.put("spellGuideStep",stepIndex-1);refreshRequested()}
  function choose(){pickRequested(current.bucket,current.list||"",Number(current.min)||0,current.max===undefined?9:Number(current.max),current.title+" · Target "+current.target+(current.minimum?" minimum":""))}
  function remove(id){creator.removeSpellGroup(id,current.bucket);refreshRequested()}
- Text {text:"SPELL SETUP · "+(root.stepIndex+1)+" / "+root.steps.length+" · "+root.className+" "+root.level;font.pixelSize:28*root.scaleUnit;font.bold:true}
+ Text {font.family:Style.Theme.headingFont;text:"SPELL SETUP · "+(root.stepIndex+1)+" / "+root.steps.length+" · "+root.className+" "+root.level;font.pixelSize:28*root.scaleUnit;font.bold:true}
  Flow {width:parent.width;spacing:10*root.scaleUnit
   Repeater {model:root.steps;UiButton {property int guideIndex:index;label:String(index+1);selected:index===root.stepIndex;width:66*root.scaleUnit;height:58*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:{root.creator.put("spellGuideStep",index);root.refreshRequested()}}}
  }
- Text {objectName:"spellSetupTitle";text:root.current.title;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:34*root.scaleUnit;font.bold:true}
- Text {text:root.current.body;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:27*root.scaleUnit}
- Text {objectName:"spellSetupProgress";visible:root.current.target!==undefined;text:root.status(root.current)+(root.needsReview(root.current)?" · choices still need review":" · complete");font.pixelSize:30*root.scaleUnit;font.bold:true;width:parent.width;wrapMode:Text.WordWrap}
+ Text {font.family:Style.Theme.headingFont;objectName:"spellSetupTitle";text:root.current.title;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:34*root.scaleUnit;font.bold:true}
+ Text {font.family:Style.Theme.bodyFont;text:root.current.body;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:27*root.scaleUnit}
+ Text {font.family:Style.Theme.headingFont;objectName:"spellSetupProgress";visible:root.current.target!==undefined;text:root.status(root.current)+(root.needsReview(root.current)?" · choices still need review":" · complete");font.pixelSize:30*root.scaleUnit;font.bold:true;width:parent.width;wrapMode:Text.WordWrap}
  UiButton {objectName:"guidedChooseSpells";visible:root.current.kind==="pick";label:root.current.min===0?"CHOOSE CANTRIPS":root.current.arcanum?"CHOOSE ARCANUM":"CHOOSE SPELLS";width:parent.width;height:82*root.scaleUnit;onActivated:root.choose()}
  Column {width:parent.width;spacing:12*root.scaleUnit;visible:root.current.kind==="pick"||root.current.kind==="prepare"||root.current.kind==="extra"
   Repeater {model:root.selected
    Row {property string spellId:modelData;width:parent.width;spacing:14*root.scaleUnit
-    Text {text:root.game.catalogEntry(modelData).name;width:parent.width-450*root.scaleUnit;height:68*root.scaleUnit;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight;font.pixelSize:29*root.scaleUnit}
+    Text {font.family:Style.Theme.bodyFont;text:root.game.catalogEntry(modelData).name;width:parent.width-450*root.scaleUnit;height:68*root.scaleUnit;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight;font.pixelSize:29*root.scaleUnit}
     UiButton {label:"?";width:70*root.scaleUnit;height:68*root.scaleUnit;onActivated:{var e=root.game.catalogEntry(parent.spellId);root.ruleRequested(Number(e.page),e.name)}}
     UiButton {objectName:"guidedSpellChoice";property string spellId:parent.spellId;label:root.current.kind==="prepare"?((root.draft.wizardPrepared||[]).indexOf(parent.spellId)>=0?"PREPARED":"PREPARE"):"REMOVE";selected:root.current.kind==="prepare"&&(root.draft.wizardPrepared||[]).indexOf(parent.spellId)>=0;width:340*root.scaleUnit;height:68*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:{if(root.current.kind==="prepare")root.creator.togglePrepared(spellId);else root.remove(spellId)}}
    }
   }
  }
  Column {visible:root.current.kind==="counter"||root.current.kind==="feat"||!!root.current.arcanum;width:parent.width;spacing:16*root.scaleUnit
-  Text {text:root.countersFor(root.current)||"Choose the arcanum spell first.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:28*root.scaleUnit;font.bold:true}
+  Text {font.family:Style.Theme.headingFont;text:root.countersFor(root.current)||"Choose the arcanum spell first.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:28*root.scaleUnit;font.bold:true}
   UiButton {objectName:"guidedAddCounters";label:"ADD THESE COUNTERS";enabled:root.countersFor(root.current).length>0;width:parent.width;height:78*root.scaleUnit;fontSize:27*root.scaleUnit;onActivated:{root.creator.addCounters(root.countersFor(root.current));root.refreshRequested()}}
-  Text {text:root.status(root.current)+". Existing counter names are preserved; review their values below.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit}
+  Text {font.family:Style.Theme.bodyFont;text:root.status(root.current)+". Existing counter names are preserved; review their values below.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit}
   ProfileField {objectName:"guidedCounterField";caption:"Slot / feature counters · Name | maximum | short or long";value:String(root.draft.resources||"");multiline:true;width:parent.width;scaleUnit:root.scaleUnit;onValueChanged:root.creator.put("resources",value)}
  }
  Flow {visible:root.current.kind==="feat";width:parent.width;spacing:14*root.scaleUnit
@@ -82,11 +83,11 @@ Column {
  }
  Column {visible:root.current.kind==="review";width:parent.width;spacing:14*root.scaleUnit
   Repeater {model:root.steps.filter(function(s){return s.target!==undefined||s.kind==="counter"||s.kind==="feat"})
-   Text {text:modelData.title+": "+root.status(modelData)+(root.needsReview(modelData)?" · REVIEW":" · OK");width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:27*root.scaleUnit;font.bold:root.needsReview(modelData)}
+   Text {font.family:Style.Theme.bodyFont;text:modelData.title+": "+root.status(modelData)+(root.needsReview(modelData)?" · REVIEW":" · OK");width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:27*root.scaleUnit;font.bold:root.needsReview(modelData)}
   }
-  Text {text:"Extra granted spells: "+root.creator.groupIds("extra").length+". Manual entries can be added below. Prepared selections and Magic Initiate ability are saved as reminders in Spell Guide.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit}
+  Text {font.family:Style.Theme.bodyFont;text:"Extra granted spells: "+root.creator.groupIds("extra").length+". Manual entries can be added below. Prepared selections and Magic Initiate ability are saved as reminders in Spell Guide.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit}
  }
  UiButton {objectName:"guidePactTomeToggle";visible:root.className==="Warlock"&&root.current.kind==="extra";label:root.draft.guidePactTome?"REMOVE PACT OF THE TOME GUIDE":"GUIDE PACT OF THE TOME (IF CHOSEN)";selected:!!root.draft.guidePactTome;width:parent.width;height:76*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:{var keys=root.steps.map(function(s){return s.key});if(root.draft.guidePactTome){root.creator.put("guidePactTome",false);var index=root.steps.map(function(s){return s.key}).indexOf("extra");root.creator.put("spellGuideStep",index)}else root.creator.put("guidePactTome",true);root.refreshRequested()}}
  UiButton {label:"CLASS / FEATURE RULES ?";width:540*root.scaleUnit;height:72*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.ruleRequested(root.current.key.indexOf("tome")===0?74:root.current.key.indexOf("feat")===0?87:Number(root.guide.page)||104,root.current.key.indexOf("feat")===0?"Magic Initiate":root.className+" spellcasting")}
- Text {text:root.atEnd?"Use REVIEW CHARACTER below to continue. You can return to any numbered step to finish your choices.":"Use NEXT SPELL STEP below to continue. You can return to any numbered step; unfinished choices remain visible in Review.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:24*root.scaleUnit;color:"#444"}
+ Text {font.family:Style.Theme.bodyFont;text:root.atEnd?"Use REVIEW CHARACTER below to continue. You can return to any numbered step to finish your choices.":"Use NEXT SPELL STEP below to continue. You can return to any numbered step; unfinished choices remain visible in Review.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:24*root.scaleUnit;color:"#444"}
 }

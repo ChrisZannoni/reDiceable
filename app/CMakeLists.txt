@@ -93,3 +93,8 @@ target_link_libraries(rediceable-creation-draft-ui-tests PRIVATE Qt6::Quick Qt6:
 add_executable(rediceable-character-file-tests character-file-tests.cpp)
 target_link_libraries(rediceable-character-file-tests PRIVATE diceleafnative Qt6::Quick Qt6::Qml)
 target_compile_definitions(rediceable-character-file-tests PRIVATE REDICEABLE_IMPORT_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/../tools/character-import/character-template.json")
+
+add_executable(rediceable-theme-tests theme-tests.cpp)
+target_link_libraries(rediceable-theme-tests PRIVATE diceleafnative Qt6::Quick Qt6::Qml Qt6::Test)
+add_executable(rediceable-theme-ui-tests theme-ui-tests.cpp)
+target_link_libraries(rediceable-theme-ui-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)

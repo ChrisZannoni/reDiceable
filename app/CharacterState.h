@@ -24,6 +24,7 @@ class CharacterState : public QObject
     Q_PROPERTY(QVariantList typedNotesPages READ typedNotesPages NOTIFY typedNotesChanged)
     Q_PROPERTY(bool typedNotesOnNav READ typedNotesOnNav NOTIFY settingsChanged)
     Q_PROPERTY(QVariantMap screenRefresh READ screenRefresh NOTIFY refreshSettingsChanged)
+    Q_PROPERTY(QString appTheme READ appTheme NOTIFY appThemeChanged)
     Q_PROPERTY(QString nativeNotebookName READ nativeNotebookName NOTIFY changed)
     Q_PROPERTY(QString activeCharacterId READ activeCharacterId NOTIFY charactersChanged)
     Q_PROPERTY(QString characterError READ characterError NOTIFY charactersChanged)
@@ -175,6 +176,8 @@ public:
 
     QVariantList typedNotesPages() const { return m_data.value("typedNotesPages").toArray().toVariantList(); }
     QVariantMap screenRefresh() const;
+    QString appTheme() const;
+    Q_INVOKABLE bool setAppTheme(const QString &name);
     Q_INVOKABLE bool setScreenRefresh(const QString &mode,int interval,bool manual);
     bool typedNotesOnNav() const { return m_preferences.value("typedNotesOnNav").toBool(); }
     Q_INVOKABLE bool setTypedNotesOnNav(bool enabled);
@@ -189,6 +192,7 @@ signals:
     void typedNotesChanged();
     void settingsChanged();
     void refreshSettingsChanged();
+    void appThemeChanged();
     void restChanged();
     void charactersChanged();
     void creationDraftsChanged();
