@@ -34,7 +34,8 @@ Column {
 Repeater {
                 model:app.bonusSpellEntries()
                 Rectangle {
-                    width:(parent.width-12*scaleUnit)/2;height:Math.max(190*scaleUnit,bonusActionBody.implicitHeight+18*scaleUnit)
+                    width:(parent.width-12*scaleUnit)/2;height:Math.max(190*scaleUnit,bonusActionBody.implicitHeight+18*scaleUnit)+(Style.Theme.name==="journal"?48*scaleUnit:0)
+                    Style.JournalCardRule {unit:scaleUnit}
                     color:Style.Theme.name==="journal"?"transparent":app.spellStatus(modelData.spell).ready?"white":"#dededb"
                     border.width:Style.Theme.lineWidth(2);border.color:"#222222"
                     UiButton {objectName:"ruleHelp";visible:game.referencePage(modelData.spell.name,"spell")>0;label:"?";anchors.right:parent.right;anchors.top:parent.top;anchors.margins:6*scaleUnit;width:56*scaleUnit;height:56*scaleUnit;fontSize:30*scaleUnit;z:5;onActivated:app.openRule(modelData.spell.name,"spell")}
@@ -80,15 +81,16 @@ Repeater {
                     id: combatGear
                     property bool activeWeapon: modelData.equipSlot === "weapon" && modelData.equipped && modelData.qty > 0
                     width: (parent.width-12*scaleUnit)/2
-                    height: activeWeapon ? Math.max(((modelData.equippedHands||[]).indexOf("off")>=0 && c.lightExtraAvailable ? 440 : 320)*scaleUnit,combatWeaponBody.implicitHeight+34*scaleUnit) : 0
+                    height: activeWeapon ? Math.max(((modelData.equippedHands||[]).indexOf("off")>=0 && c.lightExtraAvailable ? 440 : 320)*scaleUnit,combatWeaponBody.implicitHeight+34*scaleUnit)+(Style.Theme.name==="journal"?48*scaleUnit:0) : 0
                     visible: activeWeapon
                     Rectangle {
                         anchors.fill: parent
+                        Style.JournalCardRule {unit:scaleUnit}
                         color: Style.Theme.tileFor("#eeeeeb"); border.color:"#151515"; border.width:Style.Theme.lineWidth(3)*scaleUnit; radius:Style.Theme.radius(8)
                         UiButton {objectName:"ruleHelp";visible:game.referencePage(modelData.name,"item")>0;label:"?";anchors.right:parent.right;anchors.top:parent.top;anchors.margins:6*scaleUnit;width:56*scaleUnit;height:56*scaleUnit;fontSize:30*scaleUnit;z:5;onActivated:app.openRule(modelData.name,"item")}
                         Column {
                             id:combatWeaponBody
-                            anchors.fill:parent; anchors.margins:17*scaleUnit; spacing:12*scaleUnit
+                            anchors.fill:parent; anchors.margins:17*scaleUnit;anchors.bottomMargin:(Style.Theme.name==="journal"?65:17)*scaleUnit; spacing:12*scaleUnit
                             Style.RuledText {font.family:Style.Theme.headingFont;objectName:"combatWeaponTitle";text:"EQUIPPED "+((modelData.equippedHands||[]).join(" + ").toUpperCase())+" · "+modelData.name+"   "+app.signed(app.hitFromWeapon(modelData))+" TO HIT"+(app.weaponDisadv(modelData)?" · DISADV.":"")+(app.isWeaponBlocked(modelData)?" · BLOCKED":"");font.pixelSize:30*scaleUnit;font.bold:true;width:parent.width-68*scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}
                             Flow {width:parent.width;spacing:12*scaleUnit
                                 DamageLabel {font.family:Style.Theme.bodyFont;text:app.mainDamage(modelData)+" "+(modelData.damageType||"");font.pixelSize:26*scaleUnit;width:Math.min(implicitWidth,parent.width);wrapMode:Text.WordWrap}
@@ -117,7 +119,8 @@ Repeater {
                 model: c.attacks || []
                 Rectangle {
                     width: (parent.width-12*scaleUnit)/2
-                    height: !c.genericCharacter&&modelData.name==="Produce Flame"?0:Math.max(350*scaleUnit,combatAttackBody.implicitHeight+26*scaleUnit)
+                    height: !c.genericCharacter&&modelData.name==="Produce Flame"?0:Math.max(350*scaleUnit,combatAttackBody.implicitHeight+26*scaleUnit)+(Style.Theme.name==="journal"?48*scaleUnit:0)
+                    Style.JournalCardRule {unit:scaleUnit}
                     UiButton {objectName:"ruleHelp";visible:game.referencePage(modelData.name,"spell")>0;label:"?";anchors.right:parent.right;anchors.top:parent.top;anchors.margins:6*scaleUnit;width:56*scaleUnit;height:56*scaleUnit;fontSize:30*scaleUnit;z:5;onActivated:app.openRule(modelData.name,"spell")}
                     visible: c.genericCharacter||modelData.name!=="Produce Flame"
                     color:Style.Theme.card

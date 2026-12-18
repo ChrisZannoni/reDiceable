@@ -21,8 +21,9 @@ Column {
     }
     Grid {objectName:"featuresGrid";width:parent.width;columns:2;columnSpacing:12*root.scaleUnit;rowSpacing:12*root.scaleUnit
         Repeater {model:root.results()
-            Rectangle {width:(parent.width-12*root.scaleUnit)/2;height:250*root.scaleUnit;color:Style.Theme.card;border.color:"#333";border.width:Style.Theme.lineWidth(2);radius:Style.Theme.radius(8)*root.scaleUnit
-                Column {anchors.fill:parent;anchors.margins:12*root.scaleUnit;spacing:6*root.scaleUnit
+            Rectangle {width:(parent.width-12*root.scaleUnit)/2;height:Style.Theme.name==="journal"?Math.max(250*root.scaleUnit,featureBody.implicitHeight+24*root.scaleUnit)+48*root.scaleUnit:250*root.scaleUnit;Style.JournalCardRule {unit:root.scaleUnit}
+                color:Style.Theme.card;border.color:"#333";border.width:Style.Theme.lineWidth(2);radius:Style.Theme.radius(8)*root.scaleUnit
+                Column {id:featureBody;anchors.fill:parent;anchors.margins:12*root.scaleUnit;spacing:6*root.scaleUnit
                     Style.RuledText {font.family:Style.Theme.headingFont;text:modelData.name;width:parent.width;height:68*root.scaleUnit;font.pixelSize:28*root.scaleUnit;font.bold:true;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}
                     Style.RuledText {font.family:Style.Theme.bodyFont;text:modelData.category;width:parent.width;font.pixelSize:21*root.scaleUnit;color:"#555"}
                     Style.RuledText {font.family:Style.Theme.bodyFont;text:modelData.description||"Add a description with Edit.";width:parent.width;height:56*root.scaleUnit;font.pixelSize:23*root.scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}

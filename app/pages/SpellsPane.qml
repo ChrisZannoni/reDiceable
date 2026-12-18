@@ -62,10 +62,11 @@ Column {
                 Repeater {
                     model:c.resources||[]
                     Rectangle {
-                        width:(parent.width-12*scaleUnit)/2;height:87*scaleUnit
+                        width:(parent.width-12*scaleUnit)/2;height:(Style.Theme.name==="journal"?135:87)*scaleUnit
+                        Style.JournalCardRule {unit:scaleUnit}
                         color:Style.Theme.name==="journal"?"transparent":index%2===0?Style.Theme.tileFor("#EAEAE3"):Style.Theme.paperFor("#F7F7F2");border.color:"#777777";border.width:Style.Theme.lineWidth(1);radius:Style.Theme.radius(6)*scaleUnit
                         Row {
-                            anchors.verticalCenter:parent.verticalCenter
+                            y:Style.Theme.name==="journal"?11*scaleUnit:(parent.height-height)/2
                             x:12*scaleUnit;width:parent.width-24*scaleUnit;height:65*scaleUnit;spacing:10*scaleUnit
                             Style.RuledText {font.family:Style.Theme.bodyFont;text:modelData.name;width:parent.width-228*scaleUnit;height:parent.height;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight;verticalAlignment:Text.AlignVCenter;font.pixelSize:27*scaleUnit}
                             Style.RuledText {font.family:Style.Theme.headingFont;text:(modelData.max-modelData.used)+"/"+modelData.max;width:96*scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:29*scaleUnit;font.bold:true}
@@ -88,11 +89,12 @@ Column {
                 Repeater {
                 model: c.spells || []
                 Rectangle {
+                    Style.JournalCardRule {unit:scaleUnit}
                     id: spellCard
                     property var availability: app.spellStatus(modelData)
                     property var spellNumbers:{var snapshot=app.c;return game.spellcastingForSpell(index)}
                     width: (parent.width - 12 * scaleUnit) / 2
-                    height:Style.Theme.name==="journal"?Math.max(280*scaleUnit,spellCardBody.implicitHeight+24*scaleUnit):280*scaleUnit
+                    height:Style.Theme.name==="journal"?Math.max(280*scaleUnit,spellCardBody.implicitHeight+24*scaleUnit)+48*scaleUnit:280*scaleUnit
                     color:Style.Theme.name==="journal"?"transparent":spellCard.availability.ready ? "#FFFFFF" : "#E1E1E1"
                     border.color: spellCard.availability.ready ? "#222222" : "#999999"
                     border.width:Style.Theme.lineWidth(2)

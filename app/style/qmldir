@@ -4,3 +4,4 @@ PaperBackground 1.0 PaperBackground.qml
 SketchLine 1.0 SketchLine.qml
 RuledText 1.0 RuledText.qml
 JournalRule 1.0 JournalRule.qml
+JournalCardRule 1.0 JournalCardRule.qml

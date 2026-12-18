@@ -37,3 +37,5 @@ Character Sheet draws its own interface frames, inspired by the [official fillab
 [![Character Sheet](themes/sheet.png)](themes/sheet.png)
 
 Journal Inventory uses complete ruled-line entries with functional Main/Off/Edit word controls and darker hand-drawn separators between items. Writing and paper rules keep the same phase when turning pages. [Inventory preview](themes/journal-inventory.png).
+
+Journal also uses darker drawn dividers between cards and inline sections. Sheet skills occupy consecutive ruled lines, and the selected navigation tab has a longer, heavier underline. Additional fictional-character captures from reMarkable 2: [Sheet skills](themes/journal-sheet.png) and [Combat separators and active navigation](themes/journal-combat.png), and [Spells separators](themes/journal-spells.png).

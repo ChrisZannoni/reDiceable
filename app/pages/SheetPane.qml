@@ -111,29 +111,29 @@ Column {
                     }
                 }
             }
-            Style.RuledText {font.family:Style.Theme.headingFont;objectName:"skillChecksHeading"; text: "SKILL CHECKS  ·  TAP TO ROLL  ·  ? FOR RULES"; font.bold: true; font.pixelSize: 30 * scaleUnit }
+            Style.RuledText {font.family:Style.Theme.headingFont;objectName:"skillChecksHeading";journalSectionGap:false; text: "SKILL CHECKS  ·  TAP TO ROLL  ·  ? FOR RULES"; font.bold: true; font.pixelSize: 30 * scaleUnit }
             Grid {
                 width: parent.width
                 columns: 2
                 columnSpacing: 12 * scaleUnit
-                rowSpacing: 12 * scaleUnit
+                rowSpacing: (Style.Theme.name==="journal"?0:12) * scaleUnit
                 Repeater {
                 model: c.skills || []
                 UiButton {
                     id:skillCard
                     objectName:"skillCheck"
                     property int rollBonus:modelData.bonus
-                    width:(parent.width-12*scaleUnit)/2;height:72*scaleUnit
+                    width:(parent.width-12*scaleUnit)/2;height:(Style.Theme.name==="journal"?48:72)*scaleUnit
                     label:"";rollFeedback:true
                     onActivated:game.rollD20(modelData.bonus,
                         ((c.armorCheckDisadvantage&&(modelData.ability==="STR"||modelData.ability==="DEX")) ||
                          (modelData.name==="Stealth"&&c.stealthDisadvantage))?-1:0)
                     Row {
                         z:1;visible:!skillCard.busy;anchors.verticalCenter:parent.verticalCenter;x:12*scaleUnit;spacing:10*scaleUnit
-                        Style.RuledText {font.family:Style.Theme.bodyFont;text:modelData.name+(((c.armorCheckDisadvantage&&(modelData.ability==="STR"||modelData.ability==="DEX")) || (modelData.name==="Stealth"&&c.stealthDisadvantage))?" [DISADV.]":"");width:skillCard.width-236*scaleUnit;elide:Text.ElideRight;font.pixelSize:32*scaleUnit;color:skillCard.inverted?"white":"#171717"}
+                        Style.RuledText {objectName:"journalSkillName";font.family:Style.Theme.bodyFont;text:modelData.name+(((c.armorCheckDisadvantage&&(modelData.ability==="STR"||modelData.ability==="DEX")) || (modelData.name==="Stealth"&&c.stealthDisadvantage))?" [DISADV.]":"");width:skillCard.width-236*scaleUnit;elide:Text.ElideRight;font.pixelSize:32*scaleUnit;color:skillCard.inverted?"white":"#171717"}
                         Style.RuledText {font.family:Style.Theme.bodyFont;text:modelData.ability;width:60*scaleUnit;font.pixelSize:27*scaleUnit;color:skillCard.inverted?"white":"#555555"}
                         Style.RuledText {font.family:Style.Theme.headingFont;text:app.signed(modelData.bonus);width:50*scaleUnit;font.pixelSize:35*scaleUnit;font.bold:true;color:skillCard.inverted?"white":"#171717"}
-                        UiButton {objectName:"ruleHelp";visible:game.referencePage(modelData.name,"skill")>0;label:"?";width:54*scaleUnit;height:60*scaleUnit;fontSize:30*scaleUnit;onActivated:app.openRule(modelData.name,"skill")}
+                        UiButton {objectName:"ruleHelp";visible:game.referencePage(modelData.name,"skill")>0;label:"?";width:54*scaleUnit;height:(Style.Theme.name==="journal"?48:60)*scaleUnit;fontSize:30*scaleUnit;onActivated:app.openRule(modelData.name,"skill")}
                     }
                 }
             }

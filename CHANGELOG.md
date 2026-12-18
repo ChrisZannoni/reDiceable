@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.1 / Paper Pro beta 25
+
+- Add darker ruled Journal dividers between Combat, spell, feature, training and background cards, and above inline section headings. Reserve space for dividers below card contents.
+- Put Sheet skill checks on consecutive Journal rules and remove the extra ruled line before the skill heading.
+- Make selected Journal navigation use a longer, heavier underline. Add regressions for all 18 skill baselines, heading height, selected navigation and card separators.
+
 ## 2.3.0 / Paper Pro beta 24
 
 - Add monochrome damage-type symbols to Combat damage descriptions and matching corner badges in the roll info pane. Keep multi-die damage components together inside a frame, with separate groups for base and extra damage.

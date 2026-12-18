@@ -12,6 +12,7 @@
 #include <QDir>
 #include <QImage>
 #include <cmath>
+#include <algorithm>
 #include <functional>
 #define CHECK(x) do{if(!(x)){qCritical()<<"Journal ledger check"<<__LINE__<<#x;return 1;}}while(0)
 static QVariant plain(QVariant value){return value.metaType().id()==qMetaTypeId<QJSValue>()?value.value<QJSValue>().toVariant():value;}
@@ -39,5 +40,10 @@ int main(int argc,char**argv){
  QString output=qEnvironmentVariable("REDICEABLE_JOURNAL_CAPTURE_DIR","/home/root/apps/diceleaf/journal-ledger-previews");CHECK(QDir().mkpath(output));CHECK(window.grabWindow().save(output+"/inventory-1.png"));
  for(int n=0;n<view->property("pageCount").toInt();n++){QVariant valid;CHECK(QMetaObject::invokeMethod(view,"validatePages",Q_RETURN_ARG(QVariant,valid)));CHECK(valid.toBool());CHECK(aligned(root));if(n+1<view->property("pageCount").toInt()){CHECK(QMetaObject::invokeMethod(view,"turnPage",Q_ARG(QVariant,1)));QTest::qWait(100);window.grabWindow();}}
  QVariant sheetValue=view->property("sheets");auto sheetList=plain(sheetValue).toList();int entriesChecked=0;std::function<bool(QQuickItem*)> wholeEntries=[&](QQuickItem*item){if(item->objectName()=="journalInventoryEntry"&&item->isVisible()){double top=item->mapToItem(view,{0,0}).y()+view->property("contentY").toDouble(),bottom=top+item->height();bool fits=false;for(const auto&value:sheetList){auto sheet=value.toMap();if(top>=sheet["start"].toDouble()-1&&bottom<=sheet["end"].toDouble()+1)fits=true;}if(!fits)return false;entriesChecked++;}for(auto child:item->childItems())if(!wholeEntries(child))return false;return true;};CHECK(wholeEntries(root));CHECK(entriesChecked==20);
- CHECK(window.grabWindow().save(output+"/inventory-last.png"));CHECK(!warnings);delete root;qInfo()<<"PASS: ruled Inventory names/details/metrics/quantity and word-control baselines, multi-page grid continuity, Main/Off equip taps and Edit overlay, no legacy boxes, no QML warnings";return 0;
+ CHECK(window.grabWindow().save(output+"/inventory-last.png"));
+ CHECK(QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,0)));waitForUi(root,150);QTest::qWait(150);window.grabWindow();
+ auto heading=find(root,"skillChecksHeading");CHECK(heading&&std::abs(heading->height()-step)<0.8);
+ QList<double> rows;int skills=0;std::function<bool(QQuickItem*)> skillRows=[&](QQuickItem*item){if(item->objectName()=="journalSkillName"&&item->isVisible()){double baseline=item->mapToItem(view,{0,item->property("baselineOffset").toDouble()}).y()+view->property("contentY").toDouble()-origin;if(std::abs(std::remainder(baseline,step))>0.8)return false;rows.append(baseline);skills++;}for(auto child:item->childItems())if(!skillRows(child))return false;return true;};CHECK(skillRows(root));CHECK(skills==18);std::sort(rows.begin(),rows.end());int distinct=1;for(int i=1;i<rows.size();i++){double gap=rows[i]-rows[i-1];if(gap>0.8){CHECK(std::abs(gap-step)<0.8);distinct++;}}CHECK(distinct==9);CHECK(window.grabWindow().save(output+"/sheet-skills.png"));
+ CHECK(QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,1)));waitForUi(root,150);window.grabWindow();auto combat=find(root,"mainNav0"),spells=find(root,"mainNav1");CHECK(combat&&spells&&combat->property("selected").toBool()&&!spells->property("selected").toBool());auto underline=find(combat,"journalWordUnderline");CHECK(underline&&std::abs(underline->width()-(combat->width()-20))<0.8);auto stroke=qobject_cast<QQuickItem*>(underline->property("item").value<QObject*>());CHECK(stroke&&stroke->property("strokeWidth").toDouble()==4.5);CHECK(find(root,"journalCardSeparator"));CHECK(window.grabWindow().save(output+"/combat-separators.png"));
+ CHECK(!warnings);delete root;qInfo()<<"PASS: ruled Inventory names/details/metrics/quantity and word-control baselines, multi-page grid continuity, Main/Off equip taps and Edit overlay, consecutive ruled skill rows, compact heading, strong selected navigation, card separators, no legacy boxes, no QML warnings";return 0;
 }

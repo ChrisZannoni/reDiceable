@@ -592,6 +592,9 @@ Rectangle {
             model: tabNames
             UiButton {
                 label: modelData
+                objectName:"mainNav"+index
+                journalNavigation:true
+                selected:page === app.tabPages[index]
                 dark: page === app.tabPages[index]
                 acceptsTap:app.page!==app.tabPages[index]||app.requestedPage>=0
                 width: (tabs.width - tabs.columnSpacing*4) / 5
@@ -606,7 +609,7 @@ Rectangle {
                 }
             }
         }
-        UiButton {objectName:"moreButton";label:"…";width:(tabs.width-tabs.columnSpacing*4)/5;height:64*scaleUnit;fontSize:38*scaleUnit;dark:app.moreOpen;selected:[4,5,7,8,9,10,11,12,14].indexOf(app.page)>=0||(app.page===13&&!game.typedNotesOnNav);onActivated:{app.moreOpen=!app.moreOpen;app.requestFullRefresh()}}
+        UiButton {objectName:"moreButton";journalNavigation:true;label:"…";width:(tabs.width-tabs.columnSpacing*4)/5;height:64*scaleUnit;fontSize:38*scaleUnit;dark:app.moreOpen;selected:[4,5,7,8,9,10,11,12,14].indexOf(app.page)>=0||(app.page===13&&!game.typedNotesOnNav);onActivated:{app.moreOpen=!app.moreOpen;app.requestFullRefresh()}}
     }
 
     Rectangle {

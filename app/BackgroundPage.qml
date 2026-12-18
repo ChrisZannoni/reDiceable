@@ -29,7 +29,8 @@ Column {
     }
     Grid {objectName:"characteristicsGrid";width:parent.width;columns:3;columnSpacing:12*root.scaleUnit;rowSpacing:12*root.scaleUnit
         Repeater {model:root.characteristicFields()
-            Rectangle {width:(parent.width-24*root.scaleUnit)/3;height:112*root.scaleUnit;color:Style.Theme.tileFor("#ECECE7");radius:Style.Theme.radius(6)*root.scaleUnit
+            Rectangle {width:(parent.width-24*root.scaleUnit)/3;height:(Style.Theme.name==="journal"?192:112)*root.scaleUnit;Style.JournalCardRule {unit:root.scaleUnit}
+                color:Style.Theme.tileFor("#ECECE7");radius:Style.Theme.radius(6)*root.scaleUnit
                 Column {anchors.fill:parent;anchors.margins:10*root.scaleUnit;spacing:6*root.scaleUnit
                     Style.RuledText {font.family:Style.Theme.headingFont;text:modelData.label.toUpperCase();font.pixelSize:21*root.scaleUnit;font.bold:true;color:"#555"}
                     Style.RuledText {font.family:Style.Theme.bodyFont;text:modelData.value||"Not specified";width:parent.width;height:64*root.scaleUnit;font.pixelSize:27*root.scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}

@@ -22,8 +22,9 @@ Column {
     }
     Grid {objectName:"trainingGrid";width:parent.width;columns:2;columnSpacing:12*root.scaleUnit;rowSpacing:12*root.scaleUnit
         Repeater {model:[{name:"ARMOR",value:root.armorText(),armor:true},{name:"WEAPONS",value:root.proficiencies.weapons||"Not specified"},{name:"TOOLS",value:root.proficiencies.tools||"Not specified"},{name:"LANGUAGES",value:root.proficiencies.languages||"Not specified"}]
-            Rectangle {width:(parent.width-12*root.scaleUnit)/2;height:230*root.scaleUnit;color:Style.Theme.card;border.color:"#333";border.width:Style.Theme.lineWidth(2);radius:Style.Theme.radius(8)*root.scaleUnit
-                Column {anchors.fill:parent;anchors.margins:14*root.scaleUnit;spacing:10*root.scaleUnit
+            Rectangle {width:(parent.width-12*root.scaleUnit)/2;height:Style.Theme.name==="journal"?Math.max(230*root.scaleUnit,trainingBody.implicitHeight+28*root.scaleUnit)+48*root.scaleUnit:230*root.scaleUnit;Style.JournalCardRule {unit:root.scaleUnit}
+                color:Style.Theme.card;border.color:"#333";border.width:Style.Theme.lineWidth(2);radius:Style.Theme.radius(8)*root.scaleUnit
+                Column {id:trainingBody;anchors.fill:parent;anchors.margins:14*root.scaleUnit;spacing:10*root.scaleUnit
                     Style.RuledText {font.family:Style.Theme.headingFont;text:modelData.name;font.pixelSize:29*root.scaleUnit;font.bold:true}
                     Style.RuledText {font.family:Style.Theme.bodyFont;text:modelData.value;width:parent.width;height:94*root.scaleUnit;font.pixelSize:27*root.scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:3;elide:Text.ElideRight}
                     UiButton {label:"EDIT";width:180*root.scaleUnit;height:60*root.scaleUnit;fontSize:24*root.scaleUnit;onActivated:{if(modelData.armor)root.armorEditRequested();else root.editRequested("proficiencies","Proficiencies & Training",root.fields(),-1)}}

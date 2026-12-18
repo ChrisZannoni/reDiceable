@@ -4,6 +4,7 @@ import "style/JournalLayout.js" as JournalLayout
 
 Rectangle {
     id: root
+    property bool journalNavigation:false
     property real journalBaseline:-1
     readonly property bool journalWord:Style.Theme.name==="journal"
     readonly property var journalPaper:journalWord?JournalLayout.paperFor(root):null
@@ -40,7 +41,7 @@ Rectangle {
         font.bold: true
         text: root.loading ? "LOADING…" : root.busy ? "ROLLING…" : root.label
     }
-    Loader {objectName:"journalWordUnderline";active:root.visible&&root.journalWord&&buttonText.text.length>0;anchors.horizontalCenter:parent.horizontalCenter;y:root.wordBaseline-1;width:Math.min(buttonText.paintedWidth,parent.width-14);height:8;sourceComponent:Component {Style.SketchLine {ink:root.enabled?"#333333":"#999999";strong:root.selected||root.dark;doubled:root.selected}}}
+    Loader {objectName:"journalWordUnderline";active:root.visible&&root.journalWord&&buttonText.text.length>0;anchors.horizontalCenter:parent.horizontalCenter;y:root.wordBaseline-1;width:root.journalNavigation&&root.selected?parent.width-20:Math.min(buttonText.paintedWidth,parent.width-14);height:8;sourceComponent:Component {Style.SketchLine {ink:root.enabled?"#333333":"#999999";strong:root.selected||root.dark;doubled:root.selected;strokeWidth:root.journalNavigation&&root.selected?4.5:(root.selected||root.dark?2:1.1)}}}
     Loader {objectName:"buttonOutline";anchors.fill:parent;z:-0.5;active:root.visible&&root.themedOutline;sourceComponent:Component {Style.ButtonFrame {fillColor:root.buttonFill;lineColor:root.border.color;detailColor:!root.enabled?"#999999":root.inverted?Style.Theme.inverseInk:Style.Theme.ink}}}
     MouseArea {
         id: tapArea
