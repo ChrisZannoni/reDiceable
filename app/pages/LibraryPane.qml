@@ -15,6 +15,7 @@ Column {
 
             width: parent.width
             spacing: 14*scaleUnit
+            property string appliedQuery:""
             property string selectedName: ""
             property int selectedPage: 0
             property string category: "All"
@@ -22,7 +23,8 @@ Column {
             Row {spacing:14*scaleUnit;UiButton {label:"ADD SPELLS";width:400*scaleUnit;height:76*scaleUnit;onActivated:app.openCatalog("spell","")} UiButton {label:"ADD EQUIPMENT";width:440*scaleUnit;height:76*scaleUnit;onActivated:app.openCatalog("item","")}}
             Style.RuledText {font.family:Style.Theme.headingFont;text:"RULES LIBRARY — ORIGINAL SRD PAGES";font.pixelSize:34*scaleUnit;font.bold:true}
             Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:24*scaleUnit;text:"Search headings by name, not every mention in the text. Exact names come first. Choose a heading to open the original formatted SRD page."}
-            EditLine {id:libraryQuery;caption:"Search spells, monsters, rules, items";width:parent.width;textScale:scaleUnit}
+            SearchField {id:libraryQuery;objectName:"libraryQuery";onSubmitted:{lib.appliedQuery=value.trim();app.requestFullRefresh()}
+                caption:"Search spells, monsters, rules, items";width:parent.width;textScale:scaleUnit}
             Flow {
                 width:parent.width;spacing:8*scaleUnit
                 Repeater {
@@ -40,7 +42,7 @@ Column {
                     }
                 }
             }
-            Style.RuledText {font.family:Style.Theme.headingFont;text:libraryQuery.value.trim().length?"MATCHING HEADINGS (maximum 35)":"TYPE A HEADING TO SEARCH";font.pixelSize:27*scaleUnit;font.bold:true}
+            Style.RuledText {font.family:Style.Theme.headingFont;text:lib.appliedQuery.length?"MATCHING HEADINGS (maximum 35)":"TYPE A HEADING TO SEARCH";font.pixelSize:27*scaleUnit;font.bold:true}
             Rectangle {
                 width: parent.width; height: 920*scaleUnit; color:Style.Theme.tileFor("#eeeeea"); border.width:Style.Theme.lineWidth(2)
                 PagedView {
@@ -50,14 +52,14 @@ Column {
                     clip: true
                     contentWidth: width
                     contentHeight: headingRows.implicitHeight
-                    property var results: game.searchLibrary(libraryQuery.value,lib.category)
+                    property var results: game.searchLibrary(lib.appliedQuery,lib.category)
                     onResultsChanged: contentY = 0
                     Column {
                     id: headingRows
                     width: libraryList.width
                     spacing: 4*scaleUnit
                     Repeater {
-                    model: game.searchLibrary(libraryQuery.value,lib.category)
+                    model: libraryList.results
                     delegate: Rectangle {
                         width:libraryList.width; height: 96*scaleUnit
                         border.width:Style.Theme.lineWidth(1); color: lib.selectedPage===Number(modelData.page)?Style.Theme.tileFor("#d4d4d0"):index%2===0?"white":Style.Theme.tileFor("#eeeeea")

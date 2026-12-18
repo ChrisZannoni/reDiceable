@@ -37,7 +37,7 @@ class CharacterState : public QObject
     Q_PROPERTY(QVariantList library READ library NOTIFY libraryChanged)
     Q_PROPERTY(QString libraryPageDirectory READ libraryPageDirectory CONSTANT)
     Q_PROPERTY(QVariantList warlockProgression READ warlockProgression CONSTANT)
-    Q_PROPERTY(QVariantMap classLevelingGuide READ classLevelingGuide NOTIFY changed)
+    Q_PROPERTY(QVariantMap classLevelingGuide READ classLevelingGuide NOTIFY guideChanged)
 public:
     explicit CharacterState(QObject *parent = nullptr);
     ~CharacterState() override;
@@ -188,6 +188,7 @@ public:
     Q_INVOKABLE bool importFromFile();
     Q_INVOKABLE bool exportToFile();
 signals:
+    void guideChanged();
     void turnChanged();
     void typedNotesChanged();
     void settingsChanged();
@@ -204,6 +205,7 @@ signals:
     void changed();
     void libraryChanged();
 private:
+    void finishGuide(const QString &message);
     QTimer m_inkSaveTimer;
     QTimer m_currencySaveTimer;
     QTimer m_rollSaveTimer;
@@ -214,6 +216,8 @@ private:
     void normalizeTypedNotes();
     QJsonObject m_actionState;
     QList<QJsonObject> m_undoStates;
+    mutable QString m_classIdentityKey;
+    mutable QString m_resolvedClass;
     mutable QHash<QString,int> m_referencePages;
     enum class ChangeScope { ActionOnly, TurnOnly, Character };
     ChangeScope recordAction(bool force = false);

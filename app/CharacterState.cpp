@@ -64,6 +64,7 @@ CharacterState::CharacterState(QObject *parent) : QObject(parent)
     m_inkSaveTimer.setSingleShot(true);
     m_currencySaveTimer.setSingleShot(true);
     connect(this,&CharacterState::changed,this,&CharacterState::turnChanged);
+    connect(this,&CharacterState::changed,this,&CharacterState::guideChanged);
     connect(this,&CharacterState::changed,this,&CharacterState::currencyChanged);
     connect(this,&CharacterState::changed,this,&CharacterState::typedNotesChanged);
     connect(this,&CharacterState::changed,this,&CharacterState::actionChanged);

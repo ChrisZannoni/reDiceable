@@ -7,11 +7,20 @@
 
 QString CharacterState::characterClass() const {
     const QString identity=m_data.value("className").toString().trimmed();
-    const QString description=m_data.value("classLevel").toString();QString found;
-    for(auto it=m_levelingCatalog.begin();it!=m_levelingCatalog.end();++it)if(description.contains(QRegularExpression("\\b"+it.key()+"\\b",QRegularExpression::CaseInsensitiveOption))){if(!found.isEmpty())return "Custom";found=it.key();}
-    if(!found.isEmpty())return found;
-    for(auto it=m_levelingCatalog.begin();it!=m_levelingCatalog.end();++it)if(identity.compare(it.key(),Qt::CaseInsensitive)==0)return it.key();
-    return "Custom";
+    const QString description=m_data.value("classLevel").toString(),key=identity+"\n"+description;
+    if(!m_resolvedClass.isEmpty()&&key==m_classIdentityKey)return m_resolvedClass;
+    // Checklist generation asks for class identity repeatedly. Compile/match the
+    // class names only when the saved identity changes, not for each checklist step.
+    QString found;
+    for(auto it=m_levelingCatalog.begin();it!=m_levelingCatalog.end();++it){
+        if(!description.contains(QRegularExpression("\\b"+it.key()+"\\b",QRegularExpression::CaseInsensitiveOption)))continue;
+        if(!found.isEmpty()){found="Custom";break;}found=it.key();
+    }
+    if(found.isEmpty())for(auto it=m_levelingCatalog.begin();it!=m_levelingCatalog.end();++it)
+        if(identity.compare(it.key(),Qt::CaseInsensitive)==0){found=it.key();break;}
+    if(found.isEmpty())found="Custom";
+    if(!m_levelingCatalog.isEmpty()){m_classIdentityKey=key;m_resolvedClass=found;}
+    return found;
 }
 QString CharacterState::guideClass() const {
     const QString choice=m_data.value("levelGuide").toObject().value("selectedClass").toString();
@@ -105,19 +114,25 @@ QVariantMap CharacterState::classLevelingGuide() const {
     QStringList classes;for(auto c:m_creationClasses)classes.append(c.toObject().value("name").toString());
     return {{"className",guideClass()},{"actualClass",characterClass()},{"classes",classes},{"subclass",guideSubclass()},{"srdSubclass",sub.value("name").toString()},{"sourcePage",cls.value("sourcePage").toInt(23)},{"subclassPage",sub.value("sourcePage").toInt(23)},{"target",target},{"currentLevel",m_data.value("level").toInt(1)},{"steps",levelSteps(target)},{"canFinish",canFinishGuidedLevel(target)},{"summary",summary.join(" · ")},{"features",row.value("features").toString()}};
 }
+// Browsing a checklist does not change stats, equipment or spell calculations.
+// Publish only its guide/action state and coalesce disk writes, as for dice rolls.
+void CharacterState::finishGuide(const QString &message){
+    m_data["log"]=message;m_data.remove("lastRoll");m_rollDice={};recordAction();
+    m_rollSaveTimer.start();emit guideChanged();emit actionChanged();
+}
 void CharacterState::setGuideClass(const QString &name){
-    if(!m_levelingCatalog.contains(name)&&name!="Custom")return;auto guide=m_data.value("levelGuide").toObject();guide["selectedClass"]=name;guide["selectedLevel"]=qMin(20,m_data.value("level").toInt(1)+1);m_data["levelGuide"]=guide;finish("Viewing "+name+" level-up guide");
+    if(!m_levelingCatalog.contains(name)&&name!="Custom")return;auto guide=m_data.value("levelGuide").toObject();guide["selectedClass"]=name;guide["selectedLevel"]=qMin(20,m_data.value("level").toInt(1)+1);m_data["levelGuide"]=guide;finishGuide("Viewing "+name+" level-up guide");
 }
 void CharacterState::setGuideSubclass(const QString &name){
     if(!name.isEmpty()&&name!=m_levelingCatalog.value(guideClass()).toObject().value("subclass").toObject().value("name").toString())return;
-    auto guide=m_data.value("levelGuide").toObject(),choices=guide.value("subclasses").toObject();choices[guideClass()]=name;guide["subclasses"]=choices;m_data["levelGuide"]=guide;finish(name.isEmpty()?"Using manual subclass guidance":"Using "+name+" guidance");
+    auto guide=m_data.value("levelGuide").toObject(),choices=guide.value("subclasses").toObject();choices[guideClass()]=name;guide["subclasses"]=choices;m_data["levelGuide"]=guide;finishGuide(name.isEmpty()?"Using manual subclass guidance":"Using "+name+" guidance");
 }
-void CharacterState::setGuideTargetLevel(int level){auto guide=m_data.value("levelGuide").toObject();guide["selectedLevel"]=qBound(1,level,20);m_data["levelGuide"]=guide;finish("Viewing "+guideClass()+" level "+QString::number(level));}
+void CharacterState::setGuideTargetLevel(int level){level=qBound(1,level,20);if(m_data.value("levelGuide").toObject().value("selectedLevel").toInt(qMin(20,m_data.value("level").toInt(1)+1))==level)return;auto guide=m_data.value("levelGuide").toObject();guide["selectedLevel"]=qBound(1,level,20);m_data["levelGuide"]=guide;finishGuide("Viewing "+guideClass()+" level "+QString::number(level));}
 void CharacterState::setGuideStepDone(int level,const QString &id,bool done){
     if(level<1||level>20)return;bool valid=false;for(auto step:levelSteps(level))if(step.toMap().value("id").toString()==id)valid=true;if(!valid)return;
-    auto guide=m_data.value("levelGuide").toObject(),all=guide.value("checklists").toObject(),scope=all.value(guideKey()).toObject(),row=scope.value(QString::number(level)).toObject();row[id]=done;scope[QString::number(level)]=row;all[guideKey()]=scope;guide["checklists"]=all;m_data["levelGuide"]=guide;finish("Updated level-up checklist");
+    auto guide=m_data.value("levelGuide").toObject(),all=guide.value("checklists").toObject(),scope=all.value(guideKey()).toObject(),row=scope.value(QString::number(level)).toObject();row[id]=done;scope[QString::number(level)]=row;all[guideKey()]=scope;guide["checklists"]=all;m_data["levelGuide"]=guide;finishGuide("Updated level-up checklist");
 }
-void CharacterState::resetGuideSteps(int level){auto guide=m_data.value("levelGuide").toObject(),all=guide.value("checklists").toObject(),scope=all.value(guideKey()).toObject();scope.remove(QString::number(level));all[guideKey()]=scope;guide["checklists"]=all;m_data["levelGuide"]=guide;finish("Cleared level-up checklist");}
+void CharacterState::resetGuideSteps(int level){auto guide=m_data.value("levelGuide").toObject(),all=guide.value("checklists").toObject(),scope=all.value(guideKey()).toObject();scope.remove(QString::number(level));all[guideKey()]=scope;guide["checklists"]=all;m_data["levelGuide"]=guide;finishGuide("Cleared level-up checklist");}
 void CharacterState::finishGuidedLevel(int level){
     if(!canFinishGuidedLevel(level))return;m_data["level"]=level;QString name=m_data.value("classLevel").toString();if(name.contains(QRegularExpression("\\d+$")))name.replace(QRegularExpression("\\d+$"),QString::number(level));else name+=" "+QString::number(level);m_data["classLevel"]=name;
     auto guide=m_data.value("levelGuide").toObject();guide["selectedLevel"]=qMin(20,level+1);m_data["levelGuide"]=guide;finish("Level set to "+QString::number(level)+"; manual sheet changes retained");

@@ -5,15 +5,16 @@ Column {
     objectName:"featuresPage"
     property var game
     property real scaleUnit:1
+    property string appliedQuery:""
     property string category:"All"
     readonly property var entries:game.featureEntries
     spacing:12*scaleUnit
     signal editRequested(string kind,string title,var fields,int index)
     signal detailsRequested(string title,string body,string source,string kind,var fields,int index)
     function fields(entry){return [{key:"name",label:"Name",value:entry.name||""},{key:"category",label:"Category: Class features / Species traits / Feats / Other",value:entry.category||"Other"},{key:"description",label:"Description",multiline:true,value:entry.description||""},{key:"source",label:"Source / reference",value:entry.source||""}]}
-    function results(){var result=[],q=query.value.toLowerCase();for(var i=0;i<entries.length;i++){var entry=entries[i];if((category==="All"||entry.category===category)&&(!q.length||(entry.name+" "+entry.description).toLowerCase().indexOf(q)>=0))result.push(entry)}return result}
+    function results(){var result=[],q=appliedQuery.toLowerCase();for(var i=0;i<entries.length;i++){var entry=entries[i];if((category==="All"||entry.category===category)&&(!q.length||(entry.name+" "+entry.description).toLowerCase().indexOf(q)>=0))result.push(entry)}return result}
     Style.RuledText {font.family:Style.Theme.headingFont;text:"FEATURES & TRAITS";font.pixelSize:36*root.scaleUnit;font.bold:true}
-    EditLine {id:query;width:parent.width;caption:"Search features";textScale:root.scaleUnit}
+    SearchField {id:query;objectName:"featureQuery";onSubmitted:root.appliedQuery=value.trim();width:parent.width;caption:"Search features";textScale:root.scaleUnit}
     Row {width:parent.width;spacing:8*root.scaleUnit
         Repeater {model:["All","Class features","Species traits","Feats","Other"]
             UiButton {label:modelData;width:(parent.width-32*root.scaleUnit)/5;height:64*root.scaleUnit;fontSize:22*root.scaleUnit;selected:root.category===modelData;onActivated:root.category=modelData}

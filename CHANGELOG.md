@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.2 / Paper Pro beta 26
+
+- Reuse checklist rows when the next level has the same step count, and cache class-identity detection until the saved identity changes. Keep guide browsing and checklist updates on dedicated guide/action notifications instead of rebuilding every retained character screen. Coalesce guide-save writes and show LOADING before moving between guide levels.
+- Add Search buttons and keyboard submission to the spell/equipment catalog, rules Library, Features and rest spell selection. Typing no longer searches or rebuilds result lists; category and class filters still apply on tap.
+- Add guide-response and explicit-search regressions, including the guide NEXT loading state.
+
 ## 2.3.1 / Paper Pro beta 25
 
 - Add darker ruled Journal dividers between Combat, spell, feature, training and background cards, and above inline section headings. Reserve space for dividers below card contents.

@@ -104,3 +104,6 @@ target_link_libraries(rediceable-journal-ui-tests PRIVATE Qt6::Quick Qt6::Qml Qt
 
 add_executable(rediceable-damage-ui-tests damage-ui-tests.cpp)
 target_link_libraries(rediceable-damage-ui-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)
+
+add_executable(rediceable-interaction-tests interaction-tests.cpp)
+target_link_libraries(rediceable-interaction-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)

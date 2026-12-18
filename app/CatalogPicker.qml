@@ -4,6 +4,7 @@ Rectangle {
  id:root;objectName:"catalogPicker";visible:false;color:Style.Theme.paperFor("#F7F7F2")
  property var game
  property real scaleUnit:1
+ property string appliedQuery:""
  property string kind:"item"
  property string className:""
  property int characterLevel:1
@@ -41,12 +42,12 @@ Rectangle {
   while(queryOrder.length>24)delete queryCache[queryOrder.shift()]
   return rows
  }
- readonly property var results:configuring?frozenResults:entriesFor(requestFor(kind,query.value,onlyClass?className:"",maxLevel,minLevel,allowedClasses,ritualOnly,excludeOtherSelections,selectedIds,selectionIds))
+ readonly property var results:configuring?frozenResults:entriesFor(requestFor(kind,appliedQuery,onlyClass?className:"",maxLevel,minLevel,allowedClasses,ritualOnly,excludeOtherSelections,selectedIds,selectionIds))
  function preparedFor(cls,level){return preparedClass===cls&&preparedLevel===level&&queryCache[JSON.stringify(defaultRequest("spell",cls,level))]!==undefined&&queryCache[JSON.stringify(defaultRequest("item",cls,level))]!==undefined}
  function canRunImmediately(method,args){return method==="open"&&!args[3]&&!(args[4]||"").length&&queryCache[JSON.stringify(defaultRequest(args[0],args[1],Number(args[2])))]!==undefined}
  function configure(type,cls,level,creation,initialQuery){
   frozenResults=results;configuring=true
-  minLevel=0;lockFilters=false;ritualOnly=false;allowedClasses=[];excludeOtherSelections=false;selectionIds=null;selectionPrompt="";kind=type;className=cls;characterLevel=level;forCreation=creation;onlyClass=cls.length>0&&cls!=="Custom";maxLevel=kind==="spell"?Number(guide.maxSpellLevel):9;query.value=initialQuery||"";resultPage=0;quantity=1;message="";showGuide=false
+  minLevel=0;lockFilters=false;ritualOnly=false;allowedClasses=[];excludeOtherSelections=false;selectionIds=null;selectionPrompt="";kind=type;className=cls;characterLevel=level;forCreation=creation;onlyClass=cls.length>0&&cls!=="Custom";maxLevel=kind==="spell"?Number(guide.maxSpellLevel):9;query.value=initialQuery||"";appliedQuery=query.value;resultPage=0;quantity=1;message="";showGuide=false
   configuring=false
  }
  function prepareBackground(cls,level){
@@ -73,7 +74,8 @@ Rectangle {
   Style.RuledText {font.family:Style.Theme.headingFont;text:(root.showGuide?"SPELL GUIDE":root.kind==="spell"?"ADD SPELLS FROM LIBRARY":"ADD EQUIPMENT FROM LIBRARY");width:parent.width-218*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:32*root.scaleUnit;font.bold:true}
  }
  Column {id:controls;x:24*root.scaleUnit;anchors.top:header.bottom;anchors.topMargin:20*root.scaleUnit;width:parent.width-48*root.scaleUnit;spacing:16*root.scaleUnit
-  EditLine {id:query;objectName:"catalogQuery";visible:!root.showGuide;caption:root.kind==="spell"?"Search spells by name":"Search equipment by name";width:parent.width;textScale:root.scaleUnit}
+  SearchField {id:query;objectName:"catalogQuery";onSubmitted:{root.appliedQuery=value.trim();root.refreshRequested()}
+  visible:!root.showGuide;caption:root.kind==="spell"?"Search spells by name":"Search equipment by name";width:parent.width;textScale:root.scaleUnit}
   Row {visible:root.kind==="spell";spacing:12*root.scaleUnit
    UiButton {objectName:"catalogClassFilter";enabled:!root.lockFilters;label:root.allowedClasses.length?"EXPANDED BARD LIST":root.onlyClass?root.className.toUpperCase():"ALL CLASSES";selected:root.onlyClass;width:360*root.scaleUnit;height:72*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:{root.onlyClass=!root.onlyClass;root.refreshRequested()}}
    UiButton {objectName:"catalogSpellGuide";label:root.showGuide?"SPELL LIST":"SPELL GUIDE";selected:root.showGuide;width:300*root.scaleUnit;height:72*root.scaleUnit;onActivated:{root.showGuide=!root.showGuide;root.refreshRequested()}}

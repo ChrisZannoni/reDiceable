@@ -11,7 +11,8 @@ Column {
     property real pad:app.pad
 
             width:parent.width;spacing:21*scaleUnit
-            LevelGuide {game:app.game;scaleUnit:app.scaleUnit;width:parent.width
+            LevelGuide {onLayoutRequested:{app.settlePageLayout();app.requestFullRefresh("action")}
+                game:app.game;scaleUnit:app.scaleUnit;width:parent.width
                 onRulesRequested:function(page,title){app.overlays.ruleReader.show(page,title,"")}
                 onEditCountersRequested:app.overlays.profileEditor.openEditor("resources","Slot & Feature Counters",[{key:"counters",label:"Name | maximum | short or long | used",multiline:true,value:(c.resources||[]).map(function(r){return r.name+" | "+r.max+" | "+r.recharge+" | "+r.used}).join("\n")}],-1)
             }

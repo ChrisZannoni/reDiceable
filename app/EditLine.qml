@@ -3,6 +3,7 @@ import "style" as Style
 Column {
     id: root
     property alias value: entry.text
+    signal accepted()
     property string caption: "Field"
     property real textScale: 1
     spacing: 5
@@ -12,6 +13,7 @@ Column {
         Loader {anchors.fill:parent;active:Style.Theme.name==="journal";sourceComponent:Component {Style.ButtonFrame {frameKind:"field"}}}
         TextInput {font.family:Style.Theme.bodyFont;
             id: entry
+            onAccepted:root.accepted()
             anchors.fill: parent; anchors.margins: 11 * root.textScale
             color: "#151515"; font.pixelSize: 28 * root.textScale
             verticalAlignment: TextInput.AlignVCenter
