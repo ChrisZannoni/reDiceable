@@ -32,7 +32,7 @@ Column {
     Text {text:"APP STYLE";font.family:Style.Theme.headingFont;font.pixelSize:32*root.scaleUnit;font.bold:true}
     Text {text:"Choose a look for all characters. Text sizes and controls stay the same.";font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit}
     Grid {objectName:"themeChoices";width:parent.width;columns:2;columnSpacing:14*root.scaleUnit;rowSpacing:12*root.scaleUnit
-        Repeater {model:[{id:"classic",name:"CLASSIC"},{id:"medieval",name:"MEDIEVAL"},{id:"minimal",name:"MINIMAL"},{id:"arcane",name:"ARCANE"},{id:"journal",name:"ADVENTURER'S JOURNAL"}]
+        Repeater {model:[{id:"classic",name:"CLASSIC"},{id:"medieval",name:"MEDIEVAL"},{id:"minimal",name:"MINIMAL"},{id:"arcane",name:"ARCANE"},{id:"journal",name:"ADVENTURER'S JOURNAL"},{id:"sheet",name:"CHARACTER SHEET"}]
             UiButton {objectName:"themeChoice";property string themeId:modelData.id;label:modelData.name;selected:root.game.appTheme===modelData.id;width:(parent.width-14*root.scaleUnit)/2;height:70*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:{if(!root.game.setAppTheme(modelData.id))root.error=root.game.characterError}}
         }
     }

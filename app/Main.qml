@@ -59,7 +59,7 @@ Rectangle {
     // Listen to the action notification, not the result value: identical rerolls still need clearing.
     Connections {
         target: game
-        function onAppThemeChanged(){app.repaintPaper=!app.repaintPaper;app.requestFullRefresh("action")}
+        function onAppThemeChanged(){Qt.callLater(app.settlePageLayout);app.repaintPaper=!app.repaintPaper;app.requestFullRefresh("action")}
         function onRefreshSettingsChanged(){refreshTimer.stop();actionRefreshPending=false;transitionsSinceRefresh=0;lastRefreshContext=refreshContext()}
         function onCharacterSwitched() {
             nativeNotesDelay.stop();navigationDelay.stop();pageSettleDelay.stop();backgroundPreload.stop();requestedPage=-1
@@ -348,11 +348,16 @@ Rectangle {
     function pageTitle(number){return ["Sheet","Combat","Spells","Inventory","Level Up","Library","Dice","Beta Notes","Features","Proficiencies","Background","Characters","About","Typed Notes","Settings / Backup"][number]||"screen"}
     Timer {id:navigationDelay;interval:160;onTriggered:{var target=app.requestedPage;screenLoader.ensure(target,true);app.page=target;scroller.contentY=0;if(screenLoader.status===Loader.Ready||app.page===7)pageSettleDelay.restart()}}
     Timer {id:pageSettleDelay;interval:24;onTriggered:app.pageReady()}
+    function settlePageLayout(){
+        if(screenLoader.item&&typeof screenLoader.item.forceLayout==="function")screenLoader.item.forceLayout()
+        body.forceLayout();scroller.rebuildPages()
+    }
     function pageReady(){
         if(requestedPage>=0&&page!==requestedPage)return
         if(page!==7&&screenLoader.status!==Loader.Ready)return
         navigationDelay.stop()
         if(page===3&&pendingInventoryEdit>=0&&screenLoader.item){var index=pendingInventoryEdit;pendingInventoryEdit=-1;screenLoader.item.editItem(index)}
+        settlePageLayout()
         var visited=Object.assign({},visitedPages);visited[page]=true;visitedPages=visited;requestedPage=-1;finishLoading(screenLoader);pauseBackground()
     }
     Rectangle {objectName:"openingLibraryNotice";visible:app.loadingMessage.length>0;anchors.fill:parent;z:200;color:Style.Theme.paperFor("#F7F7F2")

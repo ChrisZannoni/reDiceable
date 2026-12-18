@@ -16,7 +16,7 @@ Rectangle {
         text:!root.rolled?"LATEST ACTION":root.roll.manual?"ROLL YOUR OWN":root.roll.natural===20?"NATURAL 20!":root.roll.natural===1?"NATURAL 1":root.roll.selection?"D20 · KEPT DIE HIGHLIGHTED":"DICE ROLL"
         font.pixelSize:23*root.scaleUnit;font.bold:true;color:"#404040";elide:Text.ElideRight
     }
-    Text {font.family:Style.Theme.buttonFont;visible:!root.rolled;x:6*root.scaleUnit;y:44*root.scaleUnit;width:parent.width-12*root.scaleUnit;height:94*root.scaleUnit;text:root.message;wrapMode:Text.WordWrap;maximumLineCount:3;elide:Text.ElideRight;color:"#171717";font.pixelSize:30*root.scaleUnit}
+    Text {font.family:Style.Theme.buttonFont;visible:!root.rolled;x:6*root.scaleUnit;y:44*root.scaleUnit;width:parent.width-12*root.scaleUnit;height:94*root.scaleUnit;text:root.message;lineHeightMode:Style.Theme.name==="journal"?Text.FixedHeight:Text.ProportionalHeight;lineHeight:Style.Theme.name==="journal"?36*root.scaleUnit:1;wrapMode:Text.WordWrap;maximumLineCount:3;elide:Text.ElideRight;color:"#171717";font.pixelSize:30*root.scaleUnit}
     readonly property real separatorWidth:18*scaleUnit
     readonly property real diceAreaWidth:summary.x-16*scaleUnit
     readonly property int diceCapacity:Math.max(1,Math.floor((diceAreaWidth+separatorWidth)/(64*scaleUnit+separatorWidth)))

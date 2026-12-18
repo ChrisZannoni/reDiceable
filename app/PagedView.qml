@@ -20,7 +20,7 @@ Rectangle {
     property string paintedLayout:""
     property int settledPaintCount:0
     property var layoutKey: null
-    onLayoutKeyChanged: layoutTimer.restart()
+    onLayoutKeyChanged: {layoutTimer.restart();auditLayoutSoon();Qt.callLater(root.rebuildPages)}
     onAvailableHeightChanged: layoutTimer.restart()
     onContentYChanged: { if(contentY===0) sheetIndex=0; if(!rebuildingPages){repaintPaper=!repaintPaper;pageTurned()} }
     onContentXChanged: pageTurned()
@@ -40,7 +40,8 @@ Rectangle {
     function collectBlocks(item, blocks) {
         if (!item.visible || item.height <= 0) return
         var kind = String(item)
-        var container = kind.indexOf("QQuickColumn") >= 0 || kind.indexOf("QQuickGrid") >= 0 || kind.indexOf("QQuickLoader") >= 0 || item === pageContent
+        // instanceof also recognizes Column/Grid subclasses defined in QML files.
+        var container = item instanceof Column || item instanceof Grid || item instanceof Loader || item === pageContent
         if ((container || item.height > availableHeight) && item.children.length) {
             for (var i=0; i<item.children.length; ++i) collectBlocks(item.children[i], blocks)
         } else {
@@ -108,7 +109,13 @@ Rectangle {
     // The RGB changes survive RGB565 quantization; no clearing flash is requested.
     Timer {id:settledPaint;interval:32;onTriggered:{root.repaintPaper=!root.repaintPaper;root.settledPaintCount++}}
     Timer { id: layoutTimer; interval: 20; onTriggered: root.rebuildPages() }
-    Component.onCompleted: layoutTimer.restart()
+    // Font and decoration changes can move rows after the first polish without
+    // changing total content height. Repair stale page boundaries without flashing.
+    property int pendingLayoutChecks:0
+    function auditLayoutSoon(){pendingLayoutChecks=3;layoutAudit.restart()}
+    Timer {id:layoutAudit;interval:80;onTriggered:{if(root.visible&&!root.validatePages())root.rebuildPages();if(--root.pendingLayoutChecks>0)layoutAudit.restart()}}
+    Connections {target:Style.Theme;function onNameChanged(){layoutTimer.restart();auditLayoutSoon();Qt.callLater(root.rebuildPages)} function onHandwritingFontChanged(){Qt.callLater(root.rebuildPages)}}
+    Component.onCompleted: {layoutTimer.restart();auditLayoutSoon()}
     onContentHeightChanged: layoutTimer.restart()
     onWidthChanged: layoutTimer.restart()
     onHeightChanged: layoutTimer.restart()
@@ -124,6 +131,7 @@ Rectangle {
     onMaxYChanged: if (contentY > maxY) contentY = maxY
     onMaxXChanged: if (contentX > maxX) contentX = maxX
     clip: true
+    Loader {parent:root;anchors.fill:parent;visible:active;active:root.visible&&Style.Theme.name==="journal";sourceComponent:Component {Style.PaperBackground {}}}
     Flickable {
         id: viewport
         objectName:"pagedViewport"
@@ -160,6 +168,7 @@ Rectangle {
         x:0;y:root.contentTopMargin+root.pageSpan;width:root.width
         height:Math.max(0,root.availableHeight-root.pageSpan)
         visible:height>0;color:root.color
+        Loader {anchors.fill:parent;active:parent.visible&&Style.Theme.name==="journal";sourceComponent:Component {Style.PaperBackground {lineOffset:root.contentTopMargin+root.pageSpan}}}
         MouseArea {anchors.fill:parent}
     }
     Rectangle {

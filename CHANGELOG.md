@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0 / Paper Pro beta 21
+
+- Add a Character Sheet style with crisp double form borders, an Armor shield and oval ability-score fields, inspired by the linked official fillable sheet.
+- Make Adventurer's Journal resemble writing on paper: quiet ruled backgrounds, notebook margins, bundled Kalam handwriting in regular/bold weights and stable hand-drawn button outlines instead of stitching.
+- Use matching ruled Sheet cards while retaining the existing controls and text sizes.
+- Recheck page boundaries after theme/font layout settles, including rows that move without changing total content height; preserve one clearing refresh.
+
 ## 2.0.2 / Paper Pro beta 20
 
 - Give Medieval a richer fantasy-sheet frame: curved corner cutouts, double contours, faceted sides and corner flourishes on buttons and Sheet cards. Use a shield outline for Armor.

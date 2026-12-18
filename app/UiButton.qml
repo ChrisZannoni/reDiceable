@@ -23,7 +23,7 @@ Rectangle {
     border.color: root.enabled ? "#222222" : "#999999"
     border.width:themedOutline?0:Style.Theme.lineWidth(2)
     radius:Style.Theme.radius(9)
-    Text {font.family:Style.Theme.buttonFont;
+    Text {objectName:"buttonLabel";font.family:Style.Theme.buttonFont;
         anchors.centerIn: parent
         width: parent.width - 14
         horizontalAlignment: Text.AlignHCenter
