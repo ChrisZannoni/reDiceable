@@ -39,7 +39,7 @@ Rectangle {
     border.color: root.enabled ? "#222222" : "#999999"
     border.width:themedOutline||Style.Theme.name==="minimal"||journalWord?0:Style.Theme.lineWidth(2)
     radius:Style.Theme.radius(9)
-    Loader {objectName:"journalUnavailableScribble";active:root.visible&&root.journalWord&&root.journalScribble&&!root.enabled;anchors.left:parent.left;anchors.right:parent.right;y:root.journalFrameTop;height:root.journalFrameHeight;sourceComponent:Component {Style.Scribble {}}}
+    Loader {objectName:"journalUnavailableScribble";active:root.journalWord&&root.journalScribble&&!root.enabled;anchors.left:parent.left;anchors.right:parent.right;y:root.journalFrameTop;height:root.journalFrameHeight;sourceComponent:Component {Style.Scribble {}}}
     Text {objectName:"buttonLabel";font.family:Style.Theme.buttonFont;
         id:buttonText
         anchors.horizontalCenter: parent.horizontalCenter
@@ -52,8 +52,8 @@ Rectangle {
         font.bold: true
         text: root.loading ? "LOADING…" : root.busy ? "ROLLING…" : root.journalWord?root.label.replace(/[\u2713\u25a1]/g,"").trim():root.label
     }
-    Loader {objectName:"journalWordUnderline";active:root.visible&&root.journalWord&&!root.journalFrame.length&&buttonText.text.length>0;anchors.horizontalCenter:parent.horizontalCenter;y:root.wordBaseline-1;width:root.journalNavigation&&root.selected?parent.width-20:Math.min(buttonText.paintedWidth,parent.width-14);height:root.journalNavigation&&root.selected?12:8;sourceComponent:Component {Style.SketchLine {ink:root.enabled?"#333333":"#999999";bend:root.journalNavigation&&root.selected?3:1;strong:root.selected||root.dark;doubled:root.selected;strokeWidth:root.journalNavigation&&root.selected?4.5:(root.selected||root.dark?2:1.1)}}}
-    Loader {objectName:"journalDrawnFrame";active:root.visible&&root.journalFrame.length>0;anchors.horizontalCenter:parent.horizontalCenter;width:root.journalFrameWidth;y:root.journalFrameTop;height:root.journalFrameHeight;sourceComponent:Component {Style.SketchFrame {shape:root.journalFrame;ink:root.enabled?"#111111":"#888888";strokeWidth:root.selected?3.2:2.4}}}
+    Loader {objectName:"journalWordUnderline";active:root.journalWord&&!root.journalFrame.length&&buttonText.text.length>0;anchors.horizontalCenter:parent.horizontalCenter;y:root.wordBaseline-1;width:root.journalNavigation&&root.selected?parent.width-20:Math.min(buttonText.paintedWidth,parent.width-14);height:root.journalNavigation&&root.selected?12:8;sourceComponent:Component {Style.SketchLine {ink:root.enabled?"#333333":"#999999";bend:root.journalNavigation&&root.selected?3:1;strong:root.selected||root.dark;doubled:root.selected;strokeWidth:root.journalNavigation&&root.selected?4.5:(root.selected||root.dark?2:1.1)}}}
+    Loader {objectName:"journalDrawnFrame";active:root.journalFrame.length>0;anchors.horizontalCenter:parent.horizontalCenter;width:root.journalFrameWidth;y:root.journalFrameTop;height:root.journalFrameHeight;sourceComponent:Component {Style.SketchFrame {shape:root.journalFrame;ink:root.enabled?"#111111":"#888888";strokeWidth:root.selected?3.2:2.4}}}
     Loader {objectName:"buttonOutline";anchors.fill:parent;z:-0.5;active:root.visible&&root.themedOutline;sourceComponent:Component {Style.ButtonFrame {fillColor:root.buttonFill;lineColor:root.border.color;detailColor:!root.enabled?"#999999":root.inverted?Style.Theme.inverseInk:Style.Theme.ink}}}
     MouseArea {
         id: tapArea

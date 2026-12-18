@@ -105,7 +105,7 @@ Column {
                         id:spellCardBody
                         width: spellCard.width - 36 * scaleUnit
                         x: 18 * scaleUnit
-                        y: 10 * scaleUnit
+                        y: (Style.Theme.name==="journal"?0:10) * scaleUnit
                         spacing:(Style.Theme.name==="journal"?0:8)*scaleUnit
                         Style.RuledText {id:spellTitle;style:Style.Theme.name==="journal"&&!spellCard.availability.ready?Text.Outline:Text.Normal;styleColor:Style.Theme.paper;font.family:Style.Theme.headingFont; width: parent.width-68*scaleUnit; height:Style.Theme.name==="journal"?Math.max(1,Math.round(journalMeasuredHeight/(48*scaleUnit)))*48*scaleUnit:76*scaleUnit; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; text: (modelData.level===0 ? "CANTRIP" : "LVL " + modelData.level) + "   " + modelData.name + (modelData.concentration ? "  ·  C" : ""); color:spellCard.availability.ready ? "#171717" : "#606060"; font.pixelSize: 32 * scaleUnit; font.bold: true }
                         Style.RuledText {id:spellMeta;style:Style.Theme.name==="journal"&&!spellCard.availability.ready?Text.Outline:Text.Normal;styleColor:Style.Theme.paper;font.family:Style.Theme.bodyFont; width: parent.width; elide: Text.ElideRight; text: modelData.time + "   |   " + modelData.range + "   |   " + modelData.duration; font.pixelSize: 24 * scaleUnit }

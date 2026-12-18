@@ -36,6 +36,9 @@ Rectangle {
     readonly property real availableHeight: Math.max(1, height - controlHeight - contentBottomMargin - contentTopMargin)
     readonly property real pageStep: availableHeight
     readonly property real pageSpan: sheets.length && sheetIndex<sheets.length ? Math.min(availableHeight, Math.max(1,sheets[sheetIndex].end-sheets[sheetIndex].start)) : availableHeight
+    readonly property real paintSpan:sheetIndex+1<sheets.length?Math.min(pageSpan,Math.max(1,sheets[sheetIndex+1].start-contentY)):pageSpan
+    readonly property bool layoutBusy:rebuildingPages||layoutTimer.running||settledPaint.running
+    signal visualLayoutChanged()
     property var sheets: [{start:0, end:1}]
     property int sheetIndex: 0
     readonly property real maxY: sheets.length ? sheets[sheets.length-1].start : 0
@@ -72,6 +75,7 @@ Rectangle {
         }
     }
     function rebuildPages() {
+        layoutTimer.stop()
         rebuildingPages=true
         var blocks = [], rows = [], result = []
         collectBlocks(pageContent, blocks)
@@ -100,14 +104,14 @@ Rectangle {
             for (start=0;start<Math.max(1,contentHeight);start+=pageStep)
                 result.push({start:start,end:Math.max(start+1,Math.min(contentHeight,start+availableHeight))})
         } else result.push({start:start,end:Math.max(start+1,end)})
-        sheets=result
+        if(JSON.stringify(sheets)!==JSON.stringify(result)){sheets=result;visualLayoutChanged()}
         sheetIndex=Math.min(sheetIndex,result.length-1)
-        contentY=sheets[sheetIndex].start
+        if(Math.abs(contentY-sheets[sheetIndex].start)>.01)contentY=sheets[sheetIndex].start
         // Layout can rebuild repeatedly after a tab opens. It is not a user page
         // turn and must not schedule another clearing flash. Only changed viewport
         // geometry or a different page schedules a settled background repaint.
         rebuildingPages=false
-        var paintLayout=JSON.stringify([layoutKey,width,height,availableHeight])
+        var paintLayout=JSON.stringify([layoutKey,width,height,availableHeight,Style.Theme.name])
         if(paintLayout!==paintedLayout){paintedLayout=paintLayout;settledPaint.restart()}
     }
     function validatePages() {
@@ -128,13 +132,13 @@ Rectangle {
     // Paint after both pagination and its clip geometry settle. A native e-ink
     // surface can otherwise keep the shorter standalone-page clip until a turn.
     // The RGB changes survive RGB565 quantization; no clearing flash is requested.
-    Timer {id:settledPaint;interval:32;onTriggered:{root.repaintPaper=!root.repaintPaper;root.settledPaintCount++}}
+    Timer {id:settledPaint;interval:32;onTriggered:{root.repaintPaper=!root.repaintPaper;root.settledPaintCount++;root.visualLayoutChanged()}}
     Timer { id: layoutTimer; interval: 20; onTriggered: root.rebuildPages() }
     // Font and decoration changes can move rows after the first polish without
     // changing total content height. Repair stale page boundaries without flashing.
     property int pendingLayoutChecks:0
     function auditLayoutSoon(){pendingLayoutChecks=3;layoutAudit.restart()}
-    Timer {id:layoutAudit;interval:80;onTriggered:{if(root.visible&&!root.validatePages())root.rebuildPages();if(--root.pendingLayoutChecks>0)layoutAudit.restart()}}
+    Timer {id:layoutAudit;interval:80;onTriggered:{if(root.visible&&!root.validatePages()){root.rebuildPages();if(--root.pendingLayoutChecks>0)layoutAudit.restart()}else root.pendingLayoutChecks=0}}
     Connections {target:Style.Theme;function onNameChanged(){layoutTimer.restart();auditLayoutSoon();Qt.callLater(root.rebuildPages)} function onHandwritingFontChanged(){Qt.callLater(root.rebuildPages)}}
     Component.onCompleted: {layoutTimer.restart();auditLayoutSoon()}
     onContentHeightChanged: layoutTimer.restart()
@@ -186,10 +190,10 @@ Rectangle {
     // Cover the unused tail instead of shrinking the shared Flickable clip.
     Rectangle {
         objectName:"pageEndCover"
-        x:0;y:root.contentTopMargin+root.pageSpan;width:root.width
-        height:Math.max(0,root.availableHeight-root.pageSpan)
+        x:0;y:root.contentTopMargin+root.paintSpan;width:root.width
+        height:Math.max(0,root.availableHeight-root.paintSpan)
         visible:height>0;color:Style.Theme.name==="journal"?Style.Theme.paper:root.color
-        Loader {anchors.fill:parent;active:parent.visible&&Style.Theme.name==="journal";sourceComponent:Component {Style.PaperBackground {edge:false;margins:root.journalSurface;lineSpacing:root.journalLineSpacing;lineOffset:root.contentY+root.contentTopMargin+root.pageSpan-root.journalGridOrigin;edgeOffset:root.contentTopMargin+root.pageSpan}}}
+        Loader {anchors.fill:parent;active:parent.visible&&Style.Theme.name==="journal";sourceComponent:Component {Style.PaperBackground {edge:false;margins:root.journalSurface;lineSpacing:root.journalLineSpacing;lineOffset:root.contentY+root.contentTopMargin+root.paintSpan-root.journalGridOrigin;edgeOffset:root.contentTopMargin+root.paintSpan}}}
         MouseArea {anchors.fill:parent}
     }
     Rectangle {

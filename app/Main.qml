@@ -10,6 +10,8 @@ Rectangle {
     color: repaintPaper ? Style.Theme.paperFor("#F7F7F2") : Style.Theme.paperFor("#F7F7F3")
     signal close
     function unloading() { if(characterCreator.item&&characterCreator.item.visible)characterCreator.item.saveDraft();flushTypedDraft();game.flushInk() }
+    property var settledPaneStamps:({})
+    property int geometryRevision:0
     property var game: Native.CharacterState {}
     Binding {target:Style.Theme;property:"name";value:app.game.appTheme}
     property var refreshService: null
@@ -42,7 +44,7 @@ Rectangle {
     }
     function manualRefresh(){
         if(!manualD20Enabled)return false
-        pauseBackground();refreshTimer.stop();actionRefreshPending=false;transitionsSinceRefresh=0;lastRefreshContext=refreshContext();clearGhosting(true);return true
+        pauseBackground();refreshTimer.stop();refreshCommit.stop();refreshPending=false;awaitingRefreshFrame=false;actionRefreshPending=false;transitionsSinceRefresh=0;lastRefreshContext=refreshContext();clearGhosting(true);return true
     }
     function clearGhosting(force) {
         if (!app.visible || !app.Window.window || !app.Window.window.visible) return
@@ -55,12 +57,42 @@ Rectangle {
             refreshService.refresh()
         } catch (error) { console.warn("Diceleaf refresh unavailable: " + error) }
     }
-    function requestFullRefresh(reason) {if(reason==="action")actionRefreshPending=true;if(!app.loadingMessage.length)refreshTimer.restart()}
+    property bool refreshPending:false
+    property bool awaitingRefreshFrame:false
+    property int visualRevision:0
+    property int refreshFrameRevision:-1
+    property int presentedRevision:-1
+    function requestFullRefresh(reason) {
+        if(reason==="action")actionRefreshPending=true
+        refreshPending=true;awaitingRefreshFrame=false;refreshCommit.stop()
+        if(!app.loadingMessage.length)refreshTimer.restart()
+    }
+    function visualLayoutChanged(){
+        visualRevision++
+        if(refreshPending){awaitingRefreshFrame=false;refreshCommit.stop();if(!loadingMessage.length)refreshTimer.restart()}
+    }
+    function waitForRefreshFrame(){
+        if(!refreshPending)return
+        if(navigationBusy||loadingMessage.length||scroller.layoutBusy||styleFontsPending()||visualWorkPending(app)){refreshTimer.restart();return}
+        awaitingRefreshFrame=true;refreshFrameRevision=visualRevision
+        if(app.Window.window)app.Window.window.update()
+    }
+    Connections {target:app.Window.window;function onFrameSwapped(){
+        app.presentedRevision=app.visualRevision
+        if(app.awaitingRefreshFrame){app.awaitingRefreshFrame=false;refreshCommit.restart()}
+    }}
+    Timer {id:refreshCommit;interval:24;onTriggered:{
+        if(app.refreshFrameRevision!==app.visualRevision||app.navigationBusy||app.loadingMessage.length||scroller.layoutBusy||styleFontsPending()||visualWorkPending(app)){refreshTimer.restart();return}
+        app.refreshPending=false;app.clearGhosting(false)
+    }}
     // Listen to the action notification, not the result value: identical rerolls still need clearing.
     Connections {
         target: game
+        function onChanged(){app.geometryRevision++;app.settledPaneStamps=({})}
+        function onGuideChanged(){app.geometryRevision++;app.settledPaneStamps=({})}
+        function onTurnChanged(){app.geometryRevision++;app.settledPaneStamps=({})}
         function onAppThemeChanged(){Qt.callLater(app.settlePageLayout);app.repaintPaper=!app.repaintPaper;app.requestFullRefresh("action")}
-        function onRefreshSettingsChanged(){refreshTimer.stop();actionRefreshPending=false;transitionsSinceRefresh=0;lastRefreshContext=refreshContext()}
+        function onRefreshSettingsChanged(){refreshTimer.stop();refreshCommit.stop();refreshPending=false;awaitingRefreshFrame=false;actionRefreshPending=false;transitionsSinceRefresh=0;lastRefreshContext=refreshContext()}
         function onCharacterSwitched() {
             nativeNotesDelay.stop();navigationDelay.stop();pageSettleDelay.stop();backgroundPreload.stop();requestedPage=-1
             screenLoader.resetCache()
@@ -75,7 +107,7 @@ Rectangle {
     }
     function dismissKeyboard() { app.forceActiveFocus(); Qt.inputMethod.hide() }
     Component.onCompleted: {page=game.hasCharacter?0:11;screenLoader.ensure(page,false);requestFullRefresh()}
-    Timer { id: refreshTimer; objectName:"ghostRefreshTimer"; interval: 160; onTriggered: app.clearGhosting(false) }
+    Timer { id: refreshTimer; objectName:"ghostRefreshTimer"; interval: 160; onTriggered: app.waitForRefreshFrame() }
     onPageChanged: { addEntryPopup.close();moreOpen=false; repaintPaper=!repaintPaper; dismissKeyboard(); requestFullRefresh() }
     onInkIndexChanged: requestFullRefresh()
     visible: true
@@ -348,13 +380,47 @@ Rectangle {
     function pageTitle(number){return ["Sheet","Combat","Spells","Inventory","Level Up","Library","Dice","Beta Notes","Features","Proficiencies","Background","Characters","About","Typed Notes","Settings / Backup"][number]||"screen"}
     Timer {id:navigationDelay;interval:160;onTriggered:{var target=app.requestedPage;screenLoader.ensure(target,true);app.page=target;scroller.contentY=0;if(screenLoader.status===Loader.Ready||app.page===7)pageSettleDelay.restart()}}
     Timer {id:pageSettleDelay;interval:24;onTriggered:app.pageReady()}
+    property bool changingTheme:false
+    property string pendingTheme:""
+    property string themeLayoutSignature:""
+    property int themeStablePasses:0
+    function changeTheme(theme){
+        if(changingTheme||theme===game.appTheme)return
+        changingTheme=true;pendingTheme=theme;themeStablePasses=0;themeLayoutSignature=""
+        beginLoading(themeChangeDelay,"APP STYLE");themeChangeDelay.start()
+    }
+    function styleFontsPending(){return Style.Theme.name==="journal"&&(Style.Theme.journalRegular.status===FontLoader.Loading||Style.Theme.journalBold.status===FontLoader.Loading)}
+    function visualWorkPending(item){
+        if(!item||!item.visible)return false
+        if(item.busy===true||item.rolling===true||item.opening===true||item.layoutBusy===true)return true
+        if(item instanceof Loader&&item.active&&item.status===Loader.Loading)return true
+        for(var i=0;i<item.children.length;i++)if(visualWorkPending(item.children[i]))return true
+        return false
+    }
+    Timer {id:themeChangeDelay;interval:80;onTriggered:{
+        if(!game.setAppTheme(app.pendingTheme)){app.changingTheme=false;app.loadingFailed(themeChangeDelay,game.characterError);return}
+        app.settlePageLayout();themeLayoutDelay.restart()
+    }}
+    Timer {id:themeLayoutDelay;interval:80;onTriggered:{
+        var signature=JSON.stringify([scroller.contentHeight,scroller.sheets,Style.Theme.handwritingFont])
+        if(signature===app.themeLayoutSignature&&!scroller.layoutBusy&&!app.styleFontsPending()&&!app.visualWorkPending(screenLoader.item))app.themeStablePasses++
+        else{app.themeLayoutSignature=signature;app.themeStablePasses=0}
+        if(app.themeStablePasses<2){themeLayoutDelay.restart();return}
+        app.changingTheme=false;app.finishLoading(themeChangeDelay)
+    }}
     function settlePositioners(item){
         if(!item||!item.visible)return
         for(var i=0;i<item.children.length;i++)settlePositioners(item.children[i])
         if(item instanceof Column||item instanceof Row||item instanceof Grid||item instanceof Flow)item.forceLayout()
     }
     function settlePageLayout(){
-        settlePositioners(screenLoader.item)
+        var pane=screenLoader.item
+        var stamp=JSON.stringify([geometryRevision,Style.Theme.name,Style.Theme.handwritingFont,body.width,pane?pane.implicitHeight:0])
+        if(settledPaneStamps[page]!==stamp){
+            settlePositioners(pane)
+            var stamps=Object.assign({},settledPaneStamps)
+            stamps[page]=JSON.stringify([geometryRevision,Style.Theme.name,Style.Theme.handwritingFont,body.width,pane?pane.implicitHeight:0]);settledPaneStamps=stamps
+        }
         body.forceLayout();scroller.rebuildPages()
     }
     function pageReady(){
@@ -632,6 +698,7 @@ Rectangle {
     PagedView {
                 onPageTurned: if(app.page!==13) app.requestFullRefresh()
         id: scroller
+        onVisualLayoutChanged:app.visualLayoutChanged()
         journalLineSpacing:48*app.scaleUnit
         journalGridOrigin:body.y+scroller.contentTopMargin-8*app.scaleUnit
         backgroundPhase: app.repaintPaper

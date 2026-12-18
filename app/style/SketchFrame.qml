@@ -6,13 +6,16 @@ Item {
     property color ink:"#111111"
     property real strokeWidth:2.4
     Canvas {id:pen;anchors.fill:parent
-        onAvailableChanged:if(available)requestPaint()
-        onVisibleChanged:if(visible)requestPaint()
-        onWidthChanged:requestPaint()
-        onHeightChanged:requestPaint()
-        Connections {target:root;function onShapeChanged(){pen.requestPaint()} function onInkChanged(){pen.requestPaint()} function onStrokeWidthChanged(){pen.requestPaint()}}
+        property bool drawingDirty:true
+        function requestDrawing(){drawingDirty=true;requestPaint()}
+        onAvailableChanged:if(available)requestDrawing()
+        onVisibleChanged:if(visible&&drawingDirty)requestPaint()
+        onWidthChanged:requestDrawing()
+        onHeightChanged:requestDrawing()
+        Connections {target:root;function onShapeChanged(){pen.requestDrawing()} function onInkChanged(){pen.requestDrawing()} function onStrokeWidthChanged(){pen.requestDrawing()}}
         onPaint:{
             if(!available||width<8||height<8)return
+            drawingDirty=false
             var c=getContext("2d"),w=width,h=height;c.reset();c.clearRect(0,0,w,h);c.strokeStyle=root.ink;c.lineCap="round";c.lineJoin="round";c.lineWidth=root.strokeWidth
             if(root.shape==="oval"){
                 c.beginPath();c.moveTo(w*.49,3);c.bezierCurveTo(w*.83,1,w-2,h*.2,w-3,h*.49);c.bezierCurveTo(w-1,h*.83,w*.76,h-2,w*.51,h-3);c.bezierCurveTo(w*.2,h-1,2,h*.78,3,h*.48);c.bezierCurveTo(1,h*.2,w*.2,2,w*.32,6);c.stroke()

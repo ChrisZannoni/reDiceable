@@ -1,6 +1,6 @@
 # App styles
 
-In reDiceable 2.4.2, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
+In reDiceable 2.4.3, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
 
 | Style | Appearance |
 |---|---|
@@ -46,3 +46,7 @@ Additional v2.4.1 tablet captures: [transparent catalog and whole-page rules](th
 Journal 2.4.2 keeps creation fields transparent and places class and skill choices on consecutive rules. Pagination labels center inside their controls, while refresh-setting labels, values and radio circles share a ruled baseline. Sheet saving throws use drawn ovals with an extra row of space. The outside page edge shows layered sheets and worn, folded corners.
 
 Updated reMarkable 2 captures: [Creation](themes/journal-creation.png), [compact skill choices](themes/journal-creation-skills.png), [Settings alignment and layered corners](themes/journal-settings.png), [Library import notes on one page](themes/journal-library.png), and [Spells page 2](themes/journal-spells-page-2.png).
+
+Version 2.4.3 shows a loading notice before changing styles, retains Journal pane geometry and drawings, and waits for a stable presented frame before clearing ghosting. Pagination masks any overlap at the next page's first visible ink. The new regression test also applies a late layout change while a refresh is pending.
+
+The 2.4.3 pagination captures show [Spells page 1](themes/journal-spells-page-1.png) and [page 2](themes/journal-spells-page-2.png) without overlapping page content.

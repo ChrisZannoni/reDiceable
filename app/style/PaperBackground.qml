@@ -9,13 +9,16 @@ Item {
     property real lineSpacing:48*width/1404
     Canvas {
         id:paper;anchors.fill:parent
-        onAvailableChanged:if(available)requestPaint()
-        onVisibleChanged:if(visible)requestPaint()
-        onWidthChanged:requestPaint()
-        onHeightChanged:requestPaint()
-        Connections {target:root;function onRulesChanged(){paper.requestPaint()} function onMarginsChanged(){paper.requestPaint()} function onEdgeChanged(){paper.requestPaint()} function onEdgeOffsetChanged(){paper.requestPaint()} function onLineOffsetChanged(){paper.requestPaint()} function onLineSpacingChanged(){paper.requestPaint()}}
+        property bool drawingDirty:true
+        function requestDrawing(){drawingDirty=true;requestPaint()}
+        onAvailableChanged:if(available)requestDrawing()
+        onVisibleChanged:if(visible&&drawingDirty)requestPaint()
+        onWidthChanged:requestDrawing()
+        onHeightChanged:requestDrawing()
+        Connections {target:root;function onRulesChanged(){paper.requestDrawing()} function onMarginsChanged(){paper.requestDrawing()} function onEdgeChanged(){paper.requestDrawing()} function onEdgeOffsetChanged(){paper.requestDrawing()} function onLineOffsetChanged(){paper.requestDrawing()} function onLineSpacingChanged(){paper.requestDrawing()}}
         onPaint:{
             if(!available)return
+            drawingDirty=false
             var c=getContext("2d");c.reset();c.clearRect(0,0,width,height);c.lineWidth=1;c.strokeStyle="#D8D8D8";c.beginPath()
             if(root.rules)for(var y=((root.lineSpacing-(root.lineOffset%root.lineSpacing))%root.lineSpacing+root.lineSpacing)%root.lineSpacing;y<height;y+=root.lineSpacing){c.moveTo(0,y+0.5);c.lineTo(width,y+0.5)}
             c.stroke();if(root.margins){c.strokeStyle="#B8B8B8";c.beginPath();c.moveTo(19.5,0);c.lineTo(19.5,height);c.moveTo(23.5,0);c.lineTo(23.5,height);c.stroke()}

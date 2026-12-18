@@ -3,6 +3,7 @@ import "style" as Style
 import "style/JournalLayout.js" as JournalLayout
 Column {
     id:root;objectName:"settingsPage"
+    signal themeRequested(string theme)
     property var game
     property real scaleUnit:1
     readonly property var settings:game.screenRefresh
@@ -34,7 +35,7 @@ Column {
     Style.RuledText {text:"Choose a look for all characters. Text sizes and controls stay the same.";font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit}
     Grid {objectName:"themeChoices";width:parent.width;columns:2;columnSpacing:14*root.scaleUnit;rowSpacing:(Style.Theme.name==="journal"?0:12)*root.scaleUnit
         Repeater {model:[{id:"classic",name:"CLASSIC"},{id:"medieval",name:"MEDIEVAL"},{id:"minimal",name:"MINIMAL"},{id:"arcane",name:"ARCANE"},{id:"journal",name:"ADVENTURER'S JOURNAL"},{id:"sheet",name:"CHARACTER SHEET"}]
-            UiButton {objectName:"themeChoice";property string themeId:modelData.id;label:modelData.name;selected:root.game.appTheme===modelData.id;width:(parent.width-14*root.scaleUnit)/2;height:(Style.Theme.name==="journal"?48:70)*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:{if(!root.game.setAppTheme(modelData.id))root.error=root.game.characterError}}
+            UiButton {objectName:"themeChoice";property string themeId:modelData.id;label:modelData.name;selected:root.game.appTheme===modelData.id;width:(parent.width-14*root.scaleUnit)/2;height:(Style.Theme.name==="journal"?48:70)*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:root.themeRequested(modelData.id)}
         }
     }
     Rectangle {

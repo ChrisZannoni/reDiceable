@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.3 / Paper Pro beta 30
+
+- Clear ghosting after a stable layout has been presented, deferring pending refreshes when geometry changes or visible decorations, reader images and rolling feedback are still updating. Preserve refresh-frequency settings and one final clear per transition.
+- Show LOADING APP STYLE before applying a theme and keep it visible while fonts, decoration loaders and pagination settle.
+- Keep hidden Journal panes on their ruled geometry, retain drawn control components and reuse unchanged Canvas drawings. Avoid redundant page-table assignments and successful layout audits.
+- Mask the next page from its first visible ink so overlapping padding cannot show a sliver on the previous page. Align Journal spell-card bodies to their rules.
+- Add stable-frame refresh, late-layout, theme-loading, retained-drawing and warmed-navigation regression checks.
+
 ## 2.4.2 / Paper Pro beta 29
 
 - Make Journal creation fields transparent over one ruled-paper surface and compact class, skills and training choices onto consecutive lines.

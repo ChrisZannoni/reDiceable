@@ -18,3 +18,11 @@ inline QObject* openDeferred(QQuickItem*root,const char*name,const QString&expre
  QQmlExpression call(qmlContext(proxy),proxy,expression);call.evaluate();if(call.hasError())qFatal("Deferred method invocation failed");
  waitForUi(root);return proxy->property("item").value<QObject*>();
 }
+
+inline void waitForRefresh(QQuickItem*root){
+ QElapsedTimer timer;timer.start();
+ while(root&&root->property("refreshPending").toBool()){
+  if(timer.elapsed()>6000)qFatal("Timed out waiting for stable-frame refresh: page=%d",root->property("page").toInt());
+  QTest::qWait(20);
+ }
+}
