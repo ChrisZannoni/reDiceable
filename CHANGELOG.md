@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.0 / Paper Pro beta 27
+
+- Add black hand-drawn rectangle and oval enclosures for key Journal controls and Sheet stats, while retaining underlined equipment word actions and strong selected navigation. Show disabled Journal actions and unavailable spell statuses with deterministic scribbled hatching and readable labels.
+- Align primary Journal actions to 48-pixel ruled rows, reduce unnecessary section/card minimum heights, and remove extra spacing in Combat, Spells and secondary content pages.
+- Put Inventory separators on the weight/cost line, reducing each entry to three ruled lines. Extend Journal screen-pagination and disabled-control checks.
+
 ## 2.3.2 / Paper Pro beta 26
 
 - Reuse checklist rows when the next level has the same step count, and cache class-identity detection until the saved identity changes. Keep guide browsing and checklist updates on dedicated guide/action notifications instead of rebuilding every retained character screen. Coalesce guide-save writes and show LOADING before moving between guide levels.

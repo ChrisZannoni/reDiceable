@@ -11,7 +11,7 @@ Column {
     property real pad:app.pad
 
             width: parent.width
-            spacing: 8 * scaleUnit
+            spacing:(Style.Theme.name==="journal"?0:8)*scaleUnit
             Row {
                 width: parent.width
                 spacing: 12 * scaleUnit
@@ -24,10 +24,11 @@ Column {
                     ]
                     Rectangle {
                         id:statCard
+                        Style.SketchFrame {anchors.fill:parent;visible:Style.Theme.name==="journal";shape:modelData.label==="ARMOR"?"oval":"rectangle"}
                         readonly property bool rolling:modelData.label==="INIT" && initiativeFeedback.running
                         Timer {id:initiativeFeedback;interval:240}
                         width: (parent.width - 36 * scaleUnit) / 4
-                        height: 125 * scaleUnit
+                        height:(Style.Theme.name==="journal"?96:125)*scaleUnit
                         color:(Style.Theme.name==="medieval"||Style.Theme.name==="journal"||Style.Theme.name==="sheet")?"transparent":rolling?"#171717":"white"
                         border.width:(Style.Theme.name==="medieval"||Style.Theme.name==="journal"||Style.Theme.name==="sheet"||Style.Theme.name==="minimal")?0:Style.Theme.lineWidth(2)
                         border.color: "#1B1B1B"
@@ -39,7 +40,7 @@ Column {
                         MouseArea {anchors.fill:parent;enabled:modelData.label==="INIT"||modelData.label==="HIT POINTS";onPressed:if(modelData.label==="INIT")initiativeFeedback.restart();onClicked:statCard.activated()}
                         Column {
                             anchors.centerIn: parent
-                            spacing: 9 * scaleUnit
+                            spacing:(Style.Theme.name==="journal"?0:9)*scaleUnit
                             Style.RuledText {font.family:Style.Theme.headingFont; anchors.horizontalCenter: parent.horizontalCenter; text: modelData.label==="INIT"?"INIT · TAP TO ROLL":modelData.label==="HIT POINTS"?"HIT POINTS · EDIT":modelData.label; font.pixelSize: 20 * scaleUnit; font.bold: true; color:statCard.rolling?"white":"#555" }
                             Style.RuledText {font.family:Style.Theme.headingFont; anchors.horizontalCenter: parent.horizontalCenter; text:statCard.rolling?"ROLLING…":modelData.value; font.pixelSize:(statCard.rolling?32:41)*scaleUnit; font.bold:true;color:statCard.rolling?"white":"#171717" }
                         }
@@ -60,7 +61,7 @@ Column {
             }
             Column {
                 objectName:"sheetConditionsRow"
-                width:parent.width;spacing:6*scaleUnit
+                width:parent.width;spacing:(Style.Theme.name==="journal"?0:6)*scaleUnit
                 Row {
                     width:parent.width;height:(Style.Theme.name==="journal"?48:36)*scaleUnit;spacing:12*scaleUnit
                     Style.RuledText {font.family:Style.Theme.headingFont;objectName:"conditionsHeading";text:"CONDITIONS";width:implicitWidth;height:parent.height;verticalAlignment:Text.AlignVCenter;font.bold:true;font.pixelSize:29*scaleUnit}
@@ -79,10 +80,11 @@ Column {
                     model: c.abilities || []
                     Rectangle {
                         id:abilityCard
+                        Style.SketchFrame {anchors.fill:parent;visible:Style.Theme.name==="journal";shape:"rectangle"}
                         readonly property bool rolling:abilityFeedback.running
                         Timer {id:abilityFeedback;interval:240}
                         width: (parent.width - 70 * scaleUnit) / 6
-                        height: 150 * scaleUnit
+                        height:(Style.Theme.name==="journal"?144:150)*scaleUnit
                         color:(Style.Theme.name==="medieval"||Style.Theme.name==="journal"||Style.Theme.name==="sheet")?"transparent":rolling?"#171717":"white"
                         border.color: "#222"
                         border.width:(Style.Theme.name==="medieval"||Style.Theme.name==="journal"||Style.Theme.name==="sheet"||Style.Theme.name==="minimal")?0:Style.Theme.lineWidth(2)
@@ -95,7 +97,7 @@ Column {
                             Style.RuledText {font.family:Style.Theme.headingFont; anchors.horizontalCenter: parent.horizontalCenter; text: modelData.name; font.pixelSize:27*scaleUnit;font.bold:true;color:abilityCard.rolling?"white":"#171717" }
                             Style.RuledText {font.family:Style.Theme.bodyFont; anchors.horizontalCenter: parent.horizontalCenter; text:abilityCard.rolling?"ROLLING…":(Style.Theme.name==="sheet"?app.signed(modelData.modifier):modelData.score+"    "+app.signed(modelData.modifier));font.pixelSize:(abilityCard.rolling?27:40)*scaleUnit;color:abilityCard.rolling?"white":"#171717" }
                             UiButton {
-                                objectName:"abilitySaveButton";property int abilityIndex:index
+                                objectName:"abilitySaveButton";journalShape:"word";property int abilityIndex:index
                                 anchors.horizontalCenter:parent.horizontalCenter
                                 anchors.horizontalCenterOffset:Style.Theme.name==="sheet"?26*scaleUnit:0
                                 width:Style.Theme.name==="sheet"?Math.min(116*scaleUnit,abilityCard.width-80*scaleUnit):Math.min(176*scaleUnit,abilityCard.width-16*scaleUnit);height:(Style.Theme.name==="journal"?48:34)*scaleUnit;fontSize:19*scaleUnit
@@ -141,8 +143,8 @@ Column {
             Style.RuledText {font.family:Style.Theme.headingFont; text: "REST & RECOVERY"; font.bold: true; font.pixelSize: 30 * scaleUnit }
             Row {
                 spacing: 15 * scaleUnit
-                UiButton { label: "SHORT REST"; width: 380 * scaleUnit; height: 90 * scaleUnit; onActivated: app.overlays.restWizard.open(false) }
-                UiButton { label: "LONG REST"; width: 380 * scaleUnit; height: 90 * scaleUnit; dark: true; onActivated: app.overlays.restWizard.open(true) }
+                UiButton { label: "SHORT REST"; width: 380 * scaleUnit; height:(Style.Theme.name==="journal"?48:90)*scaleUnit; onActivated: app.overlays.restWizard.open(false) }
+                UiButton { label: "LONG REST"; width: 380 * scaleUnit; height:(Style.Theme.name==="journal"?48:90)*scaleUnit; dark: true; onActivated: app.overlays.restWizard.open(true) }
             }
             Style.RuledText {font.family:Style.Theme.bodyFont; width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 24 * scaleUnit; text: "Rest opens a guided review for healing, Hit Dice, resources and class choices. Apply when ready; Undo reverses the whole rest." }
         }

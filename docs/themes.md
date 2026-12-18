@@ -9,13 +9,13 @@ In reDiceable 2.2.0, open **... -> Settings/Backup -> App Style** and tap a styl
 | Minimal | White space, borderless buttons, unboxed Sheet statistics and minimal separators. Selected and pressed controls stay clearly highlighted. |
 | Arcane | Monospaced headings, beveled button outlines with corner marks and angular panels. |
 | Character Sheet | White form-style paper, double outlined fields, an Armor shield and oval ability-score badges. |
-| Adventurer's Journal | Shared ruled-paper baselines, Kalam handwriting, bold underlined word controls, drawn section rules and a frayed page edge. |
+| Adventurer's Journal | Shared ruled-paper baselines, Kalam handwriting, black sketched rectangles/ovals for key controls, underlined word actions, scribbled unavailable states and a frayed page edge. |
 
-Styles keep the app features and page navigation. Journal uses a ruled writing layout with word controls. Journal bundles Kalam Regular and Bold under the SIL Open Font License 1.1 and loads them when first selected. Other styles use fonts already installed on the tablet, with system-font fallbacks. Screen-refresh settings still apply. Changing a style preserves character data and affects only reDiceable; native Notes and rendered library pages retain their own appearance.
+Styles keep the app features and page navigation. Journal uses compact ruled rows with optically centered drawn button outlines, while equipment actions remain underlined words. Inventory entries use three lines, with their divider continuing after the weight/cost text. Disabled actions use rough diagonal scribbles with readable labels. Journal bundles Kalam Regular and Bold under the SIL Open Font License 1.1 and loads them when first selected. Other styles use fonts already installed on the tablet, with system-font fallbacks. Screen-refresh settings still apply. Changing a style preserves character data and affects only reDiceable; native Notes and rendered library pages retain their own appearance.
 
 ## Previews
 
-Fictional demonstration character captured by the compiled application's automated UI test under ARM64 emulation at 1620 x 2160. Click an image to see it at full size.
+Fictional demonstration characters captured by the compiled application's automated UI tests. Journal previews come from reMarkable 2; the other style previews use ARM64 emulation at 1620 x 2160. Click an image to see it at full size.
 
 | Classic | Medieval | Minimal |
 |---|---|---|
@@ -28,7 +28,7 @@ Fictional demonstration character captured by the compiled application's automat
 
 ## Validation
 
-The automated theme tests cover all six live selections, restart/character persistence, unchanged text/control sizes, distinct rendered output, unchanged character data, and whole-block pagination on main and standalone pages. The ARM64 regression suite also covers the Settings/About return paths, refresh policies, retained background-loaded panes, drafts, spell setup, typed notes, rolls, rests and item bonuses. Paper Pro remains an emulator-tested beta.
+The automated theme tests cover all six live selections, restart/character persistence, text sizing, complete tap targets, optical centering in Journal frames, distinct rendered output, unchanged character data, and whole-block pagination on main and standalone pages. The ARM64 regression suite also covers the Settings/About return paths, refresh policies, retained background-loaded panes, drafts, spell setup, typed notes, rolls, rests and item bonuses. Paper Pro remains an emulator-tested beta.
 
 The 2.2.0 outline checks also verify rendered borders, selected/disabled fills and unchanged corner tap targets on physical reMarkable 2 hardware and ARM64 emulation.
 
@@ -36,6 +36,6 @@ Character Sheet draws its own interface frames, inspired by the [official fillab
 
 [![Character Sheet](themes/sheet.png)](themes/sheet.png)
 
-Journal Inventory uses complete ruled-line entries with functional Main/Off/Edit word controls and darker hand-drawn separators between items. Writing and paper rules keep the same phase when turning pages. [Inventory preview](themes/journal-inventory.png).
+Journal Inventory uses complete three-line entries with functional Main/Off/Edit word controls and a darker hand-drawn separator on the weight/cost line. Writing and paper rules keep the same phase when turning pages. [Inventory preview](themes/journal-inventory.png).
 
 Journal also uses darker drawn dividers between cards and inline sections. Sheet skills occupy consecutive ruled lines, and the selected navigation tab has a longer, heavier underline. Additional fictional-character captures from reMarkable 2: [Sheet skills](themes/journal-sheet.png) and [Combat separators and active navigation](themes/journal-combat.png), and [Spells separators](themes/journal-spells.png).

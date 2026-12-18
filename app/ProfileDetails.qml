@@ -21,7 +21,7 @@ Rectangle {
         UiButton {label:"EDIT";width:204*root.scaleUnit;height:parent.height;onActivated:{root.visible=false;root.editRequested(root.section,root.caption,root.editFields,root.featureIndex)}}
     }
     PagedView {id:pages;anchors{top:header.bottom;bottom:parent.bottom;left:parent.left;right:parent.right;margins:24*root.scaleUnit} contentWidth:width;contentHeight:body.implicitHeight+24*root.scaleUnit;onPageTurned:root.refreshRequested()
-        Column {id:body;width:pages.width;spacing:24*root.scaleUnit
+        Column {id:body;width:pages.width;spacing:(Style.Theme.name==="journal"?0:24)*root.scaleUnit
             Style.RuledText {font.family:Style.Theme.bodyFont;visible:root.sourceText.length>0;text:root.sourceText;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:24*root.scaleUnit;color:"#555"}
             Repeater {model:root.chunks(root.detail);Style.RuledText {font.family:Style.Theme.bodyFont;width:body.width;text:modelData;wrapMode:Text.WordWrap;font.pixelSize:30*root.scaleUnit}}
         }

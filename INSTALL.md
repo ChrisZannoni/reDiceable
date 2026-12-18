@@ -1,4 +1,4 @@
-# Install reDiceable 2.3.2 (compiled app)
+# Install reDiceable 2.4.0 (compiled app)
 
 **Paper Pro:** this page describes the RM2 build. Use the separate [Paper Pro beta package and model-specific installer guide](docs/paper-pro.md).
 
@@ -9,9 +9,9 @@ Download and extract the [Windows setup ZIP](dist/reDiceable-Setup-Windows.zip?r
 - **Already have Xovi + AppLoad:** run `Install-Existing-AppLoad.ps1`.
 - **Need Xovi + AppLoad:** run `Install-With-Xovi-AppLoad.ps1`.
 
-Both automatically download and verify reDiceable 2.3.2. The second also sets up missing launcher components using pinned official downloads. See the [setup guide](installers/README.md) for commands, prerequisites, the interactive resource-table step, and recovery. These scripts support reMarkable 2 software 3.29.2.1. The manual/extracted-package workflow below is also available.
+Both automatically download and verify reDiceable 2.4.0. The second also sets up missing launcher components using pinned official downloads. See the [setup guide](installers/README.md) for commands, prerequisites, the interactive resource-table step, and recovery. These scripts support reMarkable 2 software 3.29.2.1. The manual/extracted-package workflow below is also available.
 
-Download [reDiceable-2.3.2.zip](https://github.com/ChrisZannoni/reDiceable/raw/v2.3.2/dist/reDiceable-2.3.2.zip) from the repository's **v2.3.2** tag and extract it. No Qt SDK, WSL, or C++ build is needed. The ZIP contains compiled QML resources and the ARM native module together, its installer, file checksums, and the public SRD PDF/rendering tools. Personal saves and native notebooks are not included.
+Download [reDiceable-2.4.0.zip](https://github.com/ChrisZannoni/reDiceable/raw/v2.4.0/dist/reDiceable-2.4.0.zip) from the repository's **v2.4.0** tag and extract it. No Qt SDK, WSL, or C++ build is needed. The ZIP contains compiled QML resources and the ARM native module together, its installer, file checksums, and the public SRD PDF/rendering tools. Personal saves and native notebooks are not included.
 
 ## Before installing
 
@@ -28,7 +28,7 @@ Install Python 3 with `python` on PATH, then install the library-rendering depen
 python -m pip install 'PyMuPDF>=1.24'
 ```
 
-Open PowerShell in the extracted `reDiceable-2.3.2` folder and run:
+Open PowerShell in the extracted `reDiceable-2.4.0` folder and run:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1
@@ -83,4 +83,4 @@ SRD material is CC BY 4.0; see `NOTICE.md`. No reMarkable OS/SDK or Xovi/AppLoad
 
 ## App styles
 
-Version 2.3.2 provides six styles under **... -> Settings/Backup -> App Style**. Classic is the default; the selection is saved across characters and retained on upgrades. Existing character data and refresh preferences are preserved.
+Version 2.4.0 provides six styles under **... -> Settings/Backup -> App Style**. Classic is the default; the selection is saved across characters and retained on upgrades. Existing character data and refresh preferences are preserved.

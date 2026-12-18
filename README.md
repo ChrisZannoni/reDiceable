@@ -2,9 +2,9 @@
 
 An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a compact interface designed for an e-ink screen.
 
-**Version:** 2.3.2
+**Version:** 2.4.0
 
-**Compiled app:** [reDiceable 2.3.2 ZIP](dist/reDiceable-2.3.2.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
+**Compiled app:** [reDiceable 2.4.0 ZIP](dist/reDiceable-2.4.0.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
 
 The compiled package needs no Qt SDK. First installs render the included SRD using Python/PyMuPDF; upgrades can reuse library images. See INSTALL.md for the tested model/firmware and existing Xovi/AppLoad prerequisites.
 
@@ -189,7 +189,9 @@ Class slot/Pact counters and Magic Initiate uses remain manually tracked. Mystic
 
 `diceleaf-spell-setup-tests` checks guided navigation, class/level/ritual filters, separate grant counts, Pact and Magic Initiate counters, spellbook preparation, duplicate linking, all Arcanum levels, draft isolation and step pagination across classes and starting levels.
 
-## Version 2.3.2 interface and distribution
+## Version 2.4.0 interface and distribution
+
+Adventurer's Journal uses black hand-drawn ovals and rectangles for key controls and stats, readable scribbles for unavailable actions, and compact ruled rows. The outlines center on the visible text and can sit between paper rules. Inventory separators share the weight/cost line.
 
 Search fields apply their text when you tap **SEARCH** or submit from the keyboard. Typing no longer filters the lists. Clear the field and tap SEARCH to show the full list again. Guided level browsing shows LOADING while updating the checklist and automatically saves progress.
 

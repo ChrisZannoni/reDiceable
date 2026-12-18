@@ -11,10 +11,10 @@ Column {
     signal addRequested()
     width:parent.width;spacing:0
     component Line:Style.RuledText {font.family:Style.Theme.bodyFont;font.pixelSize:24*root.scaleUnit;width:parent.width;elide:Text.ElideRight}
-    component Word:UiButton {height:root.ruleStep;fontSize:22*root.scaleUnit;journalBaseline:root.ruleStep-8*root.scaleUnit}
+    component Word:UiButton {journalShape:"word";height:root.ruleStep;fontSize:22*root.scaleUnit;journalBaseline:root.ruleStep-8*root.scaleUnit}
     Row {width:parent.width;height:root.ruleStep
         Line {text:"INVENTORY / "+(root.c.inventory||[]).length+" entries";font.bold:true;font.pixelSize:30*root.scaleUnit;width:parent.width-400*root.scaleUnit}
-        Word {objectName:"journalCoins";label:root.app.coinTotal()+" COINS";width:400*root.scaleUnit;fontSize:27*root.scaleUnit;onActivated:root.app.overlays.coinPopup.open("GP")}
+        Word {objectName:"journalCoins";journalShape:"oval";label:root.app.coinTotal()+" COINS";width:400*root.scaleUnit;fontSize:27*root.scaleUnit;onActivated:root.app.overlays.coinPopup.open("GP")}
     }
     Style.JournalRule {width:parent.width;ruleStep:root.ruleStep}
     Line {text:"Active equipment effects";font.bold:true;font.pixelSize:28*root.scaleUnit}
@@ -30,7 +30,7 @@ Column {
     Row {width:parent.width;height:root.ruleStep
         Line {text:"Equipment & items";font.bold:true;font.pixelSize:28*root.scaleUnit;width:370*root.scaleUnit}
         Word {objectName:"journalCarrying";label:Number(root.game.carrying.weight).toFixed(2).replace(/\.00$/,"")+" / "+root.game.carrying.limit+" lb · "+(root.game.carrying.encumbered?"Encumbered":"Unencumbered");width:parent.width-458*root.scaleUnit;fontSize:23*root.scaleUnit;selected:root.game.carrying.encumbered;onActivated:root.app.overlays.carryPopup.open()}
-        Word {objectName:"journalAddItem";label:"+";width:88*root.scaleUnit;fontSize:34*root.scaleUnit;onActivated:root.addRequested()}
+        Word {objectName:"journalAddItem";journalShape:"oval";label:"+";width:88*root.scaleUnit;fontSize:34*root.scaleUnit;onActivated:root.addRequested()}
     }
     Line {text:"MAIN and OFF equip separate weapons; off-hand equipment replaces a shield.";font.pixelSize:22*root.scaleUnit;wrapMode:Text.WordWrap;elide:Text.ElideNone}
     Repeater {model:root.c.inventory||[]
@@ -49,8 +49,10 @@ Column {
                 }
             }
             Line {objectName:"journalItemDetails";text:modelData.category+(modelData.equipped?" · "+(modelData.equipSlot==="weapon"?(modelData.equippedHands||[]).join(" + ").toUpperCase():"EQUIPPED"):"")+(root.app.itemNeedsAttunement(modelData)?((modelData.spellBonus||{}).attuned?" · ATTUNED":" · NOT ATTUNED"):"");font.pixelSize:23*root.scaleUnit}
-            Line {objectName:"journalItemMetrics";text:(modelData.weight||0)+" lb · "+(modelData.cost||root.game.itemCost(modelData.name)||"cost unset")+" each";font.pixelSize:22*root.scaleUnit}
-            Style.JournalRule {objectName:"journalItemSeparator";visible:entry.itemIndex<(root.c.inventory||[]).length-1;width:parent.width;ruleStep:root.ruleStep;ink:"#505050";strong:true}
+            Line {id:metrics;objectName:"journalItemMetrics";text:(modelData.weight||0)+" lb · "+(modelData.cost||root.game.itemCost(modelData.name)||"cost unset")+" each";font.pixelSize:22*root.scaleUnit
+                Style.SketchLine {objectName:"journalItemSeparator";visible:entry.itemIndex<(root.c.inventory||[]).length-1;x:Math.min(parent.width,parent.paintedWidth+20*root.scaleUnit);y:parent.baselineOffset-4*root.scaleUnit;width:Math.max(0,parent.width-x);height:8*root.scaleUnit;ink:"#333333";strong:true}
+            }
+
         }
     }
 }

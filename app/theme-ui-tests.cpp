@@ -38,7 +38,7 @@ int main(int argc,char**argv){
   probe->setProperty("label","");QTest::qWait(50);normal=probeWindow.grabWindow();CHECK(qGray(normal.pixel(160,40))>220);bool topInk=false;for(int y=0;y<6;y++)if(qGray(normal.pixel(160,y))<180)topInk=true;CHECK(topInk==(name!="minimal"&&name!="journal"));
   if(name=="medieval"||name=="arcane")CHECK(qGray(normal.pixel(1,1))>220);
   probe->setProperty("selected",true);QTest::qWait(60);auto selected=probeWindow.grabWindow();CHECK(name=="journal"?qGray(selected.pixel(160,40))>220:qGray(selected.pixel(160,40))<80);
-  probe->setProperty("enabled",false);QTest::qWait(60);auto disabled=probeWindow.grabWindow();CHECK(qGray(disabled.pixel(160,40))>150);int count=probe->property("activations").toInt();QTest::mouseClick(&probeWindow,Qt::LeftButton,{},QPoint(2,2));CHECK(probe->property("activations").toInt()==count);
+  probe->setProperty("enabled",false);QTest::qWait(60);auto disabled=probeWindow.grabWindow();CHECK(name=="journal"?probe->findChild<QObject*>("journalUnavailableScribble")->property("active").toBool():qGray(disabled.pixel(160,40))>150);int count=probe->property("activations").toInt();QTest::mouseClick(&probeWindow,Qt::LeftButton,{},QPoint(2,2));CHECK(probe->property("activations").toInt()==count);
   probe->setProperty("enabled",true);QTest::qWait(50);QTest::mouseClick(&probeWindow,Qt::LeftButton,{},QPoint(2,2));CHECK(probe->property("activations").toInt()==count+1);probe->setProperty("selected",false);
  }
  delete probe;
