@@ -74,12 +74,7 @@ Item {
                 c.beginPath();c.moveTo(6,Math.min(22,h/2));c.lineTo(6,cut+3);c.lineTo(cut+3,6);c.lineTo(Math.min(26,w/3),6)
                 c.moveTo(w-6,h-Math.min(22,h/2));c.lineTo(w-6,h-cut-3);c.lineTo(w-cut-3,h-6);c.lineTo(w-Math.min(26,w/3),h-6);c.stroke()
             }else{
-                // Ruled stationery rather than a stitched leather frame.
-                var dark=root.fillColor.r<0.4
-                c.strokeStyle=dark?"#666666":"#D8D8D8";c.beginPath()
-                if(root.frameKind!=="button")for(var y=28;y<h-7;y+=28){c.moveTo(1,y+0.5);c.lineTo(w-1,y+0.5)}
-                else {c.moveTo(8,h-7.5);c.lineTo(w-8,h-7.5)}
-                c.stroke();c.strokeStyle=dark?"#AAAAAA":"#B8B8B8";c.beginPath();c.moveTo(8.5,4);c.lineTo(8.5,h-4);c.stroke()
+                // Required Journal fields keep only their pencil-drawn outline.
             }
         }
     }

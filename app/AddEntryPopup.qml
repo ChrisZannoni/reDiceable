@@ -15,7 +15,7 @@ Item {
     Rectangle {anchors.centerIn:parent;width:820*root.scaleUnit;height:body.implicitHeight+48*root.scaleUnit;color:Style.Theme.paperFor("#F7F7F2");border.width:Style.Theme.lineWidth(3);border.color:"#222";radius:Style.Theme.radius(12)*root.scaleUnit
         MouseArea {anchors.fill:parent}
         Column {id:body;x:24*root.scaleUnit;y:24*root.scaleUnit;width:parent.width-48*root.scaleUnit;spacing:20*root.scaleUnit
-            Text {font.family:Style.Theme.headingFont;text:root.kind==="spell"?"ADD SPELL":"ADD INVENTORY ITEM";font.pixelSize:35*root.scaleUnit;font.bold:true}
+            Style.RuledText {font.family:Style.Theme.headingFont;text:root.kind==="spell"?"ADD SPELL":"ADD INVENTORY ITEM";font.pixelSize:35*root.scaleUnit;font.bold:true}
             UiButton {objectName:"addEntryLibrary";label:"ADD FROM LIBRARY";width:parent.width;height:88*root.scaleUnit;onActivated:{var type=root.kind;root.close();root.libraryRequested(type)}}
             UiButton {objectName:"addEntryNew";label:root.kind==="spell"?"NEW SPELL":"NEW ITEM";width:parent.width;height:88*root.scaleUnit;onActivated:{var type=root.kind,target=root.owner;root.close();root.newRequested(type,target)}}
             UiButton {objectName:"addEntryCancel";label:"CANCEL";width:parent.width;height:76*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:root.close()}

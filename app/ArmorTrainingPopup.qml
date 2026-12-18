@@ -17,10 +17,10 @@ Item {
         Column {
             anchors.fill:parent;anchors.margins:24*root.scaleUnit;spacing:18*root.scaleUnit
             Row {width:parent.width;spacing:12*root.scaleUnit
-                Text {font.family:Style.Theme.headingFont;text:"ARMOR TRAINING";width:parent.width-192*root.scaleUnit;height:64*root.scaleUnit;font.pixelSize:34*root.scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter}
+                Style.RuledText {font.family:Style.Theme.headingFont;text:"ARMOR TRAINING";width:parent.width-192*root.scaleUnit;height:64*root.scaleUnit;font.pixelSize:34*root.scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter}
                 UiButton {objectName:"armorTrainingDone";label:"DONE";width:180*root.scaleUnit;height:64*root.scaleUnit;onActivated:root.close()}
             }
-            Text {font.family:Style.Theme.bodyFont;width:parent.width;text:"Select only the training granted by your class, feats, or DM.";font.pixelSize:26*root.scaleUnit;wrapMode:Text.WordWrap}
+            Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;text:"Select only the training granted by your class, feats, or DM.";font.pixelSize:26*root.scaleUnit;wrapMode:Text.WordWrap}
             Grid {width:parent.width;columns:2;columnSpacing:16*root.scaleUnit;rowSpacing:16*root.scaleUnit
                 Repeater {model:["light","medium","heavy","shield"]
                     UiButton {
@@ -33,7 +33,7 @@ Item {
                     }
                 }
             }
-            Text {font.family:Style.Theme.bodyFont;width:parent.width;text:"Changes apply immediately. Without shield training, a shield adds no AC. Armor effects follow SRD pp. 89–92; confirm custom or magical effects with your DM.";font.pixelSize:24*root.scaleUnit;wrapMode:Text.WordWrap}
+            Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;text:"Changes apply immediately. Without shield training, a shield adds no AC. Armor effects follow SRD pp. 89–92; confirm custom or magical effects with your DM.";font.pixelSize:24*root.scaleUnit;wrapMode:Text.WordWrap}
         }
     }
 }

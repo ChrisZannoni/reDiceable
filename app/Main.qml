@@ -521,20 +521,20 @@ Rectangle {
             signal activated()
             x:12*scaleUnit;y:12*scaleUnit
             width:parent.width/2-82*scaleUnit;height:144*scaleUnit
-            radius:Style.Theme.radius(12)*scaleUnit;color:selected?"#171717":Style.Theme.paperFor("#F7F7F2")
+            radius:Style.Theme.radius(12)*scaleUnit;color:Style.Theme.name==="journal"?"transparent":selected?"#171717":Style.Theme.paperFor("#F7F7F2")
             border.color:"#171717";border.width:Style.Theme.name==="minimal"?0:Style.Theme.lineWidth(selected?3*scaleUnit:1*scaleUnit)
             onActivated:app.navigate(0)
-            Text {font.family:Style.Theme.headingFont;x:12*scaleUnit;y:3*scaleUnit;width:parent.width-148*scaleUnit;text:"reDiceable · SHEET";font.pixelSize:21*scaleUnit;font.bold:true;color:characterButton.selected?"#DDDDDD":"#555555"}
+            Text {font.family:Style.Theme.headingFont;x:12*scaleUnit;y:3*scaleUnit;width:parent.width-148*scaleUnit;text:"reDiceable · SHEET";font.pixelSize:21*scaleUnit;font.bold:true;color:Style.Theme.name==="journal"?"#555555":characterButton.selected?"#DDDDDD":"#555555"}
             Text {font.family:Style.Theme.bodyFont;
                 id:characterName;objectName:"characterName"
                 x:12*scaleUnit;y:26*scaleUnit;width:parent.width-24*scaleUnit
                 text:app.requestedPage===0?"LOADING…":c.name||"Adventurer";elide:Text.ElideRight
-                font.pixelSize:66*scaleUnit;font.bold:true;color:characterButton.selected?"white":"#171717"
+                font.pixelSize:66*scaleUnit;font.bold:true;font.underline:Style.Theme.name==="journal"&&characterButton.selected;color:Style.Theme.name==="journal"?"#171717":characterButton.selected?"white":"#171717"
             }
             Text {font.family:Style.Theme.bodyFont;
                 x:12*scaleUnit;y:103*scaleUnit;width:parent.width-24*scaleUnit
                 text:(c.classLevel||"")+"   |   "+(c.species||"");elide:Text.ElideRight
-                font.pixelSize:31*scaleUnit;color:characterButton.selected?"white":"#404040"
+                font.pixelSize:31*scaleUnit;color:Style.Theme.name==="journal"?"#404040":characterButton.selected?"white":"#404040"
             }
             MouseArea {anchors.fill:parent;onClicked:characterButton.activated()}
             UiButton {objectName:"editCharacterDetailsButton";z:2;anchors.right:parent.right;anchors.rightMargin:8*scaleUnit;anchors.top:parent.top;anchors.topMargin:4*scaleUnit;label:"EDIT";width:120*scaleUnit;height:34*scaleUnit;fontSize:19*scaleUnit;onActivated:app.editCharacterDetails()}
@@ -624,6 +624,8 @@ Rectangle {
     PagedView {
                 onPageTurned: if(app.page!==13) app.requestFullRefresh()
         id: scroller
+        journalLineSpacing:48*app.scaleUnit
+        journalGridOrigin:body.y+scroller.contentTopMargin-8*app.scaleUnit
         backgroundPhase: app.repaintPaper
         layoutKey: app.page
         objectName: "mainViewport"

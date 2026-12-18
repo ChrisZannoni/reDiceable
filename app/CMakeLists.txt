@@ -98,3 +98,6 @@ add_executable(rediceable-theme-tests theme-tests.cpp)
 target_link_libraries(rediceable-theme-tests PRIVATE diceleafnative Qt6::Quick Qt6::Qml Qt6::Test)
 add_executable(rediceable-theme-ui-tests theme-ui-tests.cpp)
 target_link_libraries(rediceable-theme-ui-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)
+
+add_executable(rediceable-journal-ui-tests journal-ui-tests.cpp)
+target_link_libraries(rediceable-journal-ui-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0 / Paper Pro beta 23
+
+- Align Journal writing to a shared ruled-paper grid, including page turns. Present Inventory as three-line handwritten entries with bold underlined Main, Off, Edit, quantity and equipment actions.
+- Replace Journal content frames with open paper and drawn section rules; keep pencil outlines for required input fields. Add a deterministic frayed right edge and darker drawn separators between inventory entries.
+- Add populated multi-page Journal inventory baseline and real equip/edit interaction regressions.
+
 ## 2.1.1 / Paper Pro beta 22
 
 - Make Minimal buttons borderless, remove Sheet stat/ability and action-pane frames, and simplify pagination controls. Use whitespace and typography for separation, preserving full tap targets and inverted selected/pressed feedback.

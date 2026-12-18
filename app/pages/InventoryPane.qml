@@ -14,7 +14,7 @@ Column {
             objectName: "inventoryScreen"
             property bool editOpen: false
             width: parent.width
-            spacing: 17 * scaleUnit
+            spacing: Style.Theme.name==="journal"?0:17 * scaleUnit
             property int editIndex: -1
             property string editSlot: "gear"
             function editItem(i) {
@@ -80,9 +80,11 @@ Column {
                 }
                 if(game.upsertEquipment(editIndex,JSON.stringify(item)))app.overlays.editorOverlay.close()
             }
+            JournalInventory {visible:Style.Theme.name==="journal";app:bag.app;onEditRequested:(index)=>bag.editItem(index);onAddRequested:bag.app.overlays.addEntryPopup.open("item",bag)}
+            Column {visible:Style.Theme.name!=="journal";width:parent.width;spacing:17*scaleUnit
             Row {
                 width:parent.width;spacing:20*scaleUnit
-                Text {font.family:Style.Theme.headingFont;text:"INVENTORY  /  "+(c.inventory||[]).length+" entries";width:parent.width-420*scaleUnit;height:64*scaleUnit;font.pixelSize:36*scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter}
+                Style.RuledText {font.family:Style.Theme.headingFont;text:"INVENTORY  /  "+(c.inventory||[]).length+" entries";width:parent.width-420*scaleUnit;height:64*scaleUnit;font.pixelSize:36*scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter}
                 UiButton {
                     objectName:"coinBalance";property string denomination:"GP"
                     label:"    "+app.coinTotal()+" TOTAL";width:400*scaleUnit;height:64*scaleUnit;fontSize:30*scaleUnit
@@ -92,31 +94,31 @@ Column {
                     }
                 }
             }
-            Text {font.family:Style.Theme.headingFont;text:"ACTIVE EQUIPMENT EFFECTS";font.pixelSize:28*scaleUnit;font.bold:true}
-            Text {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:23*scaleUnit;
+            Style.RuledText {font.family:Style.Theme.headingFont;text:"ACTIVE EQUIPMENT EFFECTS";font.pixelSize:28*scaleUnit;font.bold:true}
+            Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:23*scaleUnit;
                   text:"Stealth: "+(c.stealthDisadvantage?"DISADVANTAGE":"normal")+
                        "  |  Speed: "+(c.effectiveSpeed===undefined?c.speed:c.effectiveSpeed)+" ft"+
                        "  |  Spells: "+(c.spellcastingBlocked?"BLOCKED":"allowed")}
             Repeater {model:c.equipmentWarnings||[]
-                Text {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:22*scaleUnit;color:"#333";text:"! "+modelData}
+                Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:22*scaleUnit;color:"#333";text:"! "+modelData}
             }
             Rectangle {
                 width:parent.width; height:180*scaleUnit; color:"white";border.color:"#111";border.width:Style.Theme.lineWidth(3)*scaleUnit
                 Column {anchors.fill:parent;anchors.margins:15*scaleUnit;spacing:8*scaleUnit
                     Row {width:parent.width;spacing:12*scaleUnit
-                        Text {font.family:Style.Theme.headingFont;text:"ARMOR CLASS   "+c.armorClass;width:parent.width-172*scaleUnit;height:64*scaleUnit;font.pixelSize:34*scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter}
+                        Style.RuledText {font.family:Style.Theme.headingFont;text:"ARMOR CLASS   "+c.armorClass;width:parent.width-172*scaleUnit;height:64*scaleUnit;font.pixelSize:34*scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter}
                         UiButton {objectName:"armorTrainingEdit";label:"EDIT";width:160*scaleUnit;height:64*scaleUnit;fontSize:26*scaleUnit;onActivated:app.overlays.armorTrainingPopup.open()}
                     }
-                    Text {font.family:Style.Theme.bodyFont;text:"Armor: "+app.equippedName("armor")+"   /   Shield: "+app.equippedName("shield");font.pixelSize:25*scaleUnit;elide:Text.ElideRight;width:parent.width}
-                    Text {font.family:Style.Theme.bodyFont;text:"Main: "+app.equippedName("weapon","main")+"   /   Off: "+app.equippedName("weapon","off");font.pixelSize:25*scaleUnit;elide:Text.ElideRight;width:parent.width}
+                    Style.RuledText {font.family:Style.Theme.bodyFont;text:"Armor: "+app.equippedName("armor")+"   /   Shield: "+app.equippedName("shield");font.pixelSize:25*scaleUnit;elide:Text.ElideRight;width:parent.width}
+                    Style.RuledText {font.family:Style.Theme.bodyFont;text:"Main: "+app.equippedName("weapon","main")+"   /   Off: "+app.equippedName("weapon","off");font.pixelSize:25*scaleUnit;elide:Text.ElideRight;width:parent.width}
                 }
             }
             Row {width:parent.width;spacing:12*scaleUnit
-                Text {font.family:Style.Theme.headingFont;text:"EQUIPMENT & ITEMS";width:400*scaleUnit;height:68*scaleUnit;verticalAlignment:Text.AlignVCenter;font.pixelSize:31*scaleUnit;font.bold:true}
+                Style.RuledText {font.family:Style.Theme.headingFont;text:"EQUIPMENT & ITEMS";width:400*scaleUnit;height:68*scaleUnit;verticalAlignment:Text.AlignVCenter;font.pixelSize:31*scaleUnit;font.bold:true}
                 UiButton {objectName:"carryingButton";label:Number(game.carrying.weight).toFixed(2).replace(/\.00$/,"").replace(/(\.\d)0$/,"$1")+" / "+game.carrying.limit+" lb · "+(game.carrying.encumbered?"Encumbered":"Unencumbered")+" · EDIT";width:parent.width-496*scaleUnit;height:68*scaleUnit;fontSize:24*scaleUnit;dark:game.carrying.encumbered;onActivated:app.overlays.carryPopup.open()}
                 UiButton {objectName:"addInventoryButton";label:"+";width:72*scaleUnit;height:68*scaleUnit;fontSize:40*scaleUnit;onActivated:app.overlays.addEntryPopup.open("item",bag)}
             }
-            Text {font.family:Style.Theme.bodyFont;text:"Use MAIN and OFF to equip two separate weapons. A stack of two daggers can fill both. Off-hand equipment replaces a shield and updates AC.";font.pixelSize:22*scaleUnit;width:parent.width;wrapMode:Text.WordWrap;color:"#444"}
+            Style.RuledText {font.family:Style.Theme.bodyFont;text:"Use MAIN and OFF to equip two separate weapons. A stack of two daggers can fill both. Off-hand equipment replaces a shield and updates AC.";font.pixelSize:22*scaleUnit;width:parent.width;wrapMode:Text.WordWrap;color:"#444"}
             Grid {
                 objectName:"inventoryList"
                 width:parent.width;columns:1;rowSpacing:8*scaleUnit
@@ -129,14 +131,14 @@ Column {
                             anchors.fill:parent;anchors.margins:10*scaleUnit;spacing:12*scaleUnit
                             Column {
                                 width:parent.width-itemActions.width-12*scaleUnit;anchors.verticalCenter:parent.verticalCenter;spacing:4*scaleUnit
-                                Text {font.family:Style.Theme.headingFont;text:modelData.name;font.pixelSize:25*scaleUnit;font.bold:true;elide:Text.ElideRight;width:parent.width}
-                                Text {font.family:Style.Theme.bodyFont;text:modelData.category+(modelData.equipped?" · "+(modelData.equipSlot==="weapon"?(modelData.equippedHands||[]).join(" + ").toUpperCase():"EQUIPPED"):"")+(app.itemNeedsAttunement(modelData)?((modelData.spellBonus||{}).attuned?" · ATTUNED":" · NOT ATTUNED"):"");font.pixelSize:23*scaleUnit;elide:Text.ElideRight;width:parent.width}
-                                Text {font.family:Style.Theme.bodyFont;objectName:"inventoryMetrics";text:(modelData.weight||0)+" lb · "+(modelData.cost||game.itemCost(modelData.name)||"cost unset")+" each";font.pixelSize:22*scaleUnit;elide:Text.ElideRight;width:parent.width}
+                                Style.RuledText {font.family:Style.Theme.headingFont;text:modelData.name;font.pixelSize:25*scaleUnit;font.bold:true;elide:Text.ElideRight;width:parent.width}
+                                Style.RuledText {font.family:Style.Theme.bodyFont;text:modelData.category+(modelData.equipped?" · "+(modelData.equipSlot==="weapon"?(modelData.equippedHands||[]).join(" + ").toUpperCase():"EQUIPPED"):"")+(app.itemNeedsAttunement(modelData)?((modelData.spellBonus||{}).attuned?" · ATTUNED":" · NOT ATTUNED"):"");font.pixelSize:23*scaleUnit;elide:Text.ElideRight;width:parent.width}
+                                Style.RuledText {font.family:Style.Theme.bodyFont;objectName:"inventoryMetrics";text:(modelData.weight||0)+" lb · "+(modelData.cost||game.itemCost(modelData.name)||"cost unset")+" each";font.pixelSize:22*scaleUnit;elide:Text.ElideRight;width:parent.width}
                             }
                             Row {
                                 id:itemActions;spacing:8*scaleUnit;anchors.verticalCenter:parent.verticalCenter
                                 UiButton {label:"−";width:72*scaleUnit;height:64*scaleUnit;fontSize:25*scaleUnit;onActivated:game.changeInventoryQty(index,-1)}
-                                Text {font.family:Style.Theme.bodyFont;text:"×"+modelData.qty;width:80*scaleUnit;height:64*scaleUnit;font.pixelSize:28*scaleUnit;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
+                                Style.RuledText {font.family:Style.Theme.bodyFont;text:"×"+modelData.qty;width:80*scaleUnit;height:64*scaleUnit;font.pixelSize:28*scaleUnit;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
                                 UiButton {label:"+";width:72*scaleUnit;height:64*scaleUnit;fontSize:25*scaleUnit;onActivated:game.changeInventoryQty(index,1)}
                                 UiButton {label:app.hasHand(modelData,"main")?"✓ MAIN":"MAIN";visible:modelData.equipSlot==="weapon";enabled:modelData.qty>0;width:136*scaleUnit;height:64*scaleUnit;fontSize:22*scaleUnit;selected:app.hasHand(modelData,"main");onActivated:game.toggleEquipHand(index,"main")}
                                 UiButton {label:app.hasHand(modelData,"off")?"✓ OFF":"OFF";visible:modelData.equipSlot==="weapon";enabled:modelData.qty>0;width:124*scaleUnit;height:64*scaleUnit;fontSize:22*scaleUnit;selected:app.hasHand(modelData,"off");onActivated:game.toggleEquipHand(index,"off")}
@@ -147,6 +149,7 @@ Column {
                         }
                     }
                 }
+            }
             }
             Column {
                 parent: app.overlays.editorOverlay.host
@@ -166,14 +169,14 @@ Column {
             }
             EditLine {id:itemCategory;width:parent.width;caption:"Category";textScale:scaleUnit}
             EditLine {id:itemDetails;width:parent.width;caption:"Description / notes";textScale:scaleUnit}
-            Text {font.family:Style.Theme.headingFont;text:"EQUIP AS";font.pixelSize:27*scaleUnit;font.bold:true}
+            Style.RuledText {font.family:Style.Theme.headingFont;text:"EQUIP AS";font.pixelSize:27*scaleUnit;font.bold:true}
             Row {spacing:9*scaleUnit
                 Repeater {model:["gear","armor","shield","weapon"]
                     UiButton {label:modelData.toUpperCase();width:210*scaleUnit;height:78*scaleUnit;selected:bag.editSlot===modelData;fontSize:23*scaleUnit;onActivated:bag.editSlot=modelData}
                 }
             }
             Column {visible:bag.editSlot==="armor";width:parent.width;spacing:12*scaleUnit
-                Text {font.family:Style.Theme.headingFont;text:"ARMOR AC FORMULA";font.pixelSize:29*scaleUnit;font.bold:true}
+                Style.RuledText {font.family:Style.Theme.headingFont;text:"ARMOR AC FORMULA";font.pixelSize:29*scaleUnit;font.bold:true}
                 Row {spacing:12*scaleUnit
                     EditLine {id:armorBase;width:320*scaleUnit;caption:"Base AC (Leather: 11)";textScale:scaleUnit}
                     EditLine {id:armorCap;width:360*scaleUnit;caption:"Dex cap (-1 unlimited)";textScale:scaleUnit}
@@ -188,11 +191,11 @@ Column {
                            selected:bag.stealthPenalty;width:510*scaleUnit;height:79*scaleUnit;
                            onActivated:bag.stealthPenalty=!bag.stealthPenalty }
             Column {visible:bag.editSlot==="shield";width:parent.width;spacing:10*scaleUnit
-                Text {font.family:Style.Theme.bodyFont;text:"A trained shield gives +2 AC; add a magic bonus only if applicable.";font.pixelSize:25*scaleUnit;width:parent.width;wrapMode:Text.WordWrap}
+                Style.RuledText {font.family:Style.Theme.bodyFont;text:"A trained shield gives +2 AC; add a magic bonus only if applicable.";font.pixelSize:25*scaleUnit;width:parent.width;wrapMode:Text.WordWrap}
                 EditLine {id:shieldMagic;width:380*scaleUnit;caption:"Extra magic AC bonus";textScale:scaleUnit}
             }
             Column {visible:bag.editSlot==="weapon";width:parent.width;spacing:14*scaleUnit
-                Text {font.family:Style.Theme.headingFont;text:"WEAPON ATTACK & DAMAGE";font.pixelSize:30*scaleUnit;font.bold:true}
+                Style.RuledText {font.family:Style.Theme.headingFont;text:"WEAPON ATTACK & DAMAGE";font.pixelSize:30*scaleUnit;font.bold:true}
                 Row {spacing:12*scaleUnit
                     EditLine {id:attackAbility;width:300*scaleUnit;caption:"Ability (STR/DEX/CHA...)";textScale:scaleUnit}
                     EditLine {id:toHitBonus;width:320*scaleUnit;caption:"Extra to-hit bonus";textScale:scaleUnit}
@@ -219,7 +222,7 @@ Column {
                     UiButton {label:bag.lightWeapon?"✓ LIGHT":"NOT LIGHT";selected:bag.lightWeapon;width:270*scaleUnit;height:75*scaleUnit;fontSize:22*scaleUnit;onActivated:bag.lightWeapon=!bag.lightWeapon}
                     UiButton {label:bag.nickWeapon?"✓ NICK":"NO NICK";selected:bag.nickWeapon;width:270*scaleUnit;height:75*scaleUnit;fontSize:22*scaleUnit;onActivated:bag.nickWeapon=!bag.nickWeapon}
                 }
-                Text {font.family:Style.Theme.bodyFont;text:"Two hands can hold separate one-handed weapons. An extra Bonus Action attack requires two Light weapons; extra damage omits a positive ability modifier unless you have the Two-Weapon Fighting style. Nick requires Weapon Mastery (SRD pp. 88–91).";width:parent.width;wrapMode:Text.WordWrap;color:"#555";font.pixelSize:22*scaleUnit}
+                Style.RuledText {font.family:Style.Theme.bodyFont;text:"Two hands can hold separate one-handed weapons. An extra Bonus Action attack requires two Light weapons; extra damage omits a positive ability modifier unless you have the Two-Weapon Fighting style. Nick requires Weapon Mastery (SRD pp. 88–91).";width:parent.width;wrapMode:Text.WordWrap;color:"#555";font.pixelSize:22*scaleUnit}
             }
             Row {spacing:12*scaleUnit
                 UiButton {objectName:"saveItemButton";label:"SAVE ITEM";dark:true;width:310*scaleUnit;height:83*scaleUnit;onActivated:bag.saveItem()}

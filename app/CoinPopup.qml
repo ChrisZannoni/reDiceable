@@ -18,7 +18,7 @@ Item {
         Column {
             anchors.fill:parent;anchors.margins:24*root.scaleUnit;spacing:20*root.scaleUnit
             Row {width:parent.width;spacing:12*root.scaleUnit
-                Text {font.family:Style.Theme.headingFont;text:"COINS";width:parent.width-192*root.scaleUnit;height:64*root.scaleUnit;font.bold:true;font.pixelSize:34*root.scaleUnit;verticalAlignment:Text.AlignVCenter}
+                Style.RuledText {font.family:Style.Theme.headingFont;text:"COINS";width:parent.width-192*root.scaleUnit;height:64*root.scaleUnit;font.bold:true;font.pixelSize:34*root.scaleUnit;verticalAlignment:Text.AlignVCenter}
                 UiButton {objectName:"coinDone";label:"DONE";width:180*root.scaleUnit;height:64*root.scaleUnit;onActivated:root.close()}
             }
             Row {width:parent.width;spacing:10*root.scaleUnit
@@ -26,7 +26,7 @@ Item {
                     UiButton {label:modelData+"  "+(root.game.currency[modelData]||0);width:(parent.width-40*root.scaleUnit)/5;height:76*root.scaleUnit;fontSize:26*root.scaleUnit;selected:root.denomination===modelData;onActivated:{root.denomination=modelData;root.refreshRequested()}}
                 }
             }
-            Text {font.family:Style.Theme.headingFont;text:"CHANGE "+root.denomination;font.bold:true;font.pixelSize:28*root.scaleUnit}
+            Style.RuledText {font.family:Style.Theme.headingFont;text:"CHANGE "+root.denomination;font.bold:true;font.pixelSize:28*root.scaleUnit}
             Grid {width:parent.width;columns:4;columnSpacing:12*root.scaleUnit;rowSpacing:12*root.scaleUnit
                 Repeater {model:[-100,-10,-5,-1,100,10,5,1]
                     UiButton {objectName:"coinAdjustment";property int delta:modelData;label:(modelData>0?"+":"")+modelData;width:(parent.width-36*root.scaleUnit)/4;height:80*root.scaleUnit;fontSize:30*root.scaleUnit;onActivated:root.game.adjustCurrency(root.denomination,modelData)}

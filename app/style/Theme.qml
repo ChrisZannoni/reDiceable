@@ -17,10 +17,10 @@ QtObject {
     readonly property string buttonFont:name==="journal"?handwritingFont:systemFont
     readonly property color ink:"#171717"
     readonly property color inverseInk:"white"
-    readonly property color card:"white"
+    readonly property color card:name==="journal"?"transparent":"white"
     readonly property color paper:name==="minimal"||name==="sheet"?"white":name==="medieval"?"#F3F3F3":name==="arcane"?"#F7F7F7":name==="journal"?"#FCFCF6":"#F7F7F2"
     function paperFor(original){return name==="classic"?original:paper}
-    function tileFor(original){return name==="classic"?original:name==="minimal"||name==="journal"?"white":name==="arcane"?"#ECECEC":"#E9E9E9"}
+    function tileFor(original){return name==="classic"?original:name==="journal"?"transparent":name==="minimal"?"white":name==="arcane"?"#ECECEC":"#E9E9E9"}
     function radius(original){return name==="classic"?original:name==="medieval"||name==="sheet"?Math.min(original,2):name==="minimal"||name==="journal"?0:Math.min(original,4)}
-    function lineWidth(original){return name==="minimal"||name==="journal"?Math.min(original,1):name==="medieval"?Math.max(original,3):original}
+    function lineWidth(original){return name==="journal"?0:name==="minimal"?Math.min(original,1):name==="medieval"?Math.max(original,3):original}
 }

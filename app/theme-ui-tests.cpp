@@ -22,7 +22,7 @@ int main(int argc,char**argv){
  for(const QString &name:{"classic","medieval","minimal","arcane","journal","sheet"}){
   CHECK(navigate(14)==0);auto target=choice(root,name);CHECK(target);CHECK(QMetaObject::invokeMethod(target,"activated"));QTest::qWait(350);CHECK(game->property("appTheme").toString()==name);CHECK(target->property("selected").toBool());CHECK(exportButton->size()==buttonSize&&exportButton->property("fontSize")==fontSize);CHECK(game->property("character")==character);
   if(name=="journal"){auto label=exportButton->findChild<QObject*>("buttonLabel");CHECK(label);CHECK(label->property("font").value<QFont>().family()=="Kalam");}
-  CHECK(exportButton->property("themedOutline").toBool()==(name!="classic"&&name!="minimal"));
+  CHECK(exportButton->property("themedOutline").toBool()==(name!="classic"&&name!="minimal"&&name!="journal"));
   const int radius=name=="classic"?9:(name=="medieval"||name=="sheet")?2:name=="arcane"?4:0;CHECK(exportButton->property("radius").toInt()==radius);
   for(int page:{0,1,2,3,11,12,14}){CHECK(navigate(page)==0);auto view=root->findChild<QObject*>("mainViewport");QVariant valid;CHECK(QMetaObject::invokeMethod(view,"validatePages",Q_RETURN_ARG(QVariant,valid)));if(!valid.toBool()){qWarning()<<name<<page<<"actual"<<root->property("page")<<"layoutKey"<<view->property("layoutKey");window.grabWindow().save("/home/root/apps/diceleaf/style-failure.png");}CHECK(valid.toBool());auto clip=view->findChild<QQuickItem*>("pagedViewport");CHECK(qAbs(clip->height()-view->property("availableHeight").toDouble())<1);}
   if(name=="journal")for(int page:{4,5,8,9,10,13}){CHECK(navigate(page)==0);auto view=root->findChild<QObject*>("mainViewport");QVariant valid;CHECK(QMetaObject::invokeMethod(view,"validatePages",Q_RETURN_ARG(QVariant,valid)));CHECK(valid.toBool());}
@@ -35,9 +35,9 @@ int main(int argc,char**argv){
  QQmlComponent buttonProbe(&engine);buttonProbe.setData("import QtQuick; UiButton {width:320;height:80;label:'BUTTON';property int activations:0;onActivated:activations++}",QUrl("qrc:/diceleaf-appload/ButtonProbe.qml"));auto probe=qobject_cast<QQuickItem*>(buttonProbe.create());CHECK(probe);QQuickWindow probeWindow;probeWindow.setColor(Qt::white);probeWindow.resize(320,80);probe->setParentItem(probeWindow.contentItem());probeWindow.show();
  for(const QString &name:{"classic","medieval","minimal","arcane","journal","sheet"}){
   CHECK(QMetaObject::invokeMethod(game,"setAppTheme",Q_RETURN_ARG(bool,ok),Q_ARG(QString,name)));CHECK(ok);QTest::qWait(100);auto normal=probeWindow.grabWindow();
-  probe->setProperty("label","");QTest::qWait(50);normal=probeWindow.grabWindow();CHECK(qGray(normal.pixel(160,40))>220);bool topInk=false;for(int y=0;y<6;y++)if(qGray(normal.pixel(160,y))<180)topInk=true;CHECK(topInk==(name!="minimal"));
+  probe->setProperty("label","");QTest::qWait(50);normal=probeWindow.grabWindow();CHECK(qGray(normal.pixel(160,40))>220);bool topInk=false;for(int y=0;y<6;y++)if(qGray(normal.pixel(160,y))<180)topInk=true;CHECK(topInk==(name!="minimal"&&name!="journal"));
   if(name=="medieval"||name=="arcane")CHECK(qGray(normal.pixel(1,1))>220);
-  probe->setProperty("selected",true);QTest::qWait(60);auto selected=probeWindow.grabWindow();CHECK(qGray(selected.pixel(160,40))<80);
+  probe->setProperty("selected",true);QTest::qWait(60);auto selected=probeWindow.grabWindow();CHECK(name=="journal"?qGray(selected.pixel(160,40))>220:qGray(selected.pixel(160,40))<80);
   probe->setProperty("enabled",false);QTest::qWait(60);auto disabled=probeWindow.grabWindow();CHECK(qGray(disabled.pixel(160,40))>150);int count=probe->property("activations").toInt();QTest::mouseClick(&probeWindow,Qt::LeftButton,{},QPoint(2,2));CHECK(probe->property("activations").toInt()==count);
   probe->setProperty("enabled",true);QTest::qWait(50);QTest::mouseClick(&probeWindow,Qt::LeftButton,{},QPoint(2,2));CHECK(probe->property("activations").toInt()==count+1);probe->setProperty("selected",false);
  }

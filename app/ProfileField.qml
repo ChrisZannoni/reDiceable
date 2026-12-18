@@ -7,7 +7,7 @@ Column {
     property real scaleUnit:1
     property alias value:entry.text
     spacing:6*scaleUnit
-    Text {font.family:Style.Theme.headingFont;text:root.caption;font.pixelSize:24*root.scaleUnit;font.bold:true;color:"#444";width:parent.width;wrapMode:Text.WordWrap}
+    Style.RuledText {font.family:Style.Theme.headingFont;text:root.caption;font.pixelSize:24*root.scaleUnit;font.bold:true;color:"#444";width:parent.width;wrapMode:Text.WordWrap}
     Rectangle {
         width:parent.width;height:(root.multiline?180:70)*root.scaleUnit;color:"white";border.color:"#222";border.width:Style.Theme.lineWidth(2)
         Flickable {

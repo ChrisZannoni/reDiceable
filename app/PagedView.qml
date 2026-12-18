@@ -3,6 +3,8 @@ import "style" as Style
 
 Rectangle {
     id: root
+    property real journalLineSpacing:Math.max(1,48*width/1404)
+    property real journalGridOrigin:-8*width/1404
     property bool repaintPaper: false
     property bool backgroundPhase: false
     // Independent channels prevent a scroll reset from cancelling a tab repaint.
@@ -42,11 +44,12 @@ Rectangle {
         var kind = String(item)
         // instanceof also recognizes Column/Grid subclasses defined in QML files.
         var container = item instanceof Column || item instanceof Grid || item instanceof Loader || item === pageContent
-        if ((container || item.height > availableHeight) && item.children.length) {
+        var keepTogether=typeof item.paginationBlock==="boolean"&&item.paginationBlock
+        if (((container&&!keepTogether) || item.height > availableHeight) && item.children.length) {
             for (var i=0; i<item.children.length; ++i) collectBlocks(item.children[i], blocks)
         } else {
             var pos = item.mapToItem(pageContent, 0, 0)
-            blocks.push({top:pos.y, bottom:pos.y+item.height, heading:kind.indexOf("QQuickText(")>=0})
+            blocks.push({top:pos.y, bottom:pos.y+item.height, heading:item instanceof Text})
         }
     }
     function rebuildPages() {
@@ -131,7 +134,7 @@ Rectangle {
     onMaxYChanged: if (contentY > maxY) contentY = maxY
     onMaxXChanged: if (contentX > maxX) contentX = maxX
     clip: true
-    Loader {parent:root;anchors.fill:parent;visible:active;active:root.visible&&Style.Theme.name==="journal";sourceComponent:Component {Style.PaperBackground {}}}
+    Loader {parent:root;anchors.fill:parent;visible:active;active:root.visible&&Style.Theme.name==="journal";sourceComponent:Component {Style.PaperBackground {lineSpacing:root.journalLineSpacing;lineOffset:root.contentY-root.journalGridOrigin}}}
     Flickable {
         id: viewport
         objectName:"pagedViewport"
@@ -168,7 +171,7 @@ Rectangle {
         x:0;y:root.contentTopMargin+root.pageSpan;width:root.width
         height:Math.max(0,root.availableHeight-root.pageSpan)
         visible:height>0;color:root.color
-        Loader {anchors.fill:parent;active:parent.visible&&Style.Theme.name==="journal";sourceComponent:Component {Style.PaperBackground {lineOffset:root.contentTopMargin+root.pageSpan}}}
+        Loader {anchors.fill:parent;active:parent.visible&&Style.Theme.name==="journal";sourceComponent:Component {Style.PaperBackground {lineSpacing:root.journalLineSpacing;lineOffset:root.contentY+root.contentTopMargin+root.pageSpan-root.journalGridOrigin;edgeOffset:root.contentTopMargin+root.pageSpan}}}
         MouseArea {anchors.fill:parent}
     }
     Rectangle {

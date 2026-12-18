@@ -20,8 +20,8 @@ Column {
             property string category: "All"
             property real zoom: 1.0
             Row {spacing:14*scaleUnit;UiButton {label:"ADD SPELLS";width:400*scaleUnit;height:76*scaleUnit;onActivated:app.openCatalog("spell","")} UiButton {label:"ADD EQUIPMENT";width:440*scaleUnit;height:76*scaleUnit;onActivated:app.openCatalog("item","")}}
-            Text {font.family:Style.Theme.headingFont;text:"RULES LIBRARY — ORIGINAL SRD PAGES";font.pixelSize:34*scaleUnit;font.bold:true}
-            Text {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:24*scaleUnit;text:"Search headings by name, not every mention in the text. Exact names come first. Choose a heading to open the original formatted SRD page."}
+            Style.RuledText {font.family:Style.Theme.headingFont;text:"RULES LIBRARY — ORIGINAL SRD PAGES";font.pixelSize:34*scaleUnit;font.bold:true}
+            Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:24*scaleUnit;text:"Search headings by name, not every mention in the text. Exact names come first. Choose a heading to open the original formatted SRD page."}
             EditLine {id:libraryQuery;caption:"Search spells, monsters, rules, items";width:parent.width;textScale:scaleUnit}
             Flow {
                 width:parent.width;spacing:8*scaleUnit
@@ -40,7 +40,7 @@ Column {
                     }
                 }
             }
-            Text {font.family:Style.Theme.headingFont;text:libraryQuery.value.trim().length?"MATCHING HEADINGS (maximum 35)":"TYPE A HEADING TO SEARCH";font.pixelSize:27*scaleUnit;font.bold:true}
+            Style.RuledText {font.family:Style.Theme.headingFont;text:libraryQuery.value.trim().length?"MATCHING HEADINGS (maximum 35)":"TYPE A HEADING TO SEARCH";font.pixelSize:27*scaleUnit;font.bold:true}
             Rectangle {
                 width: parent.width; height: 920*scaleUnit; color:Style.Theme.tileFor("#eeeeea"); border.width:Style.Theme.lineWidth(2)
                 PagedView {
@@ -65,8 +65,8 @@ Column {
                         Row {
                             anchors.fill:parent;anchors.margins:8*scaleUnit;spacing:10*scaleUnit
                             Column {width:parent.width-390*scaleUnit;spacing:2*scaleUnit
-                                Text {font.family:Style.Theme.headingFont;width:parent.width;text:modelData.name;maximumLineCount:1;elide:Text.ElideRight;font.pixelSize:24*scaleUnit;font.bold:true}
-                                Text {font.family:Style.Theme.bodyFont;width:parent.width;text:(modelData.kind||modelData.category)+" • Page "+modelData.page;elide:Text.ElideRight;font.pixelSize:19*scaleUnit;color:"#555"}
+                                Style.RuledText {font.family:Style.Theme.headingFont;width:parent.width;text:modelData.name;maximumLineCount:1;elide:Text.ElideRight;font.pixelSize:24*scaleUnit;font.bold:true}
+                                Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;text:(modelData.kind||modelData.category)+" • Page "+modelData.page;elide:Text.ElideRight;font.pixelSize:19*scaleUnit;color:"#555"}
                             }
                             UiButton {visible:modelData.kind==="Spell"||modelData.category==="Equipment"||modelData.kind==="Magic item";label:"+ ADD";width:170*scaleUnit;height:65*scaleUnit;onActivated:app.openCatalog(modelData.kind==="Spell"?"spell":"item",modelData.name)}
                             UiButton {label:"VIEW";width:170*scaleUnit;height:65*scaleUnit;onActivated:app.overlays.ruleReader.show(Number(modelData.page)||1,modelData.name,"")}
@@ -76,9 +76,9 @@ Column {
             }
                     }
                     }
-            Text {font.family:Style.Theme.bodyFont;visible:lib.selectedPage===0;text:"Choose a heading above to view its original PDF page. Search results never display the jumbled two-column extracted text.";font.pixelSize:24*scaleUnit;width:parent.width;wrapMode:Text.WordWrap}
+            Style.RuledText {font.family:Style.Theme.bodyFont;visible:lib.selectedPage===0;text:"Choose a heading above to view its original PDF page. Search results never display the jumbled two-column extracted text.";font.pixelSize:24*scaleUnit;width:parent.width;wrapMode:Text.WordWrap}
 
             UiButton {label:"IMPORT OFFLINE SRD JSON";width:575*scaleUnit;height:82*scaleUnit;dark:true;onActivated:game.importLibrary()}
-            Text {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:20*scaleUnit;text:"The corrected heading-only SRD index is built in. Original pages are bundled as PNG images in rules-pages/. Older page-text indexes are ignored."}
-            Text {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:20*scaleUnit;text:"This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."}
+            Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:20*scaleUnit;text:"The corrected heading-only SRD index is built in. Original pages are bundled as PNG images in rules-pages/. Older page-text indexes are ignored."}
+            Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:20*scaleUnit;text:"This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."}
         }

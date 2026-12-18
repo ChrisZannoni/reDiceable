@@ -45,14 +45,14 @@ int main(int argc,char**argv){
  window.grabWindow();waitForUi(root,80);auto initialViewport=root->findChild<QObject*>("mainViewport");CHECK(initialViewport);QMetaObject::invokeMethod(initialViewport,"rebuildPages");waitForUi(root,150);window.grabWindow();waitForUi(root,30);
 
  std::function<QQuickItem*(QQuickItem*,int)> findSave=[&](QQuickItem*item,int index)->QQuickItem*{if(item->objectName()=="abilitySaveButton"&&item->property("abilityIndex").toInt()==index)return item;for(auto child:item->childItems())if(auto found=findSave(child,index))return found;return nullptr;};
- for(int i=0;i<6;++i){auto button=findSave(root,i);CHECK(button&&button->isVisible());CHECK(qAbs(button->height()-34*root->property("scaleUnit").toReal())<0.1&&button->property("fontSize").toInt()==qRound(19*root->property("scaleUnit").toReal()));CHECK(button->width()>=120);}
+ for(int i=0;i<6;++i){auto button=findSave(root,i);CHECK(button&&button->isVisible());CHECK(qAbs(button->height()-(game->appTheme()=="journal"?48:34)*root->property("scaleUnit").toReal())<0.1&&button->property("fontSize").toInt()==qRound(19*root->property("scaleUnit").toReal()));CHECK(button->width()>=120);}
  auto before=game->lastAction();auto button=findSave(root,0);qInfo()<<"Save button position"<<button->mapToScene({0,0})<<"size"<<button->size()<<"window"<<window.size()<<"enabled"<<button->isEnabled();window.grabWindow().save(output+"/tap-debug.png");QTest::mouseClick(&window,Qt::LeftButton,Qt::NoModifier,button->mapToScene({button->width()/2,button->height()/2}).toPoint());waitForUi(root,80);
  auto popup=root->findChild<QObject*>("savingThrowPopup");qInfo()<<"Tap result popup"<<(popup?popup->property("visible"):QVariant())<<"last action"<<game->lastAction();CHECK(popup&&popup->property("visible").toBool()&&popup->property("abilityIndex").toInt()==0);CHECK(game->lastAction()==before);QMetaObject::invokeMethod(popup,"close");
  auto card=button->parentItem()->parentItem();QTest::mouseClick(&window,Qt::LeftButton,Qt::NoModifier,card->mapToScene({card->width()/2,65*root->property("scaleUnit").toReal()}).toPoint());waitForUi(root,80);CHECK(game->character()["lastRoll"].toMap()["modifier"].toInt()==-1);
  game->rollInitiative();waitForUi(root,300);
  for(auto page:QList<QPair<int,QString>>{{0,"sheet"},{1,"combat"},{2,"spells"}}){
   QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,page.first));waitForUi(root,300);
-  auto viewport=root->findChild<QObject*>("mainViewport");CHECK(viewport);QMetaObject::invokeMethod(viewport,"rebuildPages");waitForUi(root,150);QVariant valid;QMetaObject::invokeMethod(viewport,"validatePages",Q_RETURN_ARG(QVariant,valid));CHECK(valid.toBool());if(page.first==0)CHECK(viewport->property("pageCount").toInt()==1);
+  auto viewport=root->findChild<QObject*>("mainViewport");CHECK(viewport);QMetaObject::invokeMethod(viewport,"rebuildPages");waitForUi(root,150);QVariant valid;QMetaObject::invokeMethod(viewport,"validatePages",Q_RETURN_ARG(QVariant,valid));CHECK(valid.toBool());if(page.first==0&&game->appTheme()!="journal")CHECK(viewport->property("pageCount").toInt()==1);
   auto frame=window.grabWindow();CHECK(frame.size()==QSize(width,height));CHECK(frame.save(output+"/"+page.second+".png"));qInfo()<<"Captured public demo"<<page.second<<"page 1 of"<<viewport->property("pageCount");
  }
  for(int page=0;page<15;++page){

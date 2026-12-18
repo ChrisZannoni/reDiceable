@@ -70,7 +70,7 @@ Rectangle {
  onResultsChanged:{resultPage=0;if(!configuring){if(kind==="spell")spellRows=results;else itemRows=results}}
  Row {id:header;x:24*root.scaleUnit;y:16*root.scaleUnit;width:parent.width-48*root.scaleUnit;height:78*root.scaleUnit;spacing:18*root.scaleUnit
   UiButton {objectName:"catalogBack";label:"BACK";width:200*root.scaleUnit;height:parent.height;onActivated:root.close()}
-  Text {font.family:Style.Theme.headingFont;text:(root.showGuide?"SPELL GUIDE":root.kind==="spell"?"ADD SPELLS FROM LIBRARY":"ADD EQUIPMENT FROM LIBRARY");width:parent.width-218*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:32*root.scaleUnit;font.bold:true}
+  Style.RuledText {font.family:Style.Theme.headingFont;text:(root.showGuide?"SPELL GUIDE":root.kind==="spell"?"ADD SPELLS FROM LIBRARY":"ADD EQUIPMENT FROM LIBRARY");width:parent.width-218*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:32*root.scaleUnit;font.bold:true}
  }
  Column {id:controls;x:24*root.scaleUnit;anchors.top:header.bottom;anchors.topMargin:20*root.scaleUnit;width:parent.width-48*root.scaleUnit;spacing:16*root.scaleUnit
   EditLine {id:query;objectName:"catalogQuery";visible:!root.showGuide;caption:root.kind==="spell"?"Search spells by name":"Search equipment by name";width:parent.width;textScale:root.scaleUnit}
@@ -81,25 +81,25 @@ Rectangle {
   }
   Row {visible:!root.showGuide;spacing:14*root.scaleUnit
    UiButton {label:"−";width:100*root.scaleUnit;height:70*root.scaleUnit;enabled:root.kind==="spell"?!root.lockFilters&&root.maxLevel>root.minLevel:root.quantity>1;onActivated:{if(root.kind==="spell")root.maxLevel--;else root.quantity--;root.refreshRequested()}}
-   Text {font.family:Style.Theme.bodyFont;text:root.kind==="spell"?(root.minLevel>0?(root.minLevel===root.maxLevel?"Level "+root.minLevel+" spells only":"Spell levels "+root.minLevel+"–"+root.maxLevel):root.maxLevel===9?"All spell levels":root.maxLevel===0?"Cantrips only":"Cantrips through level "+root.maxLevel):"Quantity to add: "+root.quantity;width:460*root.scaleUnit;height:70*root.scaleUnit;verticalAlignment:Text.AlignVCenter;font.pixelSize:27*root.scaleUnit}
+   Style.RuledText {font.family:Style.Theme.bodyFont;text:root.kind==="spell"?(root.minLevel>0?(root.minLevel===root.maxLevel?"Level "+root.minLevel+" spells only":"Spell levels "+root.minLevel+"–"+root.maxLevel):root.maxLevel===9?"All spell levels":root.maxLevel===0?"Cantrips only":"Cantrips through level "+root.maxLevel):"Quantity to add: "+root.quantity;width:460*root.scaleUnit;height:70*root.scaleUnit;verticalAlignment:Text.AlignVCenter;font.pixelSize:27*root.scaleUnit}
    UiButton {label:"+";width:100*root.scaleUnit;height:70*root.scaleUnit;enabled:root.kind==="spell"?!root.lockFilters&&root.maxLevel<9:root.quantity<999;onActivated:{if(root.kind==="spell")root.maxLevel++;else root.quantity++;root.refreshRequested()}}
    UiButton {visible:root.kind==="spell";label:"ALL LEVELS";enabled:!root.lockFilters;width:250*root.scaleUnit;height:70*root.scaleUnit;fontSize:24*root.scaleUnit;onActivated:{root.maxLevel=9;root.refreshRequested()}}
   }
-  Text {font.family:Style.Theme.bodyFont;visible:root.kind==="spell";text:root.selectionSummary;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit}
-  Text {font.family:Style.Theme.bodyFont;objectName:"catalogMessage";text:root.message.length?root.message:root.selectionPrompt.length?root.selectionPrompt:root.kind==="spell"?"Choose class spells, then use All Classes for feats, species or subclass grants. ? opens the original rules.":"Items add unequipped. Adding equipment does not spend coins. Pack weights include contents.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit;font.bold:root.message.length>0}
+  Style.RuledText {font.family:Style.Theme.bodyFont;visible:root.kind==="spell";text:root.selectionSummary;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit}
+  Style.RuledText {font.family:Style.Theme.bodyFont;objectName:"catalogMessage";text:root.message.length?root.message:root.selectionPrompt.length?root.selectionPrompt:root.kind==="spell"?"Choose class spells, then use All Classes for feats, species or subclass grants. ? opens the original rules.":"Items add unequipped. Adding equipment does not spend coins. Pack weights include contents.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit;font.bold:root.message.length>0}
  }
  PagedView {id:body;objectName:"catalogViewport";anchors{top:controls.bottom;bottom:footer.top;left:parent.left;right:parent.right;margins:24*root.scaleUnit}contentWidth:width;contentHeight:bodyColumn.implicitHeight+12*root.scaleUnit;showControls:contentHeight>height;onPageTurned:root.refreshRequested()
   Column {id:bodyColumn;width:body.width;spacing:14*root.scaleUnit
-   Text {font.family:Style.Theme.bodyFont;visible:root.showGuide&&!root.forCreation&&!!root.game.character.spellSetup;text:{var setup=root.game.character.spellSetup||{},ids=setup.prepared||[];return "CREATION REMINDERS\nInitial prepared spells: "+(ids.length?ids.map(function(id){return root.game.catalogEntry(id).name}).join(", "):"Not recorded")+"\nMagic Initiate ability: "+(setup.featAbility||"Not recorded")+"\nThese are setup reminders; current preparation and feat attack/save numbers remain manual."}
+   Style.RuledText {font.family:Style.Theme.bodyFont;visible:root.showGuide&&!root.forCreation&&!!root.game.character.spellSetup;text:{var setup=root.game.character.spellSetup||{},ids=setup.prepared||[];return "CREATION REMINDERS\nInitial prepared spells: "+(ids.length?ids.map(function(id){return root.game.catalogEntry(id).name}).join(", "):"Not recorded")+"\nMagic Initiate ability: "+(setup.featAbility||"Not recorded")+"\nThese are setup reminders; current preparation and feat attack/save numbers remain manual."}
     width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit}
-   Text {font.family:Style.Theme.bodyFont;visible:root.showGuide;text:root.guide.text||"";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:28*root.scaleUnit}
+   Style.RuledText {font.family:Style.Theme.bodyFont;visible:root.showGuide;text:root.guide.text||"";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:28*root.scaleUnit}
    UiButton {objectName:"creationSlotCounters";visible:root.showGuide&&root.forCreation&&!!root.guide.counters;label:"ADD SUGGESTED SLOT COUNTERS";width:parent.width;height:80*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:{root.countersRequested(root.guide.counters);root.message="Suggested counters added; existing counters kept.";root.refreshRequested()}}
-   Text {font.family:Style.Theme.bodyFont;visible:!root.showGuide&&!root.results.length;text:"No matches. Change the name, class or level filter.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:30*root.scaleUnit}
+   Style.RuledText {font.family:Style.Theme.bodyFont;visible:!root.showGuide&&!root.results.length;text:"No matches. Change the name, class or level filter.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:30*root.scaleUnit}
    Repeater {model:root.cachedShown
     Rectangle {visible:!root.showGuide&&modelData.kind===root.kind;width:bodyColumn.width;height:132*root.scaleUnit;border.width:Style.Theme.lineWidth(1);color:index%2?"#eee":"white"
      Column {x:14*root.scaleUnit;y:12*root.scaleUnit;width:parent.width-330*root.scaleUnit;spacing:7*root.scaleUnit
-      Text {font.family:Style.Theme.headingFont;text:modelData.name;width:parent.width;elide:Text.ElideRight;font.pixelSize:31*root.scaleUnit;font.bold:true}
-      Text {font.family:Style.Theme.bodyFont;text:modelData.kind==="spell"?(modelData.level===0?"Cantrip":"Level "+modelData.level)+" · "+modelData.time+" · "+modelData.range:modelData.category+" · "+(modelData.weightUnknown?"weight/effects: edit after adding":modelData.weight+" lb each · "+modelData.cost);width:parent.width;elide:Text.ElideRight;font.pixelSize:25*root.scaleUnit}
+      Style.RuledText {font.family:Style.Theme.headingFont;text:modelData.name;width:parent.width;elide:Text.ElideRight;font.pixelSize:31*root.scaleUnit;font.bold:true}
+      Style.RuledText {font.family:Style.Theme.bodyFont;text:modelData.kind==="spell"?(modelData.level===0?"Cantrip":"Level "+modelData.level)+" · "+modelData.time+" · "+modelData.range:modelData.category+" · "+(modelData.weightUnknown?"weight/effects: edit after adding":modelData.weight+" lb each · "+modelData.cost);width:parent.width;elide:Text.ElideRight;font.pixelSize:25*root.scaleUnit}
      }
      Row {anchors.right:parent.right;anchors.rightMargin:14*root.scaleUnit;anchors.verticalCenter:parent.verticalCenter;spacing:12*root.scaleUnit
       UiButton {objectName:"catalogRuleButton";label:"?";width:80*root.scaleUnit;height:78*root.scaleUnit;onActivated:root.ruleRequested(Number(modelData.page),modelData.name)}
@@ -111,7 +111,7 @@ Rectangle {
  }
  Row {id:footer;x:24*root.scaleUnit;y:parent.height-height-18*root.scaleUnit;width:parent.width-48*root.scaleUnit;height:78*root.scaleUnit;spacing:18*root.scaleUnit;visible:!root.showGuide
   UiButton {objectName:"catalogPrevious";label:"PREVIOUS";enabled:root.resultPage>0;width:300*root.scaleUnit;height:parent.height;onActivated:{root.resultPage--;body.contentY=0;root.refreshRequested()}}
-  Text {font.family:Style.Theme.bodyFont;text:root.results.length+" matches · "+(root.resultPage+1)+" / "+Math.max(1,Math.ceil(root.results.length/7));width:parent.width-636*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignHCenter;font.pixelSize:26*root.scaleUnit}
+  Style.RuledText {font.family:Style.Theme.bodyFont;text:root.results.length+" matches · "+(root.resultPage+1)+" / "+Math.max(1,Math.ceil(root.results.length/7));width:parent.width-636*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignHCenter;font.pixelSize:26*root.scaleUnit}
   UiButton {objectName:"catalogNext";label:"NEXT";enabled:(root.resultPage+1)*7<root.results.length;width:300*root.scaleUnit;height:parent.height;onActivated:{root.resultPage++;body.contentY=0;root.refreshRequested()}}
  }
 }
