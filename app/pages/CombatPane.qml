@@ -34,6 +34,7 @@ Column {
 Repeater {
                 model:app.bonusSpellEntries()
                 Rectangle {
+                    Style.Scribble {objectName:"unavailableCombatGroup";visible:Style.Theme.name==="journal"&&!app.spellStatus(modelData.spell).ready;x:bonusActionBody.x;y:bonusActionBody.y+bonusTitle.y+bonusTitle.journalTranslation+bonusTitle.baselineOffset-bonusTitle.font.pixelSize;height:bonusActionBody.y+bonusMeta.y+bonusMeta.journalTranslation+bonusMeta.baselineOffset+8*scaleUnit-y;width:bonusActionBody.width}
                     width:(parent.width-12*scaleUnit)/2;height:Style.Theme.name==="journal"?Math.ceil((bonusActionBody.implicitHeight+18*scaleUnit)/(48*scaleUnit))*48*scaleUnit:Math.max(190*scaleUnit,bonusActionBody.implicitHeight+18*scaleUnit)
                     Style.JournalCardRule {unit:scaleUnit}
                     color:Style.Theme.name==="journal"?"transparent":app.spellStatus(modelData.spell).ready?"white":"#dededb"
@@ -43,21 +44,22 @@ Repeater {
                         id:bonusActionBody
                         width:parent.width-30*scaleUnit
                         x:15*scaleUnit;y:Style.Theme.name==="journal"?0:9*scaleUnit;spacing:(Style.Theme.name==="journal"?0:8)*scaleUnit
-                        Style.RuledText {font.family:Style.Theme.headingFont;objectName:"combatActionTitle";text:modelData.spell.name+" · "+app.spellStatus(modelData.spell).label;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight;width:parent.width-68*scaleUnit;font.pixelSize:26*scaleUnit;font.bold:true}
-                        Style.RuledText {font.family:Style.Theme.bodyFont;text:modelData.spell.duration+" · "+modelData.spell.source;elide:Text.ElideRight;width:parent.width;font.pixelSize:21*scaleUnit}
-                        UiButton {label:modelData.spell.casting==="resource"?"FREE CAST":modelData.spell.casting==="atwill"?"CAST AT WILL":(modelData.spell.casting==="manual"?"CAST · MANUAL":"CAST · PACT");enabled:app.spellStatus(modelData.spell).primaryReady;width:330*scaleUnit;height:(Style.Theme.name==="journal"?48:65)*scaleUnit;dark:true;onActivated:game.castSpell(modelData.index,false)}
+                        Style.RuledText {font.family:Style.Theme.headingFont;id:bonusTitle;objectName:"combatActionTitle";style:Style.Theme.name==="journal"&&!app.spellStatus(modelData.spell).ready?Text.Outline:Text.Normal;styleColor:Style.Theme.paper;text:modelData.spell.name+" · "+app.spellStatus(modelData.spell).label;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight;width:parent.width-68*scaleUnit;font.pixelSize:26*scaleUnit;font.bold:true}
+                        Style.RuledText {font.family:Style.Theme.bodyFont;id:bonusMeta;style:Style.Theme.name==="journal"&&!app.spellStatus(modelData.spell).ready?Text.Outline:Text.Normal;styleColor:Style.Theme.paper;text:modelData.spell.duration+" · "+modelData.spell.source;elide:Text.ElideRight;width:parent.width;font.pixelSize:21*scaleUnit}
+                        UiButton {journalScribble:false;label:modelData.spell.casting==="resource"?"FREE CAST":modelData.spell.casting==="atwill"?"CAST AT WILL":(modelData.spell.casting==="manual"?"CAST · MANUAL":"CAST · PACT");enabled:app.spellStatus(modelData.spell).primaryReady;width:330*scaleUnit;height:(Style.Theme.name==="journal"?48:65)*scaleUnit;dark:true;onActivated:game.castSpell(modelData.index,false)}
                     }
                 }
             }
 }
             Rectangle {
-                visible:!c.genericCharacter;width:parent.width;height:(Style.Theme.name==="journal"?144:182)*scaleUnit;color:Style.Theme.name==="journal"?"transparent":Style.Theme.paperFor("#F7F7F2");border.color:"#222";border.width:Style.Theme.lineWidth(2)
-                Column {x:15*scaleUnit;y:Style.Theme.name==="journal"?0:9*scaleUnit;spacing:(Style.Theme.name==="journal"?0:10)*scaleUnit
-                    Style.RuledText {font.family:Style.Theme.headingFont;text:"PRODUCE FLAME · "+(app.turn().flameActive?"FLAME ACTIVE":"NOT ACTIVE");font.pixelSize:28*scaleUnit;font.bold:true}
-                    Style.RuledText {font.family:Style.Theme.bodyFont;text:"Cast to create light (Bonus Action); hurl within 60 ft. using a Magic Action. Duration: up to 10 min.";font.pixelSize:21*scaleUnit}
+                visible:!c.genericCharacter;width:parent.width;height:Style.Theme.name==="journal"?Math.ceil(flameBody.implicitHeight/(48*scaleUnit))*48*scaleUnit:182*scaleUnit;color:Style.Theme.name==="journal"?"transparent":Style.Theme.paperFor("#F7F7F2");border.color:"#222";border.width:Style.Theme.lineWidth(2)
+                Style.Scribble {objectName:"unavailableFlameGroup";visible:Style.Theme.name==="journal"&&(!app.turn().flameActive||app.turn().actionUsed||c.spellcastingBlocked);x:flameBody.x;y:flameBody.y+flameTitle.y+flameTitle.journalTranslation+flameTitle.baselineOffset-flameTitle.font.pixelSize;height:flameBody.y+flameMeta.y+flameMeta.journalTranslation+flameMeta.baselineOffset+8*scaleUnit-y;width:flameBody.width}
+                Column {id:flameBody;width:parent.width-30*scaleUnit;x:15*scaleUnit;y:Style.Theme.name==="journal"?0:9*scaleUnit;spacing:(Style.Theme.name==="journal"?0:10)*scaleUnit
+                    Style.RuledText {id:flameTitle;font.family:Style.Theme.headingFont;text:"PRODUCE FLAME · "+(app.turn().flameActive?"FLAME ACTIVE":"NOT ACTIVE");font.pixelSize:28*scaleUnit;font.bold:true}
+                    Style.RuledText {id:flameMeta;width:parent.width;wrapMode:Text.WordWrap;font.family:Style.Theme.bodyFont;text:"Cast to create light (Bonus Action); hurl within 60 ft. using a Magic Action. Duration: up to 10 min.";font.pixelSize:21*scaleUnit}
                     Row {spacing:12*scaleUnit
-                        UiButton {label:"HURL FLAME · ACTION";width:365*scaleUnit;height:(Style.Theme.name==="journal"?48:66)*scaleUnit;dark:true;enabled:app.turn().flameActive&&!app.turn().actionUsed&&!c.spellcastingBlocked;rollFeedback:true;onActivated:game.hurlProduceFlame()}
-                        UiButton {label:"END FLAME";width:195*scaleUnit;height:(Style.Theme.name==="journal"?48:66)*scaleUnit;enabled:app.turn().flameActive;onActivated:game.endProduceFlame()}
+                        UiButton {journalScribble:false;label:"HURL FLAME · ACTION";width:365*scaleUnit;height:(Style.Theme.name==="journal"?48:66)*scaleUnit;dark:true;enabled:app.turn().flameActive&&!app.turn().actionUsed&&!c.spellcastingBlocked;rollFeedback:true;onActivated:game.hurlProduceFlame()}
+                        UiButton {journalScribble:false;label:"END FLAME";width:195*scaleUnit;height:(Style.Theme.name==="journal"?48:66)*scaleUnit;enabled:app.turn().flameActive;onActivated:game.endProduceFlame()}
                     }
                 }
             }
@@ -85,14 +87,15 @@ Repeater {
                     visible: activeWeapon
                     Rectangle {
                         anchors.fill: parent
+                        Style.Scribble {objectName:"unavailableWeaponGroup";visible:Style.Theme.name==="journal"&&app.isWeaponBlocked(modelData);x:combatWeaponBody.x;y:combatWeaponBody.y+weaponTitle.y+weaponTitle.journalTranslation+weaponTitle.baselineOffset-weaponTitle.font.pixelSize;height:combatWeaponBody.y+weaponDamageBlock.y+weaponDamageBlock.height+8*scaleUnit-y;width:combatWeaponBody.width}
                         Style.JournalCardRule {unit:scaleUnit}
                         color: Style.Theme.tileFor("#eeeeeb"); border.color:"#151515"; border.width:Style.Theme.lineWidth(3)*scaleUnit; radius:Style.Theme.radius(8)
                         UiButton {objectName:"ruleHelp";visible:game.referencePage(modelData.name,"item")>0;label:"?";anchors.right:parent.right;anchors.top:parent.top;anchors.margins:6*scaleUnit;width:56*scaleUnit;height:56*scaleUnit;fontSize:30*scaleUnit;z:5;onActivated:app.openRule(modelData.name,"item")}
                         Column {
                             id:combatWeaponBody
                             anchors.fill:parent; anchors.margins:17*scaleUnit;anchors.bottomMargin:(Style.Theme.name==="journal"?65:17)*scaleUnit; spacing:(Style.Theme.name==="journal"?0:12)*scaleUnit
-                            Style.RuledText {font.family:Style.Theme.headingFont;objectName:"combatWeaponTitle";text:"EQUIPPED "+((modelData.equippedHands||[]).join(" + ").toUpperCase())+" · "+modelData.name+"   "+app.signed(app.hitFromWeapon(modelData))+" TO HIT"+(app.weaponDisadv(modelData)?" · DISADV.":"")+(app.isWeaponBlocked(modelData)?" · BLOCKED":"");font.pixelSize:30*scaleUnit;font.bold:true;width:parent.width-68*scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}
-                            Flow {width:parent.width;spacing:(Style.Theme.name==="journal"?0:12)*scaleUnit
+                            Style.RuledText {id:weaponTitle;font.family:Style.Theme.headingFont;objectName:"combatWeaponTitle";text:"EQUIPPED "+((modelData.equippedHands||[]).join(" + ").toUpperCase())+" · "+modelData.name+"   "+app.signed(app.hitFromWeapon(modelData))+" TO HIT"+(app.weaponDisadv(modelData)?" · DISADV.":"")+(app.isWeaponBlocked(modelData)?" · BLOCKED":"");font.pixelSize:30*scaleUnit;font.bold:true;width:parent.width-68*scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}
+                            Flow {id:weaponDamageBlock;width:parent.width;spacing:(Style.Theme.name==="journal"?0:12)*scaleUnit
                                 DamageLabel {font.family:Style.Theme.bodyFont;text:app.mainDamage(modelData)+" "+(modelData.damageType||"");font.pixelSize:26*scaleUnit;width:Math.min(implicitWidth,parent.width);wrapMode:Text.WordWrap}
                                 DamageLabel {visible:!!modelData.extraDamage;font.family:Style.Theme.bodyFont;text:"+ "+(modelData.extraDamage||"")+" "+(modelData.extraType||"extra");font.pixelSize:26*scaleUnit;width:Math.min(implicitWidth,parent.width);wrapMode:Text.WordWrap}
                             }

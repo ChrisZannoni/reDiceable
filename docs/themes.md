@@ -1,6 +1,6 @@
 # App styles
 
-In reDiceable 2.2.0, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
+In reDiceable 2.4.1, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
 
 | Style | Appearance |
 |---|---|
@@ -21,8 +21,7 @@ Fictional demonstration characters captured by the compiled application's automa
 |---|---|---|
 | [![Classic](themes/classic.png)](themes/classic.png) | [![Medieval](themes/medieval.png)](themes/medieval.png) | [![Minimal](themes/minimal.png)](themes/minimal.png) |
 
-| Arcane | Character Sheet | White form-style paper, double outlined fields, an Armor shield and oval ability-score badges. |
-| Adventurer's Journal |
+| Arcane | Adventurer's Journal |
 |---|---|
 | [![Arcane](themes/arcane.png)](themes/arcane.png) | [![Adventurer's Journal](themes/journal.png)](themes/journal.png) |
 
@@ -39,3 +38,7 @@ Character Sheet draws its own interface frames, inspired by the [official fillab
 Journal Inventory uses complete three-line entries with functional Main/Off/Edit word controls and a darker hand-drawn separator on the weight/cost line. Writing and paper rules keep the same phase when turning pages. [Inventory preview](themes/journal-inventory.png).
 
 Journal also uses darker drawn dividers between cards and inline sections. Sheet skills occupy consecutive ruled lines, and the selected navigation tab has a longer, heavier underline. Additional fictional-character captures from reMarkable 2: [Sheet skills](themes/journal-sheet.png) and [Combat separators and active navigation](themes/journal-combat.png), and [Spells separators](themes/journal-spells.png).
+
+Journal 2.4.1 uses open-ended drawn frames, a curved active-tab underline, transparent nested lists and draft/checklist cards, and one torn outer page edge. Unavailable titles and descriptions share one scribble. Level Up completion checkboxes sit below their instructions. Catalog Previous/Next reuses seven result rows in every style; on reMarkable 2 the tap handler measured about 1 ms and the rendered frame about 100 ms.
+
+Additional v2.4.1 tablet captures: [transparent catalog and whole-page rules](themes/journal-catalog.png), [Level Up checklist and drawn checkboxes](themes/journal-level-up.png).

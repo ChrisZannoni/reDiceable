@@ -29,24 +29,25 @@ Column {
             }
             Style.RuledText {font.family:Style.Theme.headingFont; visible:!c.genericCharacter; text: "PACT MAGIC  ·  LEVEL " + c.pactLevel; font.bold: true; font.pixelSize: 37 * scaleUnit }
             Style.RuledText {font.family:Style.Theme.bodyFont; visible:!c.genericCharacter; text: (c.pactMax-c.pactUsed) + " of " + c.pactMax + " slots remaining"; font.pixelSize: 30 * scaleUnit }
-            Row {visible:!c.genericCharacter;
+            Row {objectName:"pactIndicators";height:Style.Theme.name==="journal"?48*scaleUnit:implicitHeight;visible:!c.genericCharacter;
                 spacing: 16 * scaleUnit
                 Repeater {
                     model: c.pactMax || 0
                     Rectangle {
-                        width: 74 * scaleUnit
-                        height: 74 * scaleUnit
+                        width:(Style.Theme.name==="journal"?48:74)*scaleUnit
+                        height:(Style.Theme.name==="journal"?48:74)*scaleUnit
                         radius: width / 2
                         border.color: "#161616"
                         border.width:Style.Theme.lineWidth(4)
-                        color: index < (c.pactMax-c.pactUsed) ? "#161616" : "white"
+                        color: index < (c.pactMax-c.pactUsed) ? "#161616" : Style.Theme.name==="journal"?"transparent":"white"
+                        Style.SketchFrame {visible:Style.Theme.name==="journal";anchors.fill:parent;shape:"oval"}
                     }
                 }
                 UiButton { label: "USE SLOT"; enabled: c.pactUsed < c.pactMax; width: 290 * scaleUnit; height:(Style.Theme.name==="journal"?48:83)*scaleUnit; onActivated: game.spendPact() }
                 UiButton { label: "RESTORE"; enabled: c.pactUsed > 0; width: 280 * scaleUnit; height:(Style.Theme.name==="journal"?48:83)*scaleUnit; onActivated: game.restorePact() }
             }
             Row {width:parent.width;spacing:12*scaleUnit
-                Style.RuledText {font.family:Style.Theme.headingFont;text:"SPELLCASTING · "+(c.spellcastingAbility||"NONE")+" · DC "+c.spellSaveDC+" · ATK "+app.signed(c.spellAttackBonus);width:parent.width-172*scaleUnit;wrapMode:Text.WordWrap;font.pixelSize:30*scaleUnit;font.bold:true}
+                Style.RuledText {font.family:Style.Theme.headingFont;objectName:"spellcastingSummary";text:"SPELLCASTING · "+(c.spellcastingAbility||"NONE")+" · DC "+c.spellSaveDC+" · ATK "+app.signed(c.spellAttackBonus);width:parent.width-172*scaleUnit;wrapMode:Text.WordWrap;font.pixelSize:30*scaleUnit;font.bold:true}
                 UiButton {objectName:"editSpellcastingButton";label:"EDIT";width:160*scaleUnit;height:(Style.Theme.name==="journal"?48:60)*scaleUnit;fontSize:25*scaleUnit;onActivated:app.overlays.spellcastingPopup.open()}
             }
             Style.RuledText {font.family:Style.Theme.bodyFont;visible:!!c.genericCharacter; width:parent.width;wrapMode:Text.WordWrap;text:"Leveled spells use manual slot tracking. After casting, use the matching slot counter below.";font.pixelSize:24*scaleUnit}
@@ -91,6 +92,7 @@ Column {
                 Rectangle {
                     Style.JournalCardRule {unit:scaleUnit}
                     id: spellCard
+                    Style.Scribble {objectName:"unavailableSpellGroup";visible:Style.Theme.name==="journal"&&!spellCard.availability.ready;x:spellCardBody.x;y:spellCardBody.y+spellTitle.y+spellTitle.journalTranslation+spellTitle.baselineOffset-spellTitle.font.pixelSize;height:spellCardBody.y+spellMeta.y+spellMeta.journalTranslation+spellMeta.baselineOffset+8*scaleUnit-y;width:spellCardBody.width}
                     property var availability: app.spellStatus(modelData)
                     property var spellNumbers:{var snapshot=app.c;return game.spellcastingForSpell(index)}
                     width: (parent.width - 12 * scaleUnit) / 2
@@ -105,8 +107,8 @@ Column {
                         x: 18 * scaleUnit
                         y: 10 * scaleUnit
                         spacing:(Style.Theme.name==="journal"?0:8)*scaleUnit
-                        Style.RuledText {font.family:Style.Theme.headingFont; width: parent.width-68*scaleUnit; height:Style.Theme.name==="journal"?Math.max(1,Math.round(implicitHeight/(48*scaleUnit)))*48*scaleUnit:76*scaleUnit; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; text: (modelData.level===0 ? "CANTRIP" : "LVL " + modelData.level) + "   " + modelData.name + (modelData.concentration ? "  ·  C" : ""); color:spellCard.availability.ready ? "#171717" : "#606060"; font.pixelSize: 32 * scaleUnit; font.bold: true }
-                        Style.RuledText {font.family:Style.Theme.bodyFont; width: parent.width; elide: Text.ElideRight; text: modelData.time + "   |   " + modelData.range + "   |   " + modelData.duration; font.pixelSize: 24 * scaleUnit }
+                        Style.RuledText {id:spellTitle;style:Style.Theme.name==="journal"&&!spellCard.availability.ready?Text.Outline:Text.Normal;styleColor:Style.Theme.paper;font.family:Style.Theme.headingFont; width: parent.width-68*scaleUnit; height:Style.Theme.name==="journal"?Math.max(1,Math.round(implicitHeight/(48*scaleUnit)))*48*scaleUnit:76*scaleUnit; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; text: (modelData.level===0 ? "CANTRIP" : "LVL " + modelData.level) + "   " + modelData.name + (modelData.concentration ? "  ·  C" : ""); color:spellCard.availability.ready ? "#171717" : "#606060"; font.pixelSize: 32 * scaleUnit; font.bold: true }
+                        Style.RuledText {id:spellMeta;style:Style.Theme.name==="journal"&&!spellCard.availability.ready?Text.Outline:Text.Normal;styleColor:Style.Theme.paper;font.family:Style.Theme.bodyFont; width: parent.width; elide: Text.ElideRight; text: modelData.time + "   |   " + modelData.range + "   |   " + modelData.duration; font.pixelSize: 24 * scaleUnit }
                         Rectangle {
                             width: parent.width
                             height:(Style.Theme.name==="journal"?48:42)*scaleUnit
@@ -117,13 +119,13 @@ Column {
                             property real labelFrameTop:statusText.y+statusText.journalTranslation+statusText.baselineOffset+statusInk.y-6
                             property real labelFrameHeight:Math.max(24,statusInk.height+12)
                             Style.SketchFrame {visible:Style.Theme.name==="journal";anchors.left:parent.left;anchors.right:parent.right;y:parent.labelFrameTop;height:parent.labelFrameHeight;strokeWidth:1.6}
-                            Style.Scribble {objectName:"unavailableSpellScribble";visible:Style.Theme.name==="journal"&&!spellCard.availability.ready;anchors.left:parent.left;anchors.right:parent.right;y:parent.labelFrameTop;height:parent.labelFrameHeight}
                             border.color: spellCard.availability.ready ? "#222222" : "#888888"
                             Style.RuledText {id:statusText;horizontalAlignment:Style.Theme.name==="journal"?Text.AlignHCenter:Text.AlignLeft;font.family:Style.Theme.headingFont; style:Style.Theme.name==="journal"&&!spellCard.availability.ready?Text.Outline:Text.Normal;styleColor:Style.Theme.paper;anchors.centerIn: parent; color:Style.Theme.name==="journal"?"#171717":spellCard.availability.ready ? "white" : "#444444"; font.bold:true; font.pixelSize: 22 * scaleUnit; width:parent.width-12*scaleUnit;elide:Text.ElideRight;text: spellCard.availability.label+" · ATK "+app.signed(spellCard.spellNumbers.attack)+" · DC "+spellCard.spellNumbers.dc }
                         }
                         Row {
                             spacing: 12 * scaleUnit
                             UiButton {
+                                journalScribble:false
                                 label: modelData.casting==="atwill" ? "CAST AT WILL" : modelData.casting==="resource" ? "FREE "+spellCard.availability.freeRemaining+"/"+spellCard.availability.freeMax : modelData.casting==="manual"?"CAST · MANUAL":"PACT ("+spellCard.availability.pactRemaining+")"
                                 enabled: spellCard.availability.primaryReady
                                 dark: true
@@ -133,6 +135,7 @@ Column {
                                 onActivated: game.castSpell(index,false)
                             }
                             UiButton {
+                                journalScribble:false
                                 visible: modelData.casting === "free-or-pact"
                                 enabled: spellCard.availability.freeReady
                                 label: "FREE "+spellCard.availability.freeRemaining+"/"+spellCard.availability.freeMax
@@ -143,6 +146,7 @@ Column {
                             }
                             UiButton {label:"RITUAL";visible:game.canCastRitual(index);width:130*scaleUnit;height:(Style.Theme.name==="journal"?48:69)*scaleUnit;fontSize:22*scaleUnit;onActivated:game.castRitual(index)}
                             UiButton {
+                                journalScribble:false
                                 label: "EDIT"
                                 width: 100 * scaleUnit; height:(Style.Theme.name==="journal"?48:69)*scaleUnit; fontSize: 23 * scaleUnit
                                 onActivated: spellRoot.selectSpell(index)

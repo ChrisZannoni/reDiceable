@@ -1,14 +1,17 @@
 import QtQuick
 import "style" as Style
+import "style/JournalLayout.js" as JournalLayout
 
 Rectangle {
     id: root
-    property real journalLineSpacing:Math.max(1,48*width/1404)
-    property real journalGridOrigin:-8*width/1404
+    readonly property var enclosingJournalPaper:JournalLayout.paperFor(root)
+    property bool journalSurface:enclosingJournalPaper===null
+    property real journalLineSpacing:enclosingJournalPaper?enclosingJournalPaper.journalLineSpacing:Math.max(1,48*width/1404)
+    property real journalGridOrigin:enclosingJournalPaper?enclosingJournalPaper.journalGridOrigin-JournalLayout.logicalTop(root,enclosingJournalPaper)+contentY:-8*width/1404
     property bool repaintPaper: false
     property bool backgroundPhase: false
     // Independent channels prevent a scroll reset from cancelling a tab repaint.
-    color: Qt.rgba(Style.Theme.paper.r, Math.max(0,Style.Theme.paper.g-(repaintPaper?4/255:0)), Math.max(0,Style.Theme.paper.b-(backgroundPhase?8/255:0)), 1)
+    color:Style.Theme.name==="journal"&&!journalSurface?"transparent":Qt.rgba(Style.Theme.paper.r, Math.max(0,Style.Theme.paper.g-(repaintPaper?4/255:0)), Math.max(0,Style.Theme.paper.b-(backgroundPhase?8/255:0)), 1)
     objectName: "pagedView"
     default property alias pageContents: pageContent.data
     property alias contentY: viewport.contentY
@@ -49,6 +52,9 @@ Rectangle {
             for (var i=0; i<item.children.length; ++i) collectBlocks(item.children[i], blocks)
         } else {
             var pos = item.mapToItem(pageContent, 0, 0)
+            // Ruled text shifts its ink to a baseline inside its layout row.
+            // Paginate the reserved row, not the transformed text bounds.
+            if(item instanceof Text && typeof item.journalTranslation==="number")pos.y-=item.journalTranslation
             blocks.push({top:pos.y, bottom:pos.y+item.height, heading:item instanceof Text})
         }
     }
@@ -134,7 +140,7 @@ Rectangle {
     onMaxYChanged: if (contentY > maxY) contentY = maxY
     onMaxXChanged: if (contentX > maxX) contentX = maxX
     clip: true
-    Loader {parent:root;anchors.fill:parent;visible:active;active:root.visible&&Style.Theme.name==="journal";sourceComponent:Component {Style.PaperBackground {lineSpacing:root.journalLineSpacing;lineOffset:root.contentY-root.journalGridOrigin}}}
+    Loader {parent:root;anchors.fill:parent;visible:active;active:root.visible&&Style.Theme.name==="journal"&&root.journalSurface;sourceComponent:Component {Style.PaperBackground {edge:false;margins:root.journalSurface;lineSpacing:root.journalLineSpacing;lineOffset:root.contentY-root.journalGridOrigin}}}
     Flickable {
         id: viewport
         objectName:"pagedViewport"
@@ -170,8 +176,8 @@ Rectangle {
         objectName:"pageEndCover"
         x:0;y:root.contentTopMargin+root.pageSpan;width:root.width
         height:Math.max(0,root.availableHeight-root.pageSpan)
-        visible:height>0;color:root.color
-        Loader {anchors.fill:parent;active:parent.visible&&Style.Theme.name==="journal";sourceComponent:Component {Style.PaperBackground {lineSpacing:root.journalLineSpacing;lineOffset:root.contentY+root.contentTopMargin+root.pageSpan-root.journalGridOrigin;edgeOffset:root.contentTopMargin+root.pageSpan}}}
+        visible:height>0;color:Style.Theme.name==="journal"?Style.Theme.paper:root.color
+        Loader {anchors.fill:parent;active:parent.visible&&Style.Theme.name==="journal";sourceComponent:Component {Style.PaperBackground {edge:false;margins:root.journalSurface;lineSpacing:root.journalLineSpacing;lineOffset:root.contentY+root.contentTopMargin+root.pageSpan-root.journalGridOrigin;edgeOffset:root.contentTopMargin+root.pageSpan}}}
         MouseArea {anchors.fill:parent}
     }
     Rectangle {
@@ -185,6 +191,7 @@ Rectangle {
         Row {
             anchors.fill: parent
             anchors.margins: 4
+            anchors.rightMargin:Style.Theme.name==="journal"?24:4
             spacing: 6
             UiButton {
                 label: "PREV"

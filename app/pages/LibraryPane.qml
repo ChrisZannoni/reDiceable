@@ -14,19 +14,19 @@ Column {
 
 
             width: parent.width
-            spacing: 14*scaleUnit
+            spacing:(Style.Theme.name==="journal"?0:14)*scaleUnit
             property string appliedQuery:""
             property string selectedName: ""
             property int selectedPage: 0
             property string category: "All"
             property real zoom: 1.0
-            Row {spacing:14*scaleUnit;UiButton {label:"ADD SPELLS";width:400*scaleUnit;height:76*scaleUnit;onActivated:app.openCatalog("spell","")} UiButton {label:"ADD EQUIPMENT";width:440*scaleUnit;height:76*scaleUnit;onActivated:app.openCatalog("item","")}}
+            Row {spacing:14*scaleUnit;UiButton {label:"ADD SPELLS";width:400*scaleUnit;height:(Style.Theme.name==="journal"?48:76)*scaleUnit;onActivated:app.openCatalog("spell","")} UiButton {label:"ADD EQUIPMENT";width:440*scaleUnit;height:(Style.Theme.name==="journal"?48:76)*scaleUnit;onActivated:app.openCatalog("item","")}}
             Style.RuledText {font.family:Style.Theme.headingFont;text:"RULES LIBRARY — ORIGINAL SRD PAGES";font.pixelSize:34*scaleUnit;font.bold:true}
             Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:24*scaleUnit;text:"Search headings by name, not every mention in the text. Exact names come first. Choose a heading to open the original formatted SRD page."}
             SearchField {id:libraryQuery;objectName:"libraryQuery";onSubmitted:{lib.appliedQuery=value.trim();app.requestFullRefresh()}
                 caption:"Search spells, monsters, rules, items";width:parent.width;textScale:scaleUnit}
             Flow {
-                width:parent.width;spacing:8*scaleUnit
+                width:parent.width;spacing:Style.Theme.name==="journal"?0:8*scaleUnit
                 Repeater {
                     model: [
                         {title:"ALL",cat:"All"}, {title:"SPELLS",cat:"Spells"},
@@ -36,7 +36,7 @@ Column {
                     delegate: UiButton {
                         label:modelData.title
                         width:(modelData.cat==="Magic items"?215:180)*scaleUnit
-                        height:64*scaleUnit; fontSize:19*scaleUnit
+                        height:(Style.Theme.name==="journal"?48:64)*scaleUnit; fontSize:19*scaleUnit
                         selected:lib.category===modelData.cat
                         onActivated:lib.category=modelData.cat
                     }
@@ -44,11 +44,11 @@ Column {
             }
             Style.RuledText {font.family:Style.Theme.headingFont;text:lib.appliedQuery.length?"MATCHING HEADINGS (maximum 35)":"TYPE A HEADING TO SEARCH";font.pixelSize:27*scaleUnit;font.bold:true}
             Rectangle {
-                width: parent.width; height: 920*scaleUnit; color:Style.Theme.tileFor("#eeeeea"); border.width:Style.Theme.lineWidth(2)
+                width: parent.width; height:(Style.Theme.name==="journal"?912:920)*scaleUnit; color:Style.Theme.name==="journal"?"transparent":Style.Theme.tileFor("#eeeeea"); border.width:Style.Theme.lineWidth(2)
                 PagedView {
-                    id: libraryList
+                    id: libraryList;objectName:"libraryResultsViewport"
                     onPageTurned: app.requestFullRefresh()
-                    anchors.fill: parent; anchors.margins: 6*scaleUnit
+                    anchors.fill: parent; anchors.margins:Style.Theme.name==="journal"?0:6*scaleUnit
                     clip: true
                     contentWidth: width
                     contentHeight: headingRows.implicitHeight
@@ -57,21 +57,22 @@ Column {
                     Column {
                     id: headingRows
                     width: libraryList.width
-                    spacing: 4*scaleUnit
+                    spacing:(Style.Theme.name==="journal"?0:4)*scaleUnit
                     Repeater {
                     model: libraryList.results
                     delegate: Rectangle {
                         width:libraryList.width; height: 96*scaleUnit
-                        border.width:Style.Theme.lineWidth(1); color: lib.selectedPage===Number(modelData.page)?Style.Theme.tileFor("#d4d4d0"):index%2===0?"white":Style.Theme.tileFor("#eeeeea")
+                        border.width:Style.Theme.lineWidth(1); color:Style.Theme.name==="journal"?"transparent":lib.selectedPage===Number(modelData.page)?Style.Theme.tileFor("#d4d4d0"):index%2===0?"white":Style.Theme.tileFor("#eeeeea")
                         MouseArea {anchors.fill:parent;onClicked:app.overlays.ruleReader.show(Number(modelData.page)||1,modelData.name,"")}
+                        Style.SketchLine {visible:Style.Theme.name==="journal";x:libraryMeta.paintedWidth+16*scaleUnit;y:libraryMeta.parent.parent.y+libraryMeta.y+libraryMeta.journalTranslation+libraryMeta.baselineOffset-4;width:Math.max(0,parent.width-x);height:8;ink:"#555555";strong:true}
                         Row {
-                            anchors.fill:parent;anchors.margins:8*scaleUnit;spacing:10*scaleUnit
-                            Column {width:parent.width-390*scaleUnit;spacing:2*scaleUnit
+                            anchors.fill:parent;anchors.margins:Style.Theme.name==="journal"?0:8*scaleUnit;spacing:10*scaleUnit
+                            Column {width:parent.width-390*scaleUnit;spacing:(Style.Theme.name==="journal"?0:2)*scaleUnit
                                 Style.RuledText {font.family:Style.Theme.headingFont;width:parent.width;text:modelData.name;maximumLineCount:1;elide:Text.ElideRight;font.pixelSize:24*scaleUnit;font.bold:true}
-                                Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;text:(modelData.kind||modelData.category)+" • Page "+modelData.page;elide:Text.ElideRight;font.pixelSize:19*scaleUnit;color:"#555"}
+                                Style.RuledText {id:libraryMeta;font.family:Style.Theme.bodyFont;width:parent.width;text:(modelData.kind||modelData.category)+" • Page "+modelData.page;elide:Text.ElideRight;font.pixelSize:19*scaleUnit;color:"#555"}
                             }
-                            UiButton {visible:modelData.kind==="Spell"||modelData.category==="Equipment"||modelData.kind==="Magic item";label:"+ ADD";width:170*scaleUnit;height:65*scaleUnit;onActivated:app.openCatalog(modelData.kind==="Spell"?"spell":"item",modelData.name)}
-                            UiButton {label:"VIEW";width:170*scaleUnit;height:65*scaleUnit;onActivated:app.overlays.ruleReader.show(Number(modelData.page)||1,modelData.name,"")}
+                            UiButton {visible:modelData.kind==="Spell"||modelData.category==="Equipment"||modelData.kind==="Magic item";label:"+ ADD";width:170*scaleUnit;height:(Style.Theme.name==="journal"?48:65)*scaleUnit;onActivated:app.openCatalog(modelData.kind==="Spell"?"spell":"item",modelData.name)}
+                            UiButton {label:"VIEW";width:170*scaleUnit;height:(Style.Theme.name==="journal"?48:65)*scaleUnit;onActivated:app.overlays.ruleReader.show(Number(modelData.page)||1,modelData.name,"")}
                         }
                     }
                 }

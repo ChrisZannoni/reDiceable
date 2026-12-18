@@ -694,31 +694,33 @@ Rectangle {
         }
     }
 
+    Loader {objectName:"journalOuterPageEdge";anchors.fill:parent;z:10000;active:Style.Theme.name==="journal";sourceComponent:Component {Style.PaperBackground {rules:false;margins:false;edge:true}}}
     Item {
         anchors.fill:parent;z:70;visible:app.moreOpen
         MouseArea {anchors.fill:parent;onClicked:{app.moreOpen=false;app.requestFullRefresh()}}
         Rectangle {
             objectName:"moreMenu"
-            anchors.right:parent.right;anchors.rightMargin:12*scaleUnit;y:tabs.y+tabs.height+12*scaleUnit
+            Style.SketchFrame {visible:Style.Theme.name==="journal";anchors.fill:parent}
+            anchors.right:parent.right;anchors.rightMargin:(Style.Theme.name==="journal"?28:12)*scaleUnit;y:tabs.y+tabs.height+12*scaleUnit
             width:510*scaleUnit;height:moreMenuItems.implicitHeight+24*scaleUnit;color:Style.Theme.paperFor("#F7F7F2");border.color:"#171717";border.width:Style.Theme.lineWidth(3)
             Column {id:moreMenuItems;anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:12*scaleUnit;spacing:9*scaleUnit
-                UiButton {objectName:"charactersMenuItem";selected:app.page===11;label:"CHARACTERS";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.navigate(11)}
+                UiButton {journalShape:"word";journalAlignToRules:false;objectName:"charactersMenuItem";selected:app.page===11;label:"CHARACTERS";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.navigate(11)}
                 Item {objectName:"menuSectionDivider";width:parent.width;height:24*scaleUnit;Rectangle {anchors.verticalCenter:parent.verticalCenter;width:parent.width;height:2*scaleUnit;color:"#555"}}
-                UiButton {objectName:"featuresMenuItem";selected:app.page===8;label:"FEATURES & TRAITS";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.navigate(8)}
-                UiButton {objectName:"trainingMenuItem";selected:app.page===9;label:"PROFICIENCIES & TRAINING";width:parent.width;height:74*scaleUnit;fontSize:24*scaleUnit;onActivated:app.navigate(9)}
-                UiButton {objectName:"backgroundMenuItem";selected:app.page===10;label:"BACKGROUND";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.navigate(10)}
-                UiButton {objectName:"levelUpMenuItem";selected:app.page===4;label:"LEVEL UP";width:parent.width;height:74*scaleUnit;onActivated:app.navigate(4)}
-                UiButton {objectName:"libraryMenuItem";selected:app.page===5;label:"LIBRARY";width:parent.width;height:74*scaleUnit;onActivated:app.navigate(5)}
+                UiButton {journalShape:"word";journalAlignToRules:false;objectName:"featuresMenuItem";selected:app.page===8;label:"FEATURES & TRAITS";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.navigate(8)}
+                UiButton {journalShape:"word";journalAlignToRules:false;objectName:"trainingMenuItem";selected:app.page===9;label:"PROFICIENCIES & TRAINING";width:parent.width;height:74*scaleUnit;fontSize:24*scaleUnit;onActivated:app.navigate(9)}
+                UiButton {journalShape:"word";journalAlignToRules:false;objectName:"backgroundMenuItem";selected:app.page===10;label:"BACKGROUND";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.navigate(10)}
+                UiButton {journalShape:"word";journalAlignToRules:false;objectName:"levelUpMenuItem";selected:app.page===4;label:"LEVEL UP";width:parent.width;height:74*scaleUnit;onActivated:app.navigate(4)}
+                UiButton {journalShape:"word";journalAlignToRules:false;objectName:"libraryMenuItem";selected:app.page===5;label:"LIBRARY";width:parent.width;height:74*scaleUnit;onActivated:app.navigate(5)}
                 Item {objectName:"menuSectionDivider";width:parent.width;height:24*scaleUnit;Rectangle {anchors.verticalCenter:parent.verticalCenter;width:parent.width;height:2*scaleUnit;color:"#555"}}
-                UiButton {objectName:"manualDiceMenuItem";label:"ROLL YOUR OWN DICE"+(c.manualDice?" ✓":"");selected:!!c.manualDice;width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:{game.setManualDice(!c.manualDice);app.moreOpen=false;app.requestFullRefresh()}}
-                UiButton {objectName:"typedNotesMenuItem";visible:!game.typedNotesOnNav;selected:app.page===13;label:"TYPED NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.navigate(13)}
-                UiButton {objectName:"nativeNotesMenuItem";visible:game.typedNotesOnNav;label:"NATIVE NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openNotes()}
-                UiButton {objectName:"oldNotesMenuItem";selected:app.page===7;label:"BETA IN-APP NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openOldNotes()}
-                UiButton {objectName:"aboutMenuItem";selected:app.page===12;label:"ABOUT";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openAbout()}
-                UiButton {objectName:"settingsMenuItem";selected:app.page===14;label:"SETTINGS / BACKUP";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openSettings()}
-                UiButton {objectName:"undoMenuItem";label:"UNDO LAST ACTION"+(game.undoCount?" ("+game.undoCount+")":"");enabled:game.undoCount>0;width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:{game.undoLastAction();app.moreOpen=false;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
+                UiButton {journalShape:"word";journalAlignToRules:false;objectName:"manualDiceMenuItem";label:"ROLL YOUR OWN DICE"+(c.manualDice?" ✓":"");selected:!!c.manualDice;width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:{game.setManualDice(!c.manualDice);app.moreOpen=false;app.requestFullRefresh()}}
+                UiButton {journalShape:"word";journalAlignToRules:false;objectName:"typedNotesMenuItem";visible:!game.typedNotesOnNav;selected:app.page===13;label:"TYPED NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.navigate(13)}
+                UiButton {journalShape:"word";journalAlignToRules:false;objectName:"nativeNotesMenuItem";visible:game.typedNotesOnNav;label:"NATIVE NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openNotes()}
+                UiButton {journalShape:"word";journalAlignToRules:false;objectName:"oldNotesMenuItem";selected:app.page===7;label:"BETA IN-APP NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openOldNotes()}
+                UiButton {journalShape:"word";journalAlignToRules:false;objectName:"aboutMenuItem";selected:app.page===12;label:"ABOUT";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openAbout()}
+                UiButton {journalShape:"word";journalAlignToRules:false;objectName:"settingsMenuItem";selected:app.page===14;label:"SETTINGS / BACKUP";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openSettings()}
+                UiButton {journalShape:"word";journalAlignToRules:false;objectName:"undoMenuItem";label:"UNDO LAST ACTION"+(game.undoCount?" ("+game.undoCount+")":"");enabled:game.undoCount>0;width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:{game.undoLastAction();app.moreOpen=false;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
                 Item {objectName:"menuSectionDivider";width:parent.width;height:24*scaleUnit;Rectangle {anchors.verticalCenter:parent.verticalCenter;width:parent.width;height:2*scaleUnit;color:"#555"}}
-                UiButton {objectName:"exitButton";label:"RETURN TO REMARKABLE";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.exitApp()}
+                UiButton {journalShape:"word";journalAlignToRules:false;objectName:"exitButton";label:"RETURN TO REMARKABLE";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.exitApp()}
             }
         }
     }

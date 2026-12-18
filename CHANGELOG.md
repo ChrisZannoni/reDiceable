@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.1 / Paper Pro beta 28
+
+- Reuse seven catalog result controls while paging and cache owned spell names instead of repeatedly converting the character for every result. Add paging feedback and regression checks across all six styles.
+- Use one outer Journal paper surface, transparent nested lists and draft/checklist cards, and one full-height torn page edge. Align result metadata on consecutive rules and separate items with drawn lines.
+- Open the ends of drawn frames, increase their internal whitespace, curve the selected navigation underline, and frame only the outer ellipsis menu. Add one combined scribble over unavailable titles and descriptions.
+- Align Level Up labels, inputs and actions; move completion checkboxes below instructions; center level navigation; correct Pact indicator and style-choice spacing. Paginate reserved ruled-text rows so baseline shifts cannot split neighboring controls.
+
 ## 2.4.0 / Paper Pro beta 27
 
 - Add black hand-drawn rectangle and oval enclosures for key Journal controls and Sheet stats, while retaining underlined equipment word actions and strong selected navigation. Show disabled Journal actions and unavailable spell statuses with deterministic scribbled hatching and readable labels.

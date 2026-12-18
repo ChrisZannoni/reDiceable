@@ -2,8 +2,9 @@ import QtQuick
 import "JournalLayout.js" as JournalLayout
 Text {
     id:root
+    property bool journalSnap:true
     readonly property var journalPaper:Theme.name==="journal"?JournalLayout.paperFor(root):null
-    readonly property bool ruled:Theme.name==="journal"&&journalPaper!==null&&visible&&text!=="✓"
+    readonly property bool ruled:Theme.name==="journal"&&journalSnap&&journalPaper!==null&&visible&&text!=="✓"
     readonly property real ruleStep:journalPaper?journalPaper.journalLineSpacing:48
     property bool journalSectionGap:false
     readonly property bool sectionHeading:ruled&&parent instanceof Column&&font.bold&&font.pixelSize>=27&&text.length>4&&text===text.toUpperCase()&&/[A-Z]/.test(text)

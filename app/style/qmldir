@@ -7,3 +7,5 @@ JournalRule 1.0 JournalRule.qml
 JournalCardRule 1.0 JournalCardRule.qml
 SketchFrame 1.0 SketchFrame.qml
 Scribble 1.0 Scribble.qml
+JournalPage 1.0 JournalPage.qml
+JournalCheck 1.0 JournalCheck.qml

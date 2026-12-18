@@ -7,7 +7,7 @@ Column {
     readonly property var settings:game.screenRefresh
     property string error:""
     property string backupMessage:""
-    spacing:22*scaleUnit
+    spacing:(Style.Theme.name==="journal"?0:22)*scaleUnit
     function save(mode,interval,manual){if(game.setScreenRefresh(mode,interval,manual)){error="";return true}error=game.characterError;return false}
     function choose(mode){save(mode,Number(settings.interval),!!settings.manual)}
     function saveInterval(){var text=intervalInput.text.trim();if(!/^\d{1,2}$/.test(text)||Number(text)<2||Number(text)>20){error="Enter a whole number from 2 to 20.";return false}return save(settings.mode,Number(text),!!settings.manual)}
@@ -31,13 +31,13 @@ Column {
     Style.RuledText {font.family:Style.Theme.bodyFont;text:"Settings apply to all characters on this tablet.";font.pixelSize:25*root.scaleUnit}
     Style.RuledText {text:"APP STYLE";font.family:Style.Theme.headingFont;font.pixelSize:32*root.scaleUnit;font.bold:true}
     Style.RuledText {text:"Choose a look for all characters. Text sizes and controls stay the same.";font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit}
-    Grid {objectName:"themeChoices";width:parent.width;columns:2;columnSpacing:14*root.scaleUnit;rowSpacing:12*root.scaleUnit
+    Grid {objectName:"themeChoices";width:parent.width;columns:2;columnSpacing:14*root.scaleUnit;rowSpacing:(Style.Theme.name==="journal"?0:12)*root.scaleUnit
         Repeater {model:[{id:"classic",name:"CLASSIC"},{id:"medieval",name:"MEDIEVAL"},{id:"minimal",name:"MINIMAL"},{id:"arcane",name:"ARCANE"},{id:"journal",name:"ADVENTURER'S JOURNAL"},{id:"sheet",name:"CHARACTER SHEET"}]
-            UiButton {objectName:"themeChoice";property string themeId:modelData.id;label:modelData.name;selected:root.game.appTheme===modelData.id;width:(parent.width-14*root.scaleUnit)/2;height:70*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:{if(!root.game.setAppTheme(modelData.id))root.error=root.game.characterError}}
+            UiButton {objectName:"themeChoice";property string themeId:modelData.id;label:modelData.name;selected:root.game.appTheme===modelData.id;width:(parent.width-14*root.scaleUnit)/2;height:(Style.Theme.name==="journal"?48:70)*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:{if(!root.game.setAppTheme(modelData.id))root.error=root.game.characterError}}
         }
     }
     Rectangle {
-        width:parent.width;height:options.implicitHeight+40*root.scaleUnit;color:"white";border.width:Style.Theme.lineWidth(2);border.color:"#222";radius:Style.Theme.radius(10)*root.scaleUnit
+        width:parent.width;height:options.implicitHeight+40*root.scaleUnit;color:Style.Theme.card;border.width:Style.Theme.lineWidth(2);border.color:"#222";radius:Style.Theme.radius(10)*root.scaleUnit
         Column {id:options;x:20*root.scaleUnit;y:20*root.scaleUnit;width:parent.width-40*root.scaleUnit;spacing:14*root.scaleUnit
             Style.RuledText {font.family:Style.Theme.headingFont;text:"Refresh the screen:";font.pixelSize:32*root.scaleUnit;font.bold:true}
             Style.RuledText {font.family:Style.Theme.bodyFont;text:"Choose how often to clear ghost images. Page, dialog and menu changes count as transitions.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:24*root.scaleUnit}

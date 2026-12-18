@@ -26,7 +26,7 @@ Column {
     Style.RuledText {font.family:Style.Theme.headingFont;visible:root.game.characterError.length>0;text:root.game.characterError;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;font.bold:true}
     Grid {objectName:"charactersGrid";width:parent.width;columns:2;columnSpacing:14*root.scaleUnit;rowSpacing:14*root.scaleUnit
         Repeater {model:root.game.characters
-            Rectangle {width:(parent.width-14*root.scaleUnit)/2;height:246*root.scaleUnit;color:modelData.active?Style.Theme.tileFor("#ECECE7"):"white";border.width:Style.Theme.lineWidth(modelData.active?3:2);border.color:"#222";radius:Style.Theme.radius(9)*root.scaleUnit
+            Rectangle {width:(parent.width-14*root.scaleUnit)/2;height:246*root.scaleUnit;color:Style.Theme.name==="journal"?"transparent":modelData.active?Style.Theme.tileFor("#ECECE7"):"white";border.width:Style.Theme.lineWidth(modelData.active?3:2);border.color:"#222";radius:Style.Theme.radius(9)*root.scaleUnit
                 UiButton {objectName:"deleteCharacterButton";enabled:!root.switchingId.length;property string characterId:modelData.id;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:12*root.scaleUnit;z:2;label:"DELETE";width:130*root.scaleUnit;height:38*root.scaleUnit;fontSize:20*root.scaleUnit;onActivated:root.deleteRequested(modelData.id,modelData.name)}
                 Column {anchors.fill:parent;anchors.margins:16*root.scaleUnit;spacing:10*root.scaleUnit
                     Style.RuledText {font.family:Style.Theme.headingFont;text:modelData.name;width:parent.width-146*root.scaleUnit;font.pixelSize:32*root.scaleUnit;font.bold:true;elide:Text.ElideRight}
@@ -40,7 +40,7 @@ Column {
     Style.RuledText {font.family:Style.Theme.headingFont;visible:root.game.creationDrafts.length>0;text:"DRAFT CHARACTERS";font.pixelSize:32*root.scaleUnit;font.bold:true}
     Grid {objectName:"creationDraftsGrid";width:parent.width;columns:2;columnSpacing:14*root.scaleUnit;rowSpacing:14*root.scaleUnit
         Repeater {model:root.game.creationDrafts
-            Rectangle {width:(parent.width-14*root.scaleUnit)/2;height:238*root.scaleUnit;color:"white";border.width:Style.Theme.lineWidth(2);border.color:"#222";radius:Style.Theme.radius(9)*root.scaleUnit
+            Rectangle {width:(parent.width-14*root.scaleUnit)/2;height:238*root.scaleUnit;color:Style.Theme.card;border.width:Style.Theme.lineWidth(2);border.color:"#222";radius:Style.Theme.radius(9)*root.scaleUnit
                 UiButton {objectName:"deleteDraftButton";property string draftId:modelData.id;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:12*root.scaleUnit;label:"DELETE";width:130*root.scaleUnit;height:38*root.scaleUnit;fontSize:20*root.scaleUnit;onActivated:root.deleteDraftRequested(modelData.id,modelData.name)}
                 Column {anchors.fill:parent;anchors.margins:16*root.scaleUnit;spacing:10*root.scaleUnit
                     Style.RuledText {font.family:Style.Theme.headingFont;text:modelData.name;width:parent.width-146*root.scaleUnit;font.pixelSize:32*root.scaleUnit;font.bold:true;elide:Text.ElideRight}
