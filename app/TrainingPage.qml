@@ -26,7 +26,7 @@ Column {
                 color:Style.Theme.card;border.color:"#333";border.width:Style.Theme.lineWidth(2);radius:Style.Theme.radius(8)*root.scaleUnit
                 Column {id:trainingBody;anchors.fill:parent;anchors.margins:14*root.scaleUnit;spacing:(Style.Theme.name==="journal"?0:10)*root.scaleUnit
                     Style.RuledText {font.family:Style.Theme.headingFont;text:modelData.name;font.pixelSize:29*root.scaleUnit;font.bold:true}
-                    Style.RuledText {font.family:Style.Theme.bodyFont;text:modelData.value;width:parent.width;height:Style.Theme.name==="journal"?Math.max(1,Math.ceil(implicitHeight/(48*root.scaleUnit)))*48*root.scaleUnit:94*root.scaleUnit;font.pixelSize:27*root.scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:3;elide:Text.ElideRight}
+                    Style.RuledText {font.family:Style.Theme.bodyFont;text:modelData.value;width:parent.width;height:Style.Theme.name==="journal"?Math.max(1,Math.ceil(journalMeasuredHeight/(48*root.scaleUnit)))*48*root.scaleUnit:94*root.scaleUnit;font.pixelSize:27*root.scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:3;elide:Text.ElideRight}
                     UiButton {label:"EDIT";width:180*root.scaleUnit;height:(Style.Theme.name==="journal"?48:60)*root.scaleUnit;fontSize:24*root.scaleUnit;onActivated:{if(modelData.armor)root.armorEditRequested();else root.editRequested("proficiencies","Proficiencies & Training",root.fields(),-1)}}
                 }
             }

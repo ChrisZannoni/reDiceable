@@ -1,6 +1,6 @@
 import QtQuick
 import "style" as Style
-Rectangle {
+Style.JournalPage {
     id:root
     objectName:"characterCreator"
     visible:false;color:Style.Theme.paperFor("#F7F7F2")
@@ -74,19 +74,19 @@ Rectangle {
     function creationDraft(){var data=Object.assign({},draft);data._creationDraftId=draftId;data.spellcastingSettings={ability:draft.spellcastingAbility||"AUTO",className:"AUTO",attackOverride:!!draft.spellAttackOverride,dcOverride:!!draft.spellDCOverride,attackValue:Number(draft.spellAttackBonus)||0,dcValue:Number(draft.spellSaveDC)||0};return data}
     function next(){Qt.inputMethod.hide();root.forceActiveFocus();if(!validate())return;if(step===8&&stepLoader.item&&stepLoader.item.advanceMagic&&stepLoader.item.advanceMagic())return;if(step<9){step++;refreshRequested()}else{if(!saveDraft())return;finishing=true;if(game.createCharacter(JSON.stringify(creationDraft()))){draftId="";close();finishing=false;created()}else{finishing=false;error=game.characterError}}}
     onStepChanged:{scheduleDraftSave();error="";Qt.inputMethod.hide();if(pages)pages.contentY=0;refreshRequested()}
-    Row {id:header;x:20*root.scaleUnit;y:12*root.scaleUnit;width:parent.width-40*root.scaleUnit;height:76*root.scaleUnit;spacing:16*root.scaleUnit
+    Row {id:header;x:20*root.scaleUnit;y:(Style.Theme.name==="journal"?0:12)*root.scaleUnit;width:parent.width-40*root.scaleUnit;height:(Style.Theme.name==="journal"?48:76)*root.scaleUnit;spacing:16*root.scaleUnit
         UiButton {objectName:"creationCancel";label:"SAVE & EXIT";width:240*root.scaleUnit;height:parent.height;fontSize:26*root.scaleUnit;onActivated:root.close()}
         Style.RuledText {font.family:Style.Theme.headingFont;text:"CREATE CHARACTER  ·  "+(root.step+1)+" / 10";width:parent.width-476*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:32*root.scaleUnit;font.bold:true}
         UiButton {label:"CLASS RULES";width:204*root.scaleUnit;height:parent.height;fontSize:24*root.scaleUnit;onActivated:{Qt.inputMethod.hide();root.ruleRequested(Number(root.guide.page)||22,root.draft.className||"Character creation")}}
     }
-    Row {id:creationNav;objectName:"creationNavigation";x:24*root.scaleUnit;anchors.top:header.bottom;anchors.topMargin:12*root.scaleUnit;width:parent.width-48*root.scaleUnit;height:78*root.scaleUnit;spacing:20*root.scaleUnit
-        UiButton {objectName:"creationBack";label:"BACK";enabled:root.step>0;width:260*root.scaleUnit;height:parent.height;onActivated:{if(root.step===8&&stepLoader.item&&stepLoader.item.backMagic&&stepLoader.item.backMagic())return;root.step--}}
+    Row {id:creationNav;objectName:"creationNavigation";x:24*root.scaleUnit;anchors.top:header.bottom;anchors.topMargin:(Style.Theme.name==="journal"?0:12)*root.scaleUnit;width:parent.width-48*root.scaleUnit;height:(Style.Theme.name==="journal"?48:78)*root.scaleUnit;spacing:(Style.Theme.name==="journal"?0:20)*root.scaleUnit
+        UiButton {objectName:"creationBack";journalAlignToRules:false;label:"BACK";enabled:root.step>0;width:260*root.scaleUnit;height:parent.height;onActivated:{if(root.step===8&&stepLoader.item&&stepLoader.item.backMagic&&stepLoader.item.backMagic())return;root.step--}}
         Style.RuledText {font.family:Style.Theme.bodyFont;text:"Progress saves as a draft. Resume it from Characters.";width:parent.width-600*root.scaleUnit;height:parent.height;verticalAlignment:Text.AlignVCenter;font.pixelSize:24*root.scaleUnit;wrapMode:Text.WordWrap}
-        UiButton {objectName:"creationNext";label:root.step===9?"CREATE & OPEN":root.step===8?(stepLoader.item&&stepLoader.item.magicLast?"REVIEW CHARACTER":"NEXT SPELL STEP"):"NEXT SECTION";dark:true;width:300*root.scaleUnit;height:parent.height;fontSize:27*root.scaleUnit;onActivated:root.next()}
+        UiButton {objectName:"creationNext";journalAlignToRules:false;label:root.step===9?"CREATE & OPEN":root.step===8?(stepLoader.item&&stepLoader.item.magicLast?"REVIEW CHARACTER":"NEXT SPELL STEP"):"NEXT SECTION";dark:true;width:300*root.scaleUnit;height:parent.height;fontSize:27*root.scaleUnit;onActivated:root.next()}
     }
-    Style.RuledText {font.family:Style.Theme.headingFont;id:stepTitle;x:24*root.scaleUnit;anchors.top:creationNav.bottom;anchors.topMargin:14*root.scaleUnit;text:root.titles[root.step];font.pixelSize:38*root.scaleUnit;font.bold:true}
-    Style.RuledText {font.family:Style.Theme.headingFont;id:errorText;x:24*root.scaleUnit;anchors.top:stepTitle.bottom;width:parent.width-48*root.scaleUnit;height:root.error.length?76*root.scaleUnit:12*root.scaleUnit;text:root.error;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;font.bold:true}
-    PagedView {id:pages;objectName:"creationViewport";layoutKey:root.step+":"+Number(root.draft.spellGuideStep||0);anchors{top:errorText.bottom;bottom:parent.bottom;left:parent.left;right:parent.right;margins:24*root.scaleUnit} contentWidth:width;contentHeight:stepLoader.item?stepLoader.item.implicitHeight+24*root.scaleUnit:0;showControls:contentHeight>height;onPageTurned:{root.scheduleDraftSave();Qt.inputMethod.hide();root.refreshRequested()}
+    Style.RuledText {font.family:Style.Theme.headingFont;id:stepTitle;x:24*root.scaleUnit;anchors.top:creationNav.bottom;anchors.topMargin:(Style.Theme.name==="journal"?0:14)*root.scaleUnit;text:root.titles[root.step];font.pixelSize:38*root.scaleUnit;font.bold:true}
+    Style.RuledText {font.family:Style.Theme.headingFont;id:errorText;x:24*root.scaleUnit;anchors.top:stepTitle.bottom;width:parent.width-48*root.scaleUnit;height:root.error.length?96*root.scaleUnit:Style.Theme.name==="journal"?0:12*root.scaleUnit;text:root.error;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;font.bold:true}
+    PagedView {id:pages;objectName:"creationViewport";layoutKey:root.step+":"+Number(root.draft.spellGuideStep||0);anchors{top:errorText.bottom;bottom:parent.bottom;left:parent.left;right:parent.right;margins:24*root.scaleUnit;topMargin:Style.Theme.name==="journal"?0:24*root.scaleUnit;bottomMargin:Style.Theme.name==="journal"?0:24*root.scaleUnit} contentWidth:width;contentHeight:stepLoader.item?stepLoader.item.implicitHeight+24*root.scaleUnit:0;showControls:contentHeight>height;onPageTurned:{root.scheduleDraftSave();Qt.inputMethod.hide();root.refreshRequested()}
         Loader {id:stepLoader;width:pages.width;active:root.visible;sourceComponent:[identity,origin,scores,skills,training,stats,features,equipment,magic,review][root.step]}
     }
     component DraftField: ProfileField {
@@ -97,11 +97,11 @@ Rectangle {
     component Hint: Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;color:"#333"}
     component CatalogSelections: Column {
         property string selectionKey
-        width:parent.width;spacing:10*root.scaleUnit
+        width:parent.width;spacing:(Style.Theme.name==="journal"?0:10)*root.scaleUnit
         Repeater {model:root.draft[parent.selectionKey]||[]
-            Row {property var selectedEntry:modelData;property int selectedIndex:index;width:parent.width;spacing:12*root.scaleUnit
+            Row {property var selectedEntry:modelData;property int selectedIndex:index;width:parent.width;spacing:(Style.Theme.name==="journal"?0:12)*root.scaleUnit
                 Style.RuledText {font.family:Style.Theme.bodyFont;text:(typeof modelData==="string"?"":modelData.qty+" × ")+root.game.catalogEntry(typeof modelData==="string"?modelData:modelData.id).name;width:parent.width-150*root.scaleUnit;wrapMode:Text.WordWrap;font.pixelSize:28*root.scaleUnit}
-                UiButton {label:"REMOVE";width:138*root.scaleUnit;height:60*root.scaleUnit;fontSize:22*root.scaleUnit;onActivated:root.removeCatalog(parent.parent.selectionKey,parent.selectedIndex)}
+                UiButton {label:"REMOVE";width:138*root.scaleUnit;height:(Style.Theme.name==="journal"?48:60)*root.scaleUnit;fontSize:22*root.scaleUnit;onActivated:root.removeCatalog(parent.parent.selectionKey,parent.selectedIndex)}
             }
         }
     }
@@ -110,120 +110,120 @@ Rectangle {
         property string packageKind
         readonly property var options:(root.packageData[packageKind==="class"?"classes":"backgrounds"]||{})[root.draft[packageKind==="class"?"classChoice":"background"]]||[]
         readonly property var option:root.packageOption(packageKind)
-        width:parent.width;spacing:12*root.scaleUnit
+        width:parent.width;spacing:(Style.Theme.name==="journal"?0:12)*root.scaleUnit
         Style.RuledText {font.family:Style.Theme.headingFont;visible:packRoot.packageKind==="class";text:"CLASS EQUIPMENT · "+root.draft.className;font.pixelSize:30*root.scaleUnit;font.bold:true}
-        UiButton {label:"MANUAL / SKIP PACKAGE";selected:!root.draft[packRoot.packageKind+"Package"];width:parent.width;height:66*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:{root.put(packRoot.packageKind+"Package","");root.put(packRoot.packageKind+"PackageChoice","")}}
+        UiButton {label:"MANUAL / SKIP PACKAGE";selected:!root.draft[packRoot.packageKind+"Package"];width:parent.width;height:(Style.Theme.name==="journal"?48:66)*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:{root.put(packRoot.packageKind+"Package","");root.put(packRoot.packageKind+"PackageChoice","")}}
         Repeater {model:packRoot.options
-            Column {width:packRoot.width;spacing:8*root.scaleUnit
-                UiButton {objectName:"startingPackageOption";property string optionId:modelData.id;property string packageKind:packRoot.packageKind;label:modelData.label+" · "+modelData.gold+" GP";selected:root.draft[packRoot.packageKind+"Package"]===modelData.id;width:parent.width;height:70*root.scaleUnit;fontSize:28*root.scaleUnit;onActivated:{root.put(packRoot.packageKind+"Package",modelData.id);root.put(packRoot.packageKind+"PackageChoice","")}}
+            Column {width:packRoot.width;spacing:(Style.Theme.name==="journal"?0:8)*root.scaleUnit
+                UiButton {objectName:"startingPackageOption";property string optionId:modelData.id;property string packageKind:packRoot.packageKind;label:modelData.label+" · "+modelData.gold+" GP";selected:root.draft[packRoot.packageKind+"Package"]===modelData.id;width:parent.width;height:(Style.Theme.name==="journal"?48:70)*root.scaleUnit;fontSize:28*root.scaleUnit;onActivated:{root.put(packRoot.packageKind+"Package",modelData.id);root.put(packRoot.packageKind+"PackageChoice","")}}
                 Hint {text:root.packageText(modelData)}
             }
         }
         Style.RuledText {font.family:Style.Theme.headingFont;visible:!!packRoot.option.choice;text:"CHOOSE THE INCLUDED ITEM";font.pixelSize:27*root.scaleUnit;font.bold:true}
-        Flow {width:parent.width;spacing:10*root.scaleUnit
+        Flow {width:parent.width;spacing:(Style.Theme.name==="journal"?0:10)*root.scaleUnit
             Repeater {model:(root.packageData.choices||{})[packRoot.option.choice]||[]
-                UiButton {property string choiceId:modelData;label:root.game.catalogEntry(modelData).name;selected:root.draft[packRoot.packageKind+"PackageChoice"]===modelData;width:(packRoot.width-10*root.scaleUnit)/2;height:72*root.scaleUnit;fontSize:24*root.scaleUnit;onActivated:root.put(packRoot.packageKind+"PackageChoice",modelData)}
+                UiButton {property string choiceId:modelData;label:root.game.catalogEntry(modelData).name;selected:root.draft[packRoot.packageKind+"PackageChoice"]===modelData;width:(packRoot.width-10*root.scaleUnit)/2;height:(Style.Theme.name==="journal"?48:72)*root.scaleUnit;fontSize:24*root.scaleUnit;onActivated:root.put(packRoot.packageKind+"PackageChoice",modelData)}
             }
         }
     }
-    Component {id:identity;Column {width:parent.width;spacing:18*root.scaleUnit
+    Component {id:identity;Column {width:parent.width;spacing:(Style.Theme.name==="journal"?0:18)*root.scaleUnit
         DraftField {draftKey:"name";caption:"Character name"}
         Style.RuledText {font.family:Style.Theme.headingFont;text:"CHOOSE YOUR CLASS";font.pixelSize:29*root.scaleUnit;font.bold:true}
-        Grid {width:parent.width;columns:3;columnSpacing:12*root.scaleUnit;rowSpacing:10*root.scaleUnit
-            Repeater {model:root.classes;UiButton {label:modelData.name;selected:root.draft.classChoice===modelData.name;width:(parent.width-24*root.scaleUnit)/3;height:64*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:root.chooseClass(modelData.name)}}
+        Grid {width:parent.width;columns:3;columnSpacing:12*root.scaleUnit;rowSpacing:(Style.Theme.name==="journal"?0:10)*root.scaleUnit
+            Repeater {model:root.classes;UiButton {label:modelData.name;selected:root.draft.classChoice===modelData.name;width:(parent.width-24*root.scaleUnit)/3;height:(Style.Theme.name==="journal"?48:64)*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:root.chooseClass(modelData.name)}}
         }
         DraftField {visible:root.draft.classChoice==="Custom";draftKey:"className";caption:"Custom class / multiclass description"}
         DraftField {draftKey:"level";caption:"Starting level (1–20)"}
         Hint {text:"Primary ability: "+root.guide.primary+". Hit die: d"+root.guide.hitDie+". This guide uses SRD 5.2.1 level-1 class choices. For a higher starting level, use CLASS RULES and add every feature and choice up to that level."}
     }}
-    Component {id:origin;Column {width:parent.width;spacing:20*root.scaleUnit
+    Component {id:origin;Column {width:parent.width;spacing:(Style.Theme.name==="journal"?0:20)*root.scaleUnit
         Hint {text:"Choose a background and species. Record background ability increases, feat, skills and tool training; then species traits, size and Speed. Enter final scores in the next section, including any increases exactly once."}
         DraftField {draftKey:"species";caption:"Species"}
         DraftField {draftKey:"background";caption:"Background"}
         DraftField {draftKey:"languages";caption:"Languages (include your origin choices)";multiline:true}
         DraftField {draftKey:"originNotes";caption:"Background score increases / species choices";multiline:true}
         Row {spacing:16*root.scaleUnit
-            UiButton {label:"BACKGROUNDS";width:330*root.scaleUnit;height:74*root.scaleUnit;onActivated:root.ruleRequested(83,"Character backgrounds")}
-            UiButton {label:"SPECIES";width:260*root.scaleUnit;height:74*root.scaleUnit;onActivated:root.ruleRequested(84,"Character species")}
+            UiButton {label:"BACKGROUNDS";width:330*root.scaleUnit;height:(Style.Theme.name==="journal"?48:74)*root.scaleUnit;onActivated:root.ruleRequested(83,"Character backgrounds")}
+            UiButton {label:"SPECIES";width:260*root.scaleUnit;height:(Style.Theme.name==="journal"?48:74)*root.scaleUnit;onActivated:root.ruleRequested(84,"Character species")}
         }
     }}
-    Component {id:scores;Column {width:parent.width;spacing:20*root.scaleUnit
+    Component {id:scores;Column {width:parent.width;spacing:(Style.Theme.name==="journal"?0:20)*root.scaleUnit
         Hint {text:"Assign scores using your campaign's method (standard array: 15, 14, 13, 12, 10, 8; or point buy / rolls). Prioritize "+root.guide.primary+". Enter final scores after origin increases. Modifiers are calculated for you."}
-        Grid {width:parent.width;columns:3;columnSpacing:14*root.scaleUnit;rowSpacing:16*root.scaleUnit
+        Grid {width:parent.width;columns:3;columnSpacing:14*root.scaleUnit;rowSpacing:(Style.Theme.name==="journal"?0:16)*root.scaleUnit
             Repeater {model:root.abilityNames;ProfileField {objectName:"creationScore";property string ability:modelData;width:(parent.width-28*root.scaleUnit)/3;caption:modelData+"   MOD "+(root.modifier(modelData)>=0?"+":"")+root.modifier(modelData);scaleUnit:root.scaleUnit;value:String((root.draft.scores||{})[modelData]||"");onValueChanged:if(root.visible)root.nested("scores",ability,value)}}
         }
         Style.RuledText {font.family:Style.Theme.headingFont;text:"SAVING THROW PROFICIENCIES";font.pixelSize:29*root.scaleUnit;font.bold:true}
         Hint {text:"The class suggestions are selected. Adjust for your character's rules. Trained saves add your proficiency bonus."}
-        Grid {width:parent.width;columns:3;columnSpacing:14*root.scaleUnit;rowSpacing:14*root.scaleUnit
-            Repeater {model:root.abilityNames;UiButton {label:modelData;selected:(root.draft.saveProficiencies||[]).indexOf(modelData)>=0;width:(parent.width-28*root.scaleUnit)/3;height:74*root.scaleUnit;onActivated:root.toggleSave(modelData)}}
+        Grid {width:parent.width;columns:3;columnSpacing:14*root.scaleUnit;rowSpacing:(Style.Theme.name==="journal"?0:14)*root.scaleUnit
+            Repeater {model:root.abilityNames;UiButton {label:modelData;selected:(root.draft.saveProficiencies||[]).indexOf(modelData)>=0;width:(parent.width-28*root.scaleUnit)/3;height:(Style.Theme.name==="journal"?48:74)*root.scaleUnit;onActivated:root.toggleSave(modelData)}}
         }
     }}
-    Component {id:skills;Column {width:parent.width;spacing:18*root.scaleUnit
+    Component {id:skills;Column {width:parent.width;spacing:(Style.Theme.name==="journal"?0:18)*root.scaleUnit
         Hint {text:root.guide.skills+" Add background/species choices too. Tap a skill to cycle: untrained → proficient → expertise. Expertise adds twice your proficiency bonus; choose it only when granted."}
-        Grid {width:parent.width;columns:2;columnSpacing:12*root.scaleUnit;rowSpacing:10*root.scaleUnit
-            Repeater {model:root.skillNames;UiButton {property int rank:Number((root.draft.skillRanks||{})[modelData]||0);label:modelData+" · "+["—","PROF","EXPERT"][rank];selected:rank>0;width:(parent.width-12*root.scaleUnit)/2;height:72*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.nested("skillRanks",modelData,(rank+1)%3)}}
+        Grid {width:parent.width;columns:2;columnSpacing:12*root.scaleUnit;rowSpacing:(Style.Theme.name==="journal"?0:10)*root.scaleUnit
+            Repeater {model:root.skillNames;UiButton {property int rank:Number((root.draft.skillRanks||{})[modelData]||0);label:modelData+" · "+["—","PROF","EXPERT"][rank];selected:rank>0;width:(parent.width-12*root.scaleUnit)/2;height:(Style.Theme.name==="journal"?48:72)*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.nested("skillRanks",modelData,(rank+1)%3)}}
         }
     }}
-    Component {id:training;Column {width:parent.width;spacing:20*root.scaleUnit
+    Component {id:training;Column {width:parent.width;spacing:(Style.Theme.name==="journal"?0:20)*root.scaleUnit
         Hint {text:"Class armor and weapon training is suggested below. Add any training granted by your origin, feats or class choices. "+(root.guide.tools?"Tools: "+root.guide.tools+".":"")}
         Style.RuledText {font.family:Style.Theme.headingFont;text:"ARMOR TRAINING";font.pixelSize:29*root.scaleUnit;font.bold:true}
-        Grid {width:parent.width;columns:2;columnSpacing:12*root.scaleUnit;rowSpacing:12*root.scaleUnit
-            Repeater {model:[{key:"light",label:"LIGHT ARMOR"},{key:"medium",label:"MEDIUM ARMOR"},{key:"heavy",label:"HEAVY ARMOR"},{key:"shield",label:"SHIELDS"}];UiButton {label:modelData.label;selected:!!(root.draft.armorTraining||{})[modelData.key];width:(parent.width-12*root.scaleUnit)/2;height:76*root.scaleUnit;onActivated:root.nested("armorTraining",modelData.key,!(root.draft.armorTraining||{})[modelData.key])}}
+        Grid {width:parent.width;columns:2;columnSpacing:12*root.scaleUnit;rowSpacing:(Style.Theme.name==="journal"?0:12)*root.scaleUnit
+            Repeater {model:[{key:"light",label:"LIGHT ARMOR"},{key:"medium",label:"MEDIUM ARMOR"},{key:"heavy",label:"HEAVY ARMOR"},{key:"shield",label:"SHIELDS"}];UiButton {label:modelData.label;selected:!!(root.draft.armorTraining||{})[modelData.key];width:(parent.width-12*root.scaleUnit)/2;height:(Style.Theme.name==="journal"?48:76)*root.scaleUnit;onActivated:root.nested("armorTraining",modelData.key,!(root.draft.armorTraining||{})[modelData.key])}}
         }
         DraftField {draftKey:"weapons";caption:"Weapon proficiencies";multiline:true}
         DraftField {draftKey:"tools";caption:"Tool proficiencies (enter your chosen tools)";multiline:true}
     }}
-    Component {id:stats;Column {width:parent.width;spacing:20*root.scaleUnit
+    Component {id:stats;Column {width:parent.width;spacing:(Style.Theme.name==="journal"?0:20)*root.scaleUnit
         Hint {text:"Enter your starting totals. At level 1, HP is your class hit die maximum + CON modifier. Initiative is usually DEX. Proficiency is +2 at levels 1–4, then increases every 4 levels. Spell attack is casting modifier + proficiency; save DC is 8 + that total."}
-        UiButton {objectName:"creationSuggestStats";label:"FILL SUGGESTED STATS";width:500*root.scaleUnit;height:76*root.scaleUnit;onActivated:root.suggestStats()}
+        UiButton {objectName:"creationSuggestStats";label:"FILL SUGGESTED STATS";width:500*root.scaleUnit;height:(Style.Theme.name==="journal"?48:76)*root.scaleUnit;onActivated:root.suggestStats()}
         Hint {text:"Suggested HP uses average gains after level 1. Suggested AC uses your unarmored formula; adjust for other features. Choose NONE for spellcasting if unused. Spell attack and DC follow your casting ability and proficiency. Equipment can change AC after creation."}
         Hint {text:"Proficiency +"+(root.draft.proficiencyOverride?Number(root.draft.bonus):2+Math.floor((Number(root.draft.level||1)-1)/4))+(root.draft.proficiencyOverride?" · OVERRIDE":" · automatic from total level")}
-        UiButton {label:(root.draft.proficiencyOverride?"✓ ":"□ ")+"Override proficiency for special rules";selected:root.draft.proficiencyOverride===true;width:parent.width;height:72*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.put("proficiencyOverride",!root.draft.proficiencyOverride)}
+        UiButton {label:(root.draft.proficiencyOverride?"✓ ":"□ ")+"Override proficiency for special rules";selected:root.draft.proficiencyOverride===true;width:parent.width;height:(Style.Theme.name==="journal"?48:72)*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.put("proficiencyOverride",!root.draft.proficiencyOverride)}
         DraftField {visible:root.draft.proficiencyOverride===true;draftKey:"bonus";caption:"Proficiency override (0–20)";width:parent.width}
         Grid {width:parent.width;columns:3;columnSpacing:14*root.scaleUnit;rowSpacing:18*root.scaleUnit
             Repeater {model:[{key:"maxHP",label:"Maximum HP"},{key:"armorClass",label:"Starting AC"},{key:"initiative",label:"Initiative"},{key:"speed",label:"Speed (ft)"}];DraftField {draftKey:modelData.key;caption:modelData.label;width:(parent.width-28*root.scaleUnit)/3}}
         }
         Style.RuledText {font.family:Style.Theme.headingFont;text:"SPELLCASTING ABILITY";font.pixelSize:29*root.scaleUnit;font.bold:true}
-        Grid {width:parent.width;columns:4;spacing:12*root.scaleUnit
-            Repeater {model:["AUTO","NONE","STR","DEX","CON","INT","WIS","CHA"];UiButton {label:modelData;selected:root.draft.spellcastingAbility===modelData;width:(parent.width-36*root.scaleUnit)/4;height:68*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.put("spellcastingAbility",modelData)}}
+        Grid {width:parent.width;columns:4;spacing:(Style.Theme.name==="journal"?0:12)*root.scaleUnit
+            Repeater {model:["AUTO","NONE","STR","DEX","CON","INT","WIS","CHA"];UiButton {label:modelData;selected:root.draft.spellcastingAbility===modelData;width:(parent.width-36*root.scaleUnit)/4;height:(Style.Theme.name==="journal"?48:68)*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.put("spellcastingAbility",modelData)}}
         }
         Hint {text:"AUTO uses the class's casting ability. Choose an ability for a subclass, feat or custom class. You can change this later in Spells → Edit."}
-        UiButton {label:(root.draft.spellAttackOverride?"✓ ":"□ ")+"Override final spell attack bonus";selected:root.draft.spellAttackOverride===true;width:parent.width;height:72*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.put("spellAttackOverride",!root.draft.spellAttackOverride)}
+        UiButton {label:(root.draft.spellAttackOverride?"✓ ":"□ ")+"Override final spell attack bonus";selected:root.draft.spellAttackOverride===true;width:parent.width;height:(Style.Theme.name==="journal"?48:72)*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.put("spellAttackOverride",!root.draft.spellAttackOverride)}
         DraftField {visible:root.draft.spellAttackOverride===true;draftKey:"spellAttackBonus";caption:"Final spell attack bonus";width:parent.width}
-        UiButton {label:(root.draft.spellDCOverride?"✓ ":"□ ")+"Override final spell save DC";selected:root.draft.spellDCOverride===true;width:parent.width;height:72*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.put("spellDCOverride",!root.draft.spellDCOverride)}
+        UiButton {label:(root.draft.spellDCOverride?"✓ ":"□ ")+"Override final spell save DC";selected:root.draft.spellDCOverride===true;width:parent.width;height:(Style.Theme.name==="journal"?48:72)*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.put("spellDCOverride",!root.draft.spellDCOverride)}
         DraftField {visible:root.draft.spellDCOverride===true;draftKey:"spellSaveDC";caption:"Final spell save DC";width:parent.width}
     }}
-    Component {id:features;Column {width:parent.width;spacing:20*root.scaleUnit
+    Component {id:features;Column {width:parent.width;spacing:(Style.Theme.name==="journal"?0:20)*root.scaleUnit
         Hint {text:root.guide.choices}
         Hint {text:"The basic level-1 feature names are entered below. Add your selected options, subclass features (if your level grants one), feats and species traits, one per line. Use CLASS RULES to review exact effects and requirements."}
         DraftField {draftKey:"features";caption:"Features, traits & selected choices (one per line)";multiline:true}
         DraftField {draftKey:"creationNotes";caption:"Other choices / reminders";multiline:true}
         Hint {text:"These feature entries are editable in Features & Traits after creation. Feature effects are tracked manually unless reDiceable already supports them."}
     }}
-    Component {id:equipment;Column {width:parent.width;spacing:20*root.scaleUnit
+    Component {id:equipment;Column {width:parent.width;spacing:(Style.Theme.name==="journal"?0:20)*root.scaleUnit
         Hint {text:"Choose class and background equipment separately. Each selection includes its listed gold. Switching packages replaces that choice. Added library items and manual gear are extra; gold-only choices do not buy equipment automatically."}
         PackageOptions {packageKind:"class"}
         Style.RuledText {font.family:Style.Theme.headingFont;text:"BACKGROUND EQUIPMENT";font.pixelSize:30*root.scaleUnit;font.bold:true}
         Hint {text:"SRD backgrounds below have equipment choices. Other backgrounds can use manual gear and money."}
-        Flow {width:parent.width;spacing:12*root.scaleUnit;Repeater {model:["Acolyte","Criminal","Sage","Soldier"];UiButton {label:modelData;selected:root.draft.background===modelData;width:270*root.scaleUnit;height:70*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:{root.put("background",modelData);root.put("backgroundPackage","");root.put("backgroundPackageChoice","")}}}}
+        Flow {width:parent.width;spacing:(Style.Theme.name==="journal"?0:12)*root.scaleUnit;Repeater {model:["Acolyte","Criminal","Sage","Soldier"];UiButton {label:modelData;selected:root.draft.background===modelData;width:270*root.scaleUnit;height:(Style.Theme.name==="journal"?48:70)*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:{root.put("background",modelData);root.put("backgroundPackage","");root.put("backgroundPackageChoice","")}}}}
         PackageOptions {packageKind:"background"}
-        UiButton {objectName:"creationEquipmentLibrary";label:"ADD EQUIPMENT FROM LIBRARY";width:parent.width;height:80*root.scaleUnit;onActivated:root.catalogRequested("item",false)}
+        UiButton {objectName:"creationEquipmentLibrary";label:"ADD EQUIPMENT FROM LIBRARY";width:parent.width;height:(Style.Theme.name==="journal"?48:80)*root.scaleUnit;onActivated:root.catalogRequested("item",false)}
         CatalogSelections {selectionKey:"catalogItems"}
         Hint {text:"Enter one item per line: Name | quantity | weight in lb each. Example: Dagger | 2 | 1. Quantity defaults to 1 and weight to 0 when omitted. Items start unequipped; use Inventory → Edit to load standard rules, set costs and equip them."}
         DraftField {draftKey:"gear";caption:"Extra manual gear (in addition to packages / library items)";multiline:true}
         DraftField {draftKey:"gold";caption:"Extra GP (not package gold; whole number)"}
-        UiButton {label:"EQUIPMENT RULES";width:440*root.scaleUnit;height:76*root.scaleUnit;onActivated:root.ruleRequested(88,"Equipment")}
+        UiButton {label:"EQUIPMENT RULES";width:440*root.scaleUnit;height:(Style.Theme.name==="journal"?48:76)*root.scaleUnit;onActivated:root.ruleRequested(88,"Equipment")}
     }}
-    Component {id:magic;Column {width:parent.width;spacing:20*root.scaleUnit
+    Component {id:magic;Column {width:parent.width;spacing:(Style.Theme.name==="journal"?0:20)*root.scaleUnit
         readonly property bool magicLast:spellWizard.atEnd
         function advanceMagic(){if(spellWizard.atEnd){spellWizard.markReviewed();return false}spellWizard.nextStep();return true}
         function backMagic(){if(spellWizard.stepIndex<=0)return false;spellWizard.previousStep();return true}
         SpellSetupWizard {id:spellWizard;creator:root;game:root.game;scaleUnit:root.scaleUnit;width:parent.width;onRefreshRequested:{pages.contentY=0;root.refreshRequested()} onPickRequested:function(bucket,cls,minLevel,maxLevel,prompt){root.guidedSpellsRequested(bucket,cls,minLevel,maxLevel,prompt)};onRuleRequested:function(page,heading){root.ruleRequested(page,heading)}}
-        UiButton {objectName:"advancedSpellSetupToggle";label:root.draft.showAdvancedMagic?"HIDE MANUAL SPELLS & COUNTERS":"MANUAL SPELLS & COUNTERS";width:parent.width;height:72*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.put("showAdvancedMagic",!root.draft.showAdvancedMagic)}
-        Column {visible:!!root.draft.showAdvancedMagic;width:parent.width;spacing:20*root.scaleUnit
+        UiButton {objectName:"advancedSpellSetupToggle";label:root.draft.showAdvancedMagic?"HIDE MANUAL SPELLS & COUNTERS":"MANUAL SPELLS & COUNTERS";width:parent.width;height:(Style.Theme.name==="journal"?48:72)*root.scaleUnit;fontSize:25*root.scaleUnit;onActivated:root.put("showAdvancedMagic",!root.draft.showAdvancedMagic)}
+        Column {visible:!!root.draft.showAdvancedMagic;width:parent.width;spacing:(Style.Theme.name==="journal"?0:20)*root.scaleUnit
         Row {spacing:16*root.scaleUnit
-            UiButton {objectName:"creationSpellGuide";label:"FULL CLASS GUIDE";width:350*root.scaleUnit;height:80*root.scaleUnit;onActivated:root.catalogRequested("spell",true)}
-            UiButton {objectName:"creationSpellLibrary";label:"OPEN SPELL LIBRARY";width:720*root.scaleUnit;height:80*root.scaleUnit;onActivated:root.catalogRequested("spell",false)}
+            UiButton {objectName:"creationSpellGuide";label:"FULL CLASS GUIDE";width:350*root.scaleUnit;height:(Style.Theme.name==="journal"?48:80)*root.scaleUnit;onActivated:root.catalogRequested("spell",true)}
+            UiButton {objectName:"creationSpellLibrary";label:"OPEN SPELL LIBRARY";width:720*root.scaleUnit;height:(Style.Theme.name==="journal"?48:80)*root.scaleUnit;onActivated:root.catalogRequested("spell",false)}
         }
         CatalogSelections {selectionKey:"catalogSpells"}
         DraftField {draftKey:"spells";caption:"Spells — one per line: Name | level (0 = cantrip)";multiline:true}

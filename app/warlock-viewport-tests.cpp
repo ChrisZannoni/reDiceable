@@ -1,4 +1,6 @@
 #include "UiTestWait.h"
+#include <QDir>
+#include <functional>
 #include <QGuiApplication>
 #include <QQmlEngine>
 #include <QQmlComponent>
@@ -33,5 +35,14 @@ int main(int argc,char**argv){
   CHECK(qAbs(clip->height()-view->property("availableHeight").toDouble())<1);QVariant valid;CHECK(QMetaObject::invokeMethod(view,"validatePages",Q_RETURN_ARG(QVariant,valid)));CHECK(valid.toBool());
   auto sheets=view->property("sheets").value<QJSValue>().toVariant();CHECK(QMetaObject::invokeMethod(view,"turnPage",Q_ARG(QVariant,1)));QTest::qWait(200);CHECK(QMetaObject::invokeMethod(view,"turnPage",Q_ARG(QVariant,-1)));QTest::qWait(200);CHECK(sheets==view->property("sheets").value<QJSValue>().toVariant());
  }
- window.grabWindow().save("/home/root/apps/diceleaf/warlock-viewport-return.png");CHECK(!warnings);delete root;qInfo()<<"PASS: legacy Warlock with four features and fourteen spells, actual ellipsis/Back taps, full-height native clip through Settings/About, no intermediate forced renders, one clearing refresh and stable page-turn bounds";return 0;
+ window.grabWindow().save("/home/root/apps/diceleaf/warlock-viewport-return.png");
+ if(qEnvironmentVariable("REDICEABLE_UI_THEME")=="journal"){
+  auto folder=qEnvironmentVariable("REDICEABLE_SPELL_CAPTURE_DIR");if(!folder.isEmpty())CHECK(QDir().mkpath(folder));
+  for(int sheet=0;sheet<view->property("pageCount").toInt();sheet++){
+   QTest::qWait(120);window.grabWindow();std::function<bool(QQuickItem*)> inkVisible=[&](QQuickItem*item){if(!item->isVisible())return true;if(item->property("journalTranslation").isValid()&&!item->property("text").toString().isEmpty()){
+    double layoutTop=item->mapToItem(clip,{0,0}).y()-item->property("journalTranslation").toDouble();auto ink=item->property("journalInkBounds").toRectF();double glyphTop=item->mapToItem(clip,{0,item->property("baselineOffset").toDouble()+ink.y()}).y();if(layoutTop>=-1&&layoutTop<view->property("pageSpan").toDouble()&&glyphTop<-.8){qWarning()<<"Clipped page-start text"<<item->property("text")<<layoutTop<<glyphTop;return false;}}
+    for(auto child:item->childItems())if(!inkVisible(child))return false;return true;};CHECK(inkVisible(clip));if(!folder.isEmpty())CHECK(window.grabWindow().save(folder+"/spells-"+QString::number(sheet+1)+".png"));CHECK(QMetaObject::invokeMethod(view,"turnPage",Q_ARG(QVariant,1)));
+  }
+ }
+ CHECK(!warnings);delete root;qInfo()<<"PASS: legacy Warlock with four features and fourteen spells, actual ellipsis/Back taps, full-height native clip through Settings/About, no intermediate forced renders, one clearing refresh and stable page-turn bounds";return 0;
 }

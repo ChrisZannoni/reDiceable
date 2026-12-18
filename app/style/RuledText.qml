@@ -2,6 +2,16 @@ import QtQuick
 import "JournalLayout.js" as JournalLayout
 Text {
     id:root
+    FontMetrics {id:inkMetrics;font:root.font}
+    readonly property rect journalInkBounds:inkMetrics.height>0?inkMetrics.tightBoundingRect(text):Qt.rect(0,0,0,0)
+    // Elided Text can derive implicitHeight from its assigned height. Measure
+    // wrapping separately so live style changes cannot feed height back into itself.
+    readonly property real journalMeasuredHeight:journalMeasurement.implicitHeight
+    property Text journalMeasurement:Text {
+        visible:false;text:Theme.name==="journal"?root.text:"";font:root.font;width:root.width
+        wrapMode:root.wrapMode;maximumLineCount:root.maximumLineCount;elide:Text.ElideNone
+        textFormat:root.textFormat;lineHeightMode:root.lineHeightMode;lineHeight:root.lineHeight
+    }
     property bool journalSnap:true
     readonly property var journalPaper:Theme.name==="journal"?JournalLayout.paperFor(root):null
     readonly property bool ruled:Theme.name==="journal"&&journalSnap&&journalPaper!==null&&visible&&text!=="✓"

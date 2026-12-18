@@ -1,6 +1,6 @@
 # App styles
 
-In reDiceable 2.4.1, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
+In reDiceable 2.4.2, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
 
 | Style | Appearance |
 |---|---|
@@ -42,3 +42,7 @@ Journal also uses darker drawn dividers between cards and inline sections. Sheet
 Journal 2.4.1 uses open-ended drawn frames, a curved active-tab underline, transparent nested lists and draft/checklist cards, and one torn outer page edge. Unavailable titles and descriptions share one scribble. Level Up completion checkboxes sit below their instructions. Catalog Previous/Next reuses seven result rows in every style; on reMarkable 2 the tap handler measured about 1 ms and the rendered frame about 100 ms.
 
 Additional v2.4.1 tablet captures: [transparent catalog and whole-page rules](themes/journal-catalog.png), [Level Up checklist and drawn checkboxes](themes/journal-level-up.png).
+
+Journal 2.4.2 keeps creation fields transparent and places class and skill choices on consecutive rules. Pagination labels center inside their controls, while refresh-setting labels, values and radio circles share a ruled baseline. Sheet saving throws use drawn ovals with an extra row of space. The outside page edge shows layered sheets and worn, folded corners.
+
+Updated reMarkable 2 captures: [Creation](themes/journal-creation.png), [compact skill choices](themes/journal-creation-skills.png), [Settings alignment and layered corners](themes/journal-settings.png), [Library import notes on one page](themes/journal-library.png), and [Spells page 2](themes/journal-spells-page-2.png).

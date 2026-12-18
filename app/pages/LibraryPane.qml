@@ -44,12 +44,13 @@ Column {
             }
             Style.RuledText {font.family:Style.Theme.headingFont;text:lib.appliedQuery.length?"MATCHING HEADINGS (maximum 35)":"TYPE A HEADING TO SEARCH";font.pixelSize:27*scaleUnit;font.bold:true}
             Rectangle {
-                width: parent.width; height:(Style.Theme.name==="journal"?912:920)*scaleUnit; color:Style.Theme.name==="journal"?"transparent":Style.Theme.tileFor("#eeeeea"); border.width:Style.Theme.lineWidth(2)
+                width: parent.width; height:(Style.Theme.name==="journal"?720:920)*scaleUnit; color:Style.Theme.name==="journal"?"transparent":Style.Theme.tileFor("#eeeeea"); border.width:Style.Theme.lineWidth(2)
                 PagedView {
                     id: libraryList;objectName:"libraryResultsViewport"
                     onPageTurned: app.requestFullRefresh()
                     anchors.fill: parent; anchors.margins:Style.Theme.name==="journal"?0:6*scaleUnit
                     clip: true
+                    showControls:contentHeight>height
                     contentWidth: width
                     contentHeight: headingRows.implicitHeight
                     property var results: game.searchLibrary(lib.appliedQuery,lib.category)
@@ -81,7 +82,9 @@ Column {
                     }
             Style.RuledText {font.family:Style.Theme.bodyFont;visible:lib.selectedPage===0;text:"Choose a heading above to view its original PDF page. Search results never display the jumbled two-column extracted text.";font.pixelSize:24*scaleUnit;width:parent.width;wrapMode:Text.WordWrap}
 
-            UiButton {label:"IMPORT OFFLINE SRD JSON";width:575*scaleUnit;height:82*scaleUnit;dark:true;onActivated:game.importLibrary()}
+            Column {objectName:"libraryImportSection";property bool paginationBlock:true;width:parent.width;spacing:(Style.Theme.name==="journal"?0:14)*scaleUnit
+            UiButton {label:"IMPORT OFFLINE SRD JSON";width:575*scaleUnit;height:(Style.Theme.name==="journal"?48:82)*scaleUnit;dark:true;onActivated:game.importLibrary()}
             Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:20*scaleUnit;text:"The corrected heading-only SRD index is built in. Original pages are bundled as PNG images in rules-pages/. Older page-text indexes are ignored."}
             Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:20*scaleUnit;text:"This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."}
+            }
         }

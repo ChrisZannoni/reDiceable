@@ -39,7 +39,8 @@ Column {
                         onActivated:{if(modelData.label==="INIT"){initiativeFeedback.restart();game.rollInitiative()}else if(modelData.label==="HIT POINTS")app.overlays.hpPopup.open()}
                         MouseArea {anchors.fill:parent;enabled:modelData.label==="INIT"||modelData.label==="HIT POINTS";onPressed:if(modelData.label==="INIT")initiativeFeedback.restart();onClicked:statCard.activated()}
                         Column {
-                            anchors.centerIn: parent
+                            anchors.horizontalCenter:parent.horizontalCenter
+                            y:Style.Theme.name==="journal"?0:(parent.height-height)/2
                             spacing:(Style.Theme.name==="journal"?0:9)*scaleUnit
                             Style.RuledText {font.family:Style.Theme.headingFont; anchors.horizontalCenter: parent.horizontalCenter; text: modelData.label==="INIT"?"INIT · TAP TO ROLL":modelData.label==="HIT POINTS"?"HIT POINTS · EDIT":modelData.label; font.pixelSize: 20 * scaleUnit; font.bold: true; color:statCard.rolling?"white":"#555" }
                             Style.RuledText {font.family:Style.Theme.headingFont; anchors.horizontalCenter: parent.horizontalCenter; text:statCard.rolling?"ROLLING…":modelData.value; font.pixelSize:(statCard.rolling?32:41)*scaleUnit; font.bold:true;color:statCard.rolling?"white":"#171717" }
@@ -84,7 +85,7 @@ Column {
                         readonly property bool rolling:abilityFeedback.running
                         Timer {id:abilityFeedback;interval:240}
                         width: (parent.width - 70 * scaleUnit) / 6
-                        height:(Style.Theme.name==="journal"?144:150)*scaleUnit
+                        height:(Style.Theme.name==="journal"?192:150)*scaleUnit
                         color:(Style.Theme.name==="medieval"||Style.Theme.name==="journal"||Style.Theme.name==="sheet")?"transparent":rolling?"#171717":"white"
                         border.color: "#222"
                         border.width:(Style.Theme.name==="medieval"||Style.Theme.name==="journal"||Style.Theme.name==="sheet"||Style.Theme.name==="minimal")?0:Style.Theme.lineWidth(2)
@@ -97,7 +98,7 @@ Column {
                             Style.RuledText {font.family:Style.Theme.headingFont; anchors.horizontalCenter: parent.horizontalCenter; text: modelData.name; font.pixelSize:27*scaleUnit;font.bold:true;color:abilityCard.rolling?"white":"#171717" }
                             Style.RuledText {font.family:Style.Theme.bodyFont; anchors.horizontalCenter: parent.horizontalCenter; text:abilityCard.rolling?"ROLLING…":(Style.Theme.name==="sheet"?app.signed(modelData.modifier):modelData.score+"    "+app.signed(modelData.modifier));font.pixelSize:(abilityCard.rolling?27:40)*scaleUnit;color:abilityCard.rolling?"white":"#171717" }
                             UiButton {
-                                objectName:"abilitySaveButton";journalShape:"word";property int abilityIndex:index
+                                objectName:"abilitySaveButton";journalShape:"oval";property int abilityIndex:index
                                 anchors.horizontalCenter:parent.horizontalCenter
                                 anchors.horizontalCenterOffset:Style.Theme.name==="sheet"?26*scaleUnit:0
                                 width:Style.Theme.name==="sheet"?Math.min(116*scaleUnit,abilityCard.width-80*scaleUnit):Math.min(176*scaleUnit,abilityCard.width-16*scaleUnit);height:(Style.Theme.name==="journal"?48:34)*scaleUnit;fontSize:19*scaleUnit

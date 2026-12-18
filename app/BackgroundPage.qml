@@ -22,7 +22,7 @@ Column {
                 Style.RuledText {font.family:Style.Theme.headingFont;text:root.info.background||root.character.background||"Not specified";width:parent.width-196*root.scaleUnit;height:(Style.Theme.name==="journal"?48:60)*root.scaleUnit;font.pixelSize:34*root.scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
                 UiButton {objectName:"editBackground";label:"EDIT";width:180*root.scaleUnit;height:(Style.Theme.name==="journal"?48:60)*root.scaleUnit;fontSize:24*root.scaleUnit;onActivated:root.editRequested("background","Background",root.backgroundFields(),-1)}
             }
-            Style.RuledText {font.family:Style.Theme.bodyFont;text:root.info.abilityScoreNotes||"No background notes entered.";width:parent.width;height:Style.Theme.name==="journal"?Math.max(1,Math.ceil(implicitHeight/(48*root.scaleUnit)))*48*root.scaleUnit:68*root.scaleUnit;font.pixelSize:25*root.scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}
+            Style.RuledText {font.family:Style.Theme.bodyFont;text:root.info.abilityScoreNotes||"No background notes entered.";width:parent.width;height:Style.Theme.name==="journal"?Math.max(1,Math.ceil(journalMeasuredHeight/(48*root.scaleUnit)))*48*root.scaleUnit:68*root.scaleUnit;font.pixelSize:25*root.scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}
         }
     }
     Row {width:parent.width;spacing:12*root.scaleUnit
@@ -35,7 +35,7 @@ Column {
                 color:Style.Theme.tileFor("#ECECE7");radius:Style.Theme.radius(6)*root.scaleUnit
                 Column {id:characteristicBody;anchors.fill:parent;anchors.margins:10*root.scaleUnit;spacing:(Style.Theme.name==="journal"?0:6)*root.scaleUnit
                     Style.RuledText {font.family:Style.Theme.headingFont;text:modelData.label.toUpperCase();font.pixelSize:21*root.scaleUnit;font.bold:true;color:"#555"}
-                    Style.RuledText {font.family:Style.Theme.bodyFont;text:modelData.value||"Not specified";width:parent.width;height:Style.Theme.name==="journal"?Math.max(1,Math.ceil(implicitHeight/(48*root.scaleUnit)))*48*root.scaleUnit:64*root.scaleUnit;font.pixelSize:27*root.scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}
+                    Style.RuledText {font.family:Style.Theme.bodyFont;text:modelData.value||"Not specified";width:parent.width;height:Style.Theme.name==="journal"?Math.max(1,Math.ceil(journalMeasuredHeight/(48*root.scaleUnit)))*48*root.scaleUnit:64*root.scaleUnit;font.pixelSize:27*root.scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}
                 }
             }
         }
@@ -48,7 +48,7 @@ Column {
                 color:Style.Theme.card;border.color:"#555";border.width:Style.Theme.lineWidth(1);radius:Style.Theme.radius(6)*root.scaleUnit
                 Column {id:personalityBody;anchors.fill:parent;anchors.margins:12*root.scaleUnit;spacing:(Style.Theme.name==="journal"?0:8)*root.scaleUnit
                     Style.RuledText {font.family:Style.Theme.headingFont;text:modelData.name;font.pixelSize:26*root.scaleUnit;font.bold:true}
-                    Style.RuledText {font.family:Style.Theme.bodyFont;text:root.info[modelData.key]||"Not specified";width:parent.width;height:Style.Theme.name==="journal"?Math.max(1,Math.ceil(implicitHeight/(48*root.scaleUnit)))*48*root.scaleUnit:56*root.scaleUnit;font.pixelSize:24*root.scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}
+                    Style.RuledText {font.family:Style.Theme.bodyFont;text:root.info[modelData.key]||"Not specified";width:parent.width;height:Style.Theme.name==="journal"?Math.max(1,Math.ceil(journalMeasuredHeight/(48*root.scaleUnit)))*48*root.scaleUnit:56*root.scaleUnit;font.pixelSize:24*root.scaleUnit;wrapMode:Text.WordWrap;maximumLineCount:2;elide:Text.ElideRight}
                     Row {spacing:12*root.scaleUnit
                         UiButton {label:"VIEW";width:150*root.scaleUnit;height:(Style.Theme.name==="journal"?48:56)*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.detailsRequested(modelData.name,root.info[modelData.key]||"","","background",[root.field(modelData.key,modelData.name,true)],-1)}
                         UiButton {label:"EDIT";width:150*root.scaleUnit;height:(Style.Theme.name==="journal"?48:56)*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.editRequested("background",modelData.name,[root.field(modelData.key,modelData.name,true)],-1)}

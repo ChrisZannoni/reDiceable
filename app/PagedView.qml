@@ -42,6 +42,16 @@ Rectangle {
     readonly property real maxX: Math.max(0, contentWidth - viewport.width)
     readonly property int pageCount: sheets.length
     readonly property int pageNumber: sheetIndex + 1
+    function blockInkTop(item, top) {
+        if(!item.visible)return top
+        if(item instanceof Text && typeof item.journalTranslation==="number")
+            return Math.min(top,item.mapToItem(pageContent,0,item.baselineOffset+item.journalInkBounds.y).y)
+        // A nested viewport clips its own contents; its offscreen rows do not
+        // belong to the enclosing card's bounds.
+        if(item.clip)return top
+        for(var i=0;i<item.children.length;i++)top=blockInkTop(item.children[i],top)
+        return top
+    }
     function collectBlocks(item, blocks) {
         if (!item.visible || item.height <= 0) return
         var kind = String(item)
@@ -51,11 +61,14 @@ Rectangle {
         if (((container&&!keepTogether) || item.height > availableHeight) && item.children.length) {
             for (var i=0; i<item.children.length; ++i) collectBlocks(item.children[i], blocks)
         } else {
-            var pos = item.mapToItem(pageContent, 0, 0)
+            var pos = item.mapToItem(pageContent, 0, 0),inkTop=pos.y
             // Ruled text shifts its ink to a baseline inside its layout row.
             // Paginate the reserved row, not the transformed text bounds.
-            if(item instanceof Text && typeof item.journalTranslation==="number")pos.y-=item.journalTranslation
-            blocks.push({top:pos.y, bottom:pos.y+item.height, heading:item instanceof Text})
+            if(item instanceof Text && typeof item.journalTranslation==="number") {
+                inkTop=pos.y+item.baselineOffset+item.journalInkBounds.y
+                pos.y-=item.journalTranslation
+            }
+            blocks.push({top:pos.y, bottom:pos.y+item.height, heading:item instanceof Text,inkTop:blockInkTop(item,Math.min(pos.y,inkTop))})
         }
     }
     function rebuildPages() {
@@ -65,8 +78,8 @@ Rectangle {
         blocks.sort(function(a,b){return a.top-b.top})
         for (var i=0;i<blocks.length;++i) {
             var b=blocks[i], last=rows.length ? rows[rows.length-1] : null
-            if (last && Math.abs(last.top-b.top)<2) last.bottom=Math.max(last.bottom,b.bottom)
-            else rows.push({top:b.top,bottom:b.bottom,heading:b.heading})
+            if (last && Math.abs(last.top-b.top)<2) {last.bottom=Math.max(last.bottom,b.bottom);last.inkTop=Math.min(last.inkTop,b.inkTop)}
+            else rows.push({top:b.top,bottom:b.bottom,heading:b.heading,inkTop:b.inkTop})
         }
         var start=0, end=0
         for (i=0;i<rows.length;++i) {
@@ -74,7 +87,7 @@ Rectangle {
             if (row.heading && i+1<rows.length && rows[i+1].bottom-row.top<=availableHeight) needed=rows[i+1].bottom
             if (needed-start>availableHeight && row.top>start+1) {
                 result.push({start:start,end:Math.max(start+1,end)})
-                start=row.top
+                start=row.inkTop
             }
             // Oversized images/text remain accessible in fixed sections.
             while(row.bottom-start>availableHeight) {
@@ -84,9 +97,8 @@ Rectangle {
             end=Math.max(start,row.bottom)
         }
         if (!rows.length) {
-            for (start=0;start<Math.max(1,contentHeight-availableHeight);start+=pageStep)
-                result.push({start:start,end:start+availableHeight})
-            result.push({start:Math.max(0,contentHeight-availableHeight),end:contentHeight})
+            for (start=0;start<Math.max(1,contentHeight);start+=pageStep)
+                result.push({start:start,end:Math.max(start+1,Math.min(contentHeight,start+availableHeight))})
         } else result.push({start:start,end:Math.max(start+1,end)})
         sheets=result
         sheetIndex=Math.min(sheetIndex,result.length-1)
@@ -194,6 +206,7 @@ Rectangle {
             anchors.rightMargin:Style.Theme.name==="journal"?24:4
             spacing: 6
             UiButton {
+                journalAlignToRules:false
                 label: "PREV"
                 width: (parent.width - (root.maxX > 0 ? 24 : 12)) / (root.maxX > 0 ? 5 : 3)
                 height: parent.height
@@ -202,6 +215,7 @@ Rectangle {
                 onActivated: root.turnPage(-1)
             }
             UiButton {
+                journalAlignToRules:false
                 visible: root.maxX > 0
                 label: "LEFT"
                 width: (parent.width - 24) / 5
@@ -219,6 +233,7 @@ Rectangle {
                 verticalAlignment: Text.AlignVCenter
             }
             UiButton {
+                journalAlignToRules:false
                 visible: root.maxX > 0
                 label: "RIGHT"
                 width: (parent.width - 24) / 5
@@ -228,6 +243,7 @@ Rectangle {
                 onActivated: root.turnColumn(1)
             }
             UiButton {
+                journalAlignToRules:false
                 label: "NEXT"
                 width: (parent.width - (root.maxX > 0 ? 24 : 12)) / (root.maxX > 0 ? 5 : 3)
                 height: parent.height

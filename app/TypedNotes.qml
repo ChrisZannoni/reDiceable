@@ -48,9 +48,9 @@ Item {
                 Style.RuledText {font.family:Style.Theme.bodyFont;text:"Show this on the main nav";font.pixelSize:25*root.scaleUnit;color:navToggle.inverted?"white":"#171717"}
             }
         }
-            UiButton {objectName:"previousTypedPage";label:"PREV";enabled:root.pageIndex>0;width:100*root.scaleUnit;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.turnPage(-1)}
+            UiButton {journalAlignToRules:false;objectName:"previousTypedPage";label:"PREV";enabled:root.pageIndex>0;width:100*root.scaleUnit;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.turnPage(-1)}
             Style.RuledText {font.family:Style.Theme.headingFont;objectName:"typedPageNumber";text:(root.pageIndex+1)+" / "+root.pages.length;width:92*root.scaleUnit;height:48*root.scaleUnit;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignHCenter;font.pixelSize:25*root.scaleUnit;font.bold:true}
-            UiButton {objectName:"nextTypedPage";label:"NEXT";enabled:root.pageIndex+1<root.pages.length;width:100*root.scaleUnit;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.turnPage(1)}
+            UiButton {journalAlignToRules:false;objectName:"nextTypedPage";label:"NEXT";enabled:root.pageIndex+1<root.pages.length;width:100*root.scaleUnit;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.turnPage(1)}
             UiButton {objectName:"addTypedPage";label:"+ PAGE";width:120*root.scaleUnit;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.addPage()}
         }
         Row {width:parent.width;spacing:10*root.scaleUnit
@@ -88,9 +88,9 @@ Item {
                 TextEdit {font.family:Style.Theme.bodyFont;id:bodyInput;textFormat:TextEdit.PlainText;renderType:TextEdit.NativeRendering;objectName:"typedPageBody";width:viewport.width;wrapMode:TextEdit.Wrap;selectByMouse:true;color:"#171717";font.pixelSize:31*root.scaleUnit;cursorDelegate:Rectangle {width:2*root.scaleUnit;height:bodyInput.cursorRectangle.height;color:"#171717"}onTextChanged:root.editChanged();onCursorRectangleChanged:Qt.callLater(root.ensureCursorVisible);onActiveFocusChanged:if(!activeFocus&&!root.loading)root.saveDraft()}
             }
             Row {visible:editorPages.needsControls;anchors.bottom:parent.bottom;width:parent.width;spacing:12*root.scaleUnit
-                UiButton {label:"PREV TEXT";width:(parent.width-180*root.scaleUnit)/2;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;enabled:editorPages.pageNumber>1;onActivated:editorPages.turnPage(-1)}
+                UiButton {journalAlignToRules:false;label:"PREV TEXT";width:(parent.width-180*root.scaleUnit)/2;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;enabled:editorPages.pageNumber>1;onActivated:editorPages.turnPage(-1)}
                 Style.RuledText {font.family:Style.Theme.bodyFont;text:editorPages.pageNumber+" / "+editorPages.pageCount;width:156*root.scaleUnit;height:48*root.scaleUnit;font.pixelSize:25*root.scaleUnit;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
-                UiButton {label:"NEXT TEXT";width:(parent.width-180*root.scaleUnit)/2;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;enabled:editorPages.pageNumber<editorPages.pageCount;onActivated:editorPages.turnPage(1)}
+                UiButton {journalAlignToRules:false;label:"NEXT TEXT";width:(parent.width-180*root.scaleUnit)/2;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;enabled:editorPages.pageNumber<editorPages.pageCount;onActivated:editorPages.turnPage(1)}
             }
         }
     }

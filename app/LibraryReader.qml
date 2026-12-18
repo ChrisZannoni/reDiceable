@@ -34,9 +34,9 @@ Rectangle {
         anchors.right:parent.right;anchors.rightMargin:8*reader.scaleUnit
         y:8*reader.scaleUnit;width:116*reader.scaleUnit;spacing:12*reader.scaleUnit
         UiButton {objectName:"readerBack";label:"BACK";width:parent.width;height:78*reader.scaleUnit;fontSize:23*reader.scaleUnit;onActivated:{reader.visible=false;reader.refreshRequested()}}
-        UiButton {objectName:"readerPrevious";label:"▲ PREV";width:parent.width;height:78*reader.scaleUnit;fontSize:21*reader.scaleUnit;enabled:reader.documentPage>1 || (reader.columnMode&&!columnView.atStart);onActivated:reader.previous()}
+        UiButton {journalAlignToRules:false;objectName:"readerPrevious";label:"▲ PREV";width:parent.width;height:78*reader.scaleUnit;fontSize:21*reader.scaleUnit;enabled:reader.documentPage>1 || (reader.columnMode&&!columnView.atStart);onActivated:reader.previous()}
         Style.RuledText {font.family:Style.Theme.bodyFont;text:reader.documentPage+" / 364"+(reader.columnMode?"\n"+columnView.position:"");width:parent.width;height:(reader.columnMode?76:40)*reader.scaleUnit;font.pixelSize:20*reader.scaleUnit;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignHCenter}
-        UiButton {objectName:"readerNext";label:"NEXT ▼";width:parent.width;height:78*reader.scaleUnit;fontSize:21*reader.scaleUnit;enabled:reader.documentPage<364 || (reader.columnMode&&!columnView.atEnd);onActivated:reader.next()}
+        UiButton {journalAlignToRules:false;objectName:"readerNext";label:"NEXT ▼";width:parent.width;height:78*reader.scaleUnit;fontSize:21*reader.scaleUnit;enabled:reader.documentPage<364 || (reader.columnMode&&!columnView.atEnd);onActivated:reader.next()}
         UiButton {objectName:"readerRead";label:reader.columnMode?"PAGE":"READ";selected:reader.columnMode;width:parent.width;height:78*reader.scaleUnit;fontSize:23*reader.scaleUnit;onActivated:reader.toggleReading()}
         UiButton {enabled:!reader.columnMode;label:"+";width:parent.width;height:78*reader.scaleUnit;fontSize:34*reader.scaleUnit;onActivated:{reader.zoom=Math.min(3,reader.zoom+.25);reader.refreshRequested()}}
         UiButton {enabled:!reader.columnMode;label:"−";width:parent.width;height:78*reader.scaleUnit;fontSize:34*reader.scaleUnit;onActivated:{reader.zoom=Math.max(1,reader.zoom-.25);reader.refreshRequested()}}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.2 / Paper Pro beta 29
+
+- Make Journal creation fields transparent over one ruled-paper surface and compact class, skills and training choices onto consecutive lines.
+- Center pagination controls independently of paper baselines and include shifted text ink when choosing page starts. Keep Library import guidance together and reduce the result viewport to make room.
+- Align refresh-setting radios, interval fields and actions; frame coin and saving-throw dialogs; add drawn Sheet save ovals with another ruled row of space.
+- Match selected menu underlines to main navigation and replace sawtooth paper edging with layered sheets, irregular worn contours, folded corners and small edge splits. Settle nested row layouts before measuring a destination page.
+
 ## 2.4.1 / Paper Pro beta 28
 
 - Reuse seven catalog result controls while paging and cache owned spell names instead of repeatedly converting the character for every result. Add paging feedback and regression checks across all six styles.
