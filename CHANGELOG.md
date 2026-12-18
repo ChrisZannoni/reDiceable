@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2 / Paper Pro beta 20
+
+- Give Medieval a richer fantasy-sheet frame: curved corner cutouts, double contours, faceted sides and corner flourishes on buttons and Sheet cards. Use a shield outline for Armor.
+- Preserve the compact layout, text sizes, full tap targets and other theme styles.
+
 ## 2.0.1 / Paper Pro beta 19
 
 - Give buttons complete themed outlines: chamfered double frames for Medieval, beveled rune-style corners for Arcane, stitched inset frames for Adventurer's Journal, and fine square outlines for Minimal. Keep Classic unchanged.

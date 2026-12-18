@@ -28,10 +28,11 @@ Column {
                         Timer {id:initiativeFeedback;interval:240}
                         width: (parent.width - 36 * scaleUnit) / 4
                         height: 125 * scaleUnit
-                        color:rolling?"#171717":"white"
-                        border.width:Style.Theme.lineWidth(2)
+                        color:Style.Theme.name==="medieval"?"transparent":rolling?"#171717":"white"
+                        border.width:Style.Theme.name==="medieval"?0:Style.Theme.lineWidth(2)
                         border.color: "#1B1B1B"
                         radius:Style.Theme.radius(10)
+                        Style.ButtonFrame {visible:Style.Theme.name==="medieval";x:modelData.label==="ARMOR"?(parent.width-parent.height)/2:0;width:modelData.label==="ARMOR"?parent.height:parent.width;height:parent.height;frameKind:modelData.label==="ARMOR"?"shield":"panel";fillColor:statCard.rolling?"#171717":"white";detailColor:statCard.rolling?"white":"#171717"}
                         signal activated()
                         objectName:modelData.label==="INIT"?"initiativeButton":modelData.label==="HIT POINTS"?"sheetHpButton":"sheetStat"
                         onActivated:{if(modelData.label==="INIT"){initiativeFeedback.restart();game.rollInitiative()}else if(modelData.label==="HIT POINTS")app.overlays.hpPopup.open()}
@@ -82,10 +83,11 @@ Column {
                         Timer {id:abilityFeedback;interval:240}
                         width: (parent.width - 70 * scaleUnit) / 6
                         height: 150 * scaleUnit
-                        color:rolling?"#171717":"white"
+                        color:Style.Theme.name==="medieval"?"transparent":rolling?"#171717":"white"
                         border.color: "#222"
-                        border.width:Style.Theme.lineWidth(2)
+                        border.width:Style.Theme.name==="medieval"?0:Style.Theme.lineWidth(2)
                         radius:Style.Theme.radius(10)
+                        Style.ButtonFrame {anchors.fill:parent;visible:Style.Theme.name==="medieval";frameKind:"ability";fillColor:abilityCard.rolling?"#171717":"white";detailColor:abilityCard.rolling?"white":"#171717"}
                         Column {
                             z:2
                             anchors.centerIn: parent

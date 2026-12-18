@@ -1,11 +1,11 @@
 # App styles
 
-In reDiceable 2.0.1, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
+In reDiceable 2.0.2, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
 
 | Style | Appearance |
 |---|---|
 | Classic | Original rounded panels and familiar sans-serif text. |
-| Medieval | Serif headings, chamfered double-frame buttons and heavier panels. |
+| Medieval | Serif headings, ornate double-contour frames, curved corner cutouts, corner flourishes and a shield-shaped Armor card. |
 | Minimal | White paper, square corners and thin frames. |
 | Arcane | Monospaced headings, beveled button outlines with corner marks and angular panels. |
 | Adventurer's Journal | Serif headings, fine panel frames and stitched inset button outlines. |
@@ -28,4 +28,4 @@ Fictional demonstration character captured by the compiled application's automat
 
 The automated theme tests cover all five live selections, restart/character persistence, unchanged text/control sizes, distinct rendered output, unchanged character data, and whole-block pagination on main and standalone pages. The ARM64 regression suite also covers the Settings/About return paths, refresh policies, retained background-loaded panes, drafts, spell setup, typed notes, rolls, rests and item bonuses. Paper Pro remains an emulator-tested beta.
 
-The 2.0.1 outline checks also verify rendered borders, selected/disabled fills and unchanged corner tap targets on physical reMarkable 2 hardware and ARM64 emulation.
+The 2.0.2 outline checks also verify rendered borders, selected/disabled fills and unchanged corner tap targets on physical reMarkable 2 hardware and ARM64 emulation.
