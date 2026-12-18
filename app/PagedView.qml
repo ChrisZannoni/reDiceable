@@ -178,6 +178,7 @@ Rectangle {
         height: root.controlHeight
         color: "white"
         border.color: "#222"
+        border.width:Style.Theme.name==="minimal"?0:1
         Row {
             anchors.fill: parent
             anchors.margins: 4

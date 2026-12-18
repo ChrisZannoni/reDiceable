@@ -522,7 +522,7 @@ Rectangle {
             x:12*scaleUnit;y:12*scaleUnit
             width:parent.width/2-82*scaleUnit;height:144*scaleUnit
             radius:Style.Theme.radius(12)*scaleUnit;color:selected?"#171717":Style.Theme.paperFor("#F7F7F2")
-            border.color:"#171717";border.width:Style.Theme.lineWidth(selected?3*scaleUnit:1*scaleUnit)
+            border.color:"#171717";border.width:Style.Theme.name==="minimal"?0:Style.Theme.lineWidth(selected?3*scaleUnit:1*scaleUnit)
             onActivated:app.navigate(0)
             Text {font.family:Style.Theme.headingFont;x:12*scaleUnit;y:3*scaleUnit;width:parent.width-148*scaleUnit;text:"reDiceable · SHEET";font.pixelSize:21*scaleUnit;font.bold:true;color:characterButton.selected?"#DDDDDD":"#555555"}
             Text {font.family:Style.Theme.bodyFont;

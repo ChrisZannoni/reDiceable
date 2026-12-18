@@ -10,7 +10,7 @@ Rectangle {
     signal undoRequested()
     signal detailsRequested()
     radius:Style.Theme.radius(12)*scaleUnit
-    color:Style.Theme.paperFor("#F7F7F2");border.color:rolled?"#171717":"#777777";border.width:Style.Theme.lineWidth(rolled?3*scaleUnit:1)
+    color:Style.Theme.paperFor("#F7F7F2");border.color:rolled?"#171717":"#777777";border.width:Style.Theme.name==="minimal"?0:Style.Theme.lineWidth(rolled?3*scaleUnit:1)
     Text {font.family:Style.Theme.buttonFont;
         x:140*root.scaleUnit;y:5*root.scaleUnit;width:root.rolled?summary.x-148*root.scaleUnit:parent.width-148*root.scaleUnit;height:29*root.scaleUnit
         text:!root.rolled?"LATEST ACTION":root.roll.manual?"ROLL YOUR OWN":root.roll.natural===20?"NATURAL 20!":root.roll.natural===1?"NATURAL 1":root.roll.selection?"D20 · KEPT DIE HIGHLIGHTED":"DICE ROLL"

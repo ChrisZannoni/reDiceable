@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.1 / Paper Pro beta 22
+
+- Make Minimal buttons borderless, remove Sheet stat/ability and action-pane frames, and simplify pagination controls. Use whitespace and typography for separation, preserving full tap targets and inverted selected/pressed feedback.
+- Keep disabled Minimal controls white with muted labels; retain thin input-field and content-panel boundaries where needed.
+
 ## 2.1.0 / Paper Pro beta 21
 
 - Add a Character Sheet style with crisp double form borders, an Armor shield and oval ability-score fields, inspired by the linked official fillable sheet.

@@ -1,12 +1,12 @@
 # App styles
 
-In reDiceable 2.1.0, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
+In reDiceable 2.1.1, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
 
 | Style | Appearance |
 |---|---|
 | Classic | Original rounded panels and familiar sans-serif text. |
 | Medieval | Serif headings, ornate double-contour frames, curved corner cutouts, corner flourishes and a shield-shaped Armor card. |
-| Minimal | White paper, square corners and thin frames. |
+| Minimal | White space, borderless buttons, unboxed Sheet statistics and minimal separators. Selected and pressed controls stay clearly highlighted. |
 | Arcane | Monospaced headings, beveled button outlines with corner marks and angular panels. |
 | Character Sheet | White form-style paper, double outlined fields, an Armor shield and oval ability-score badges. |
 | Adventurer's Journal | Ruled paper, notebook margins, Kalam handwriting and slightly irregular pen-drawn outlines. |
@@ -30,7 +30,7 @@ Fictional demonstration character captured by the compiled application's automat
 
 The automated theme tests cover all six live selections, restart/character persistence, unchanged text/control sizes, distinct rendered output, unchanged character data, and whole-block pagination on main and standalone pages. The ARM64 regression suite also covers the Settings/About return paths, refresh policies, retained background-loaded panes, drafts, spell setup, typed notes, rolls, rests and item bonuses. Paper Pro remains an emulator-tested beta.
 
-The 2.1.0 outline checks also verify rendered borders, selected/disabled fills and unchanged corner tap targets on physical reMarkable 2 hardware and ARM64 emulation.
+The 2.1.1 outline checks also verify rendered borders, selected/disabled fills and unchanged corner tap targets on physical reMarkable 2 hardware and ARM64 emulation.
 
 Character Sheet draws its own interface frames, inspired by the [official fillable sheet](https://media.wizards.com/2016/dnd/downloads/5E_CharacterSheet_Fillable.pdf).
 

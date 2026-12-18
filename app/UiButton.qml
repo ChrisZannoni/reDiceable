@@ -18,10 +18,10 @@ Rectangle {
     implicitWidth: 200
     implicitHeight: 75
     readonly property bool themedOutline:Style.Theme.name!=="classic"&&Style.Theme.name!=="minimal"
-    readonly property color buttonFill: !root.enabled ? "#D5D5D5" : root.inverted ? "#171717" : "#FFFFFF"
+    readonly property color buttonFill: !root.enabled ? (Style.Theme.name==="minimal"?"white":"#D5D5D5") : root.inverted ? "#171717" : "#FFFFFF"
     color:themedOutline?"transparent":buttonFill
     border.color: root.enabled ? "#222222" : "#999999"
-    border.width:themedOutline?0:Style.Theme.lineWidth(2)
+    border.width:themedOutline||Style.Theme.name==="minimal"?0:Style.Theme.lineWidth(2)
     radius:Style.Theme.radius(9)
     Text {objectName:"buttonLabel";font.family:Style.Theme.buttonFont;
         anchors.centerIn: parent

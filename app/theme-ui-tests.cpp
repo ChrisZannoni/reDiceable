@@ -35,7 +35,7 @@ int main(int argc,char**argv){
  QQmlComponent buttonProbe(&engine);buttonProbe.setData("import QtQuick; UiButton {width:320;height:80;label:'BUTTON';property int activations:0;onActivated:activations++}",QUrl("qrc:/diceleaf-appload/ButtonProbe.qml"));auto probe=qobject_cast<QQuickItem*>(buttonProbe.create());CHECK(probe);QQuickWindow probeWindow;probeWindow.setColor(Qt::white);probeWindow.resize(320,80);probe->setParentItem(probeWindow.contentItem());probeWindow.show();
  for(const QString &name:{"classic","medieval","minimal","arcane","journal","sheet"}){
   CHECK(QMetaObject::invokeMethod(game,"setAppTheme",Q_RETURN_ARG(bool,ok),Q_ARG(QString,name)));CHECK(ok);QTest::qWait(100);auto normal=probeWindow.grabWindow();
-  probe->setProperty("label","");QTest::qWait(50);normal=probeWindow.grabWindow();CHECK(qGray(normal.pixel(160,40))>220);bool topInk=false;for(int y=0;y<6;y++)if(qGray(normal.pixel(160,y))<180)topInk=true;CHECK(topInk);
+  probe->setProperty("label","");QTest::qWait(50);normal=probeWindow.grabWindow();CHECK(qGray(normal.pixel(160,40))>220);bool topInk=false;for(int y=0;y<6;y++)if(qGray(normal.pixel(160,y))<180)topInk=true;CHECK(topInk==(name!="minimal"));
   if(name=="medieval"||name=="arcane")CHECK(qGray(normal.pixel(1,1))>220);
   probe->setProperty("selected",true);QTest::qWait(60);auto selected=probeWindow.grabWindow();CHECK(qGray(selected.pixel(160,40))<80);
   probe->setProperty("enabled",false);QTest::qWait(60);auto disabled=probeWindow.grabWindow();CHECK(qGray(disabled.pixel(160,40))>150);int count=probe->property("activations").toInt();QTest::mouseClick(&probeWindow,Qt::LeftButton,{},QPoint(2,2));CHECK(probe->property("activations").toInt()==count);
