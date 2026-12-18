@@ -17,9 +17,11 @@ Rectangle {
     signal activated()
     implicitWidth: 200
     implicitHeight: 75
-    color: !root.enabled ? "#D5D5D5" : root.inverted ? "#171717" : "#FFFFFF"
+    readonly property bool themedOutline:Style.Theme.name!=="classic"&&Style.Theme.name!=="minimal"
+    readonly property color buttonFill: !root.enabled ? "#D5D5D5" : root.inverted ? "#171717" : "#FFFFFF"
+    color:themedOutline?"transparent":buttonFill
     border.color: root.enabled ? "#222222" : "#999999"
-    border.width:Style.Theme.lineWidth(2)
+    border.width:themedOutline?0:Style.Theme.lineWidth(2)
     radius:Style.Theme.radius(9)
     Text {font.family:Style.Theme.buttonFont;
         anchors.centerIn: parent
@@ -31,7 +33,7 @@ Rectangle {
         font.bold: true
         text: root.loading ? "LOADING…" : root.busy ? "ROLLING…" : root.label
     }
-    Loader {anchors.fill:parent;active:root.visible&&height>=48&&Style.Theme.name!=="classic"&&Style.Theme.name!=="minimal";sourceComponent:Component {Style.Ornament {ink:root.inverted?Style.Theme.inverseInk:Style.Theme.ink}}}
+    Loader {objectName:"buttonOutline";anchors.fill:parent;z:-0.5;active:root.visible&&root.themedOutline;sourceComponent:Component {Style.ButtonFrame {fillColor:root.buttonFill;lineColor:root.border.color;detailColor:!root.enabled?"#999999":root.inverted?Style.Theme.inverseInk:Style.Theme.ink}}}
     MouseArea {
         id: tapArea
         onPressed: if(root.acceptsTap&&root.rollFeedback)feedbackTimer.restart()

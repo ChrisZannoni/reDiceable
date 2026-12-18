@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1 / Paper Pro beta 19
+
+- Give buttons complete themed outlines: chamfered double frames for Medieval, beveled rune-style corners for Arcane, stitched inset frames for Adventurer's Journal, and fine square outlines for Minimal. Keep Classic unchanged.
+- Preserve full rectangular tap targets, selected/pressed feedback and disabled contrast across every outline. Add rendered-state and corner-tap coverage.
+
 ## 2.0.0 / Paper Pro beta 18
 
 - Add persistent app styles in Settings/Backup: Classic, Medieval, Minimal, Arcane, and Adventurer's Journal. Keep Classic as the default and preserve control/text sizes; apply typography, panel framing and e-ink-friendly decoration across character screens, dialogs and creation.
