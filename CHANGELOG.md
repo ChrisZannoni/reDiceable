@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.5 / Paper Pro beta.32
+
+- Journal dialogs and the ellipsis menu use the original v2.4.3 rectangle outline. Smaller controls retain varied frames.
+- The original v2.4.3 oval joins the five newer oval drawings, for six oval variations in Journal.
+
 ## 2.4.4 / Paper Pro beta 31
 
 - Add touch swipe pagination in every style, including horizontal page turns, blank page tails, catalog result pages, Library documents/columns and typed note pages. Preserve ordinary taps and pen input.

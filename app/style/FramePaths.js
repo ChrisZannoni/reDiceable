@@ -1,12 +1,13 @@
 .pragma library
-// Ten original reusable vector assets, in unit coordinates. Gaps and overshoots
+// Eleven original reusable vector assets, in unit coordinates. Gaps and overshoots
 // are intentional. Canvas scales their geometry while keeping pen width constant.
 var ovals = [
  [["M",.49,.01],["C",.83,-.01,.99,.2,.99,.49],["C",1,.83,.76,.99,.51,.99],["C",.2,1,.01,.78,.01,.48],["C",-.01,.2,.2,.01,.33,.05]],
  [["M",.99,.45],["C",1,.8,.79,1,.48,.98],["C",.16,1,0,.73,.02,.45],["C",.02,.16,.28,0,.53,.02],["C",.81,.01,1,.2,.97,.31]],
  [["M",.43,.99],["C",.12,.97,0,.74,.02,.46],["C",0,.15,.22,.02,.51,.01],["C",.84,-.01,.98,.24,.99,.51],["C",1,.81,.81,1,.59,.96]],
  [["M",.02,.42],["C",.06,.12,.3,0,.55,.02],["C",.86,.01,1,.25,.98,.53],["C",1,.87,.72,.99,.46,.98],["C",.15,1,0,.74,.03,.57]],
- [["M",.5,.03],["C",.82,0,.99,.22,.98,.51],["C",1,.82,.76,1,.48,.98],["C",.18,1,.01,.75,.02,.45],["C",0,.13,.28,0,.58,.025],["C",.63,.025,.68,.045,.71,.075]]
+ [["M",.5,.03],["C",.82,0,.99,.22,.98,.51],["C",1,.82,.76,1,.48,.98],["C",.18,1,.01,.75,.02,.45],["C",0,.13,.28,0,.58,.025],["C",.63,.025,.68,.045,.71,.075]],
+ originalOval
 ]
 var rectangles = [
  [["M",.04,.01],["C",.32,0,.72,.035,.99,.01],["L",.99,.98],["C",.72,1,.3,.96,.005,.99],["L",.005,.16]],
@@ -20,7 +21,8 @@ var ovalEchoes = [
  [["M",.045,.31],["C",.01,.71,.2,.98,.48,.95],["C",.76,.98,.95,.74,.98,.53]],
  [["M",.24,.08],["C",.55,-.005,.94,.12,.96,.43],["C",1,.76,.84,.98,.68,.99]],
  [["M",.75,.1],["C",.96,.25,.98,.55,.87,.76],["C",.65,1,.22,.99,.06,.71]],
- [["M",.11,.2],["C",.01,.45,.08,.8,.37,.94],["C",.67,1,.98,.74,.96,.42]]
+ [["M",.11,.2],["C",.01,.45,.08,.8,.37,.94],["C",.67,1,.98,.74,.96,.42]],
+ originalOvalEcho
 ]
 var rectangleEchoes = [
  [["M",.055,.07],["C",.35,.035,.7,.07,.97,.05],["M",.975,.12],["L",.98,.92],["M",.8,.92],["L",.02,.94]],
@@ -30,8 +32,15 @@ var rectangleEchoes = [
  [["M",.025,.2],["L",.03,.955],["L",.89,.95],["M",.13,.07],["C",.42,.04,.72,.065,.99,.06]]
 ]
 var nextVariant = 0
-function allocate(){var result=nextVariant%5;nextVariant++;return result}
+function allocate(){return nextVariant++}
+function originalOval(c,w,h){
+ c.beginPath();c.moveTo(w*.49,3);c.bezierCurveTo(w*.83,1,w-2,h*.2,w-3,h*.49);c.bezierCurveTo(w-1,h*.83,w*.76,h-2,w*.51,h-3);c.bezierCurveTo(w*.2,h-1,2,h*.78,3,h*.48);c.bezierCurveTo(1,h*.2,w*.2,2,w*.32,6);c.stroke()
+}
+function originalOvalEcho(c,w,h){
+ c.beginPath();c.moveTo(w*.67,5);c.bezierCurveTo(w*.94,h*.08,w-1,h*.37,w-5,h*.61);c.bezierCurveTo(w*.87,h*.98,w*.32,h-1,w*.17,h*.84);c.stroke()
+}
 function path(context,commands,width,height,straightEdges){
+ if(typeof commands==="function"){commands(context,width,height);return}
  function x(value){
   var span=width-6,edgeSpan=Math.min(span,160)
   if(straightEdges&&value<.05)return 3+value*edgeSpan

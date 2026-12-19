@@ -11,6 +11,7 @@ Item {
  function close(){visible=false;refreshRequested()}
  MouseArea {anchors.fill:parent;onClicked:root.close()}
  Rectangle {anchors.centerIn:parent;width:1140*root.scaleUnit;height:body.implicitHeight+48*root.scaleUnit;color:Style.Theme.paperFor("#F7F7F2");radius:Style.Theme.radius(12)*root.scaleUnit;border.width:Style.Theme.lineWidth(3)
+        Style.SketchFrame {objectName:"journalDialogFrame";legacyRectangle:true;visible:Style.Theme.name==="journal";anchors.fill:parent}
   MouseArea {anchors.fill:parent}
   Column {id:body;x:24*root.scaleUnit;y:24*root.scaleUnit;width:parent.width-48*root.scaleUnit;spacing:24*root.scaleUnit
    Style.RuledText {font.family:Style.Theme.headingFont;text:"EXHAUSTION · "+root.level;font.bold:true;font.pixelSize:36*root.scaleUnit}

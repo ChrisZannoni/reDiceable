@@ -16,6 +16,7 @@ Item {
     function launch(legacy){if(game.openNativeNotes(legacy)){close();opened()}else error=game.lastAction.message||"Please reopen the app and try again."}
     MouseArea {anchors.fill:parent;onClicked:root.close()}
     Rectangle {anchors.centerIn:parent;width:1160*root.scaleUnit;height:body.implicitHeight+48*root.scaleUnit;color:Style.Theme.paperFor("#F7F7F2");border.color:"#222";border.width:Style.Theme.lineWidth(3);radius:Style.Theme.radius(12)*root.scaleUnit
+        Style.SketchFrame {objectName:"journalDialogFrame";legacyRectangle:true;visible:Style.Theme.name==="journal";anchors.fill:parent}
         MouseArea {anchors.fill:parent}
         Column {id:body;x:24*root.scaleUnit;y:24*root.scaleUnit;width:parent.width-48*root.scaleUnit;spacing:24*root.scaleUnit
             Style.RuledText {font.family:Style.Theme.headingFont;text:"SET UP NATIVE NOTES";font.pixelSize:36*root.scaleUnit;font.bold:true}

@@ -15,6 +15,7 @@ Item {
     Rectangle {
         anchors.centerIn:parent;width:1100*root.scaleUnit;height:610*root.scaleUnit
         color:Style.Theme.paperFor("#F7F7F2");radius:Style.Theme.radius(12)*root.scaleUnit;border.color:"#171717";border.width:Style.Theme.lineWidth(3)*root.scaleUnit
+        Style.SketchFrame {objectName:"journalDialogFrame";legacyRectangle:true;visible:Style.Theme.name==="journal";anchors.fill:parent}
         MouseArea {anchors.fill:parent}
         Column {anchors.fill:parent;anchors.margins:24*root.scaleUnit;spacing:24*root.scaleUnit
             Row {width:parent.width;spacing:16*root.scaleUnit

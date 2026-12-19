@@ -1,6 +1,6 @@
 # App styles
 
-In reDiceable 2.4.4, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
+In reDiceable 2.4.5, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
 
 | Style | Appearance |
 |---|---|
@@ -54,3 +54,9 @@ The 2.4.3 pagination captures show [Spells page 1](themes/journal-spells-page-1.
 Version 2.4.4 adds touch swipes in every style: swipe left or up for the next pagination page, right or down for the previous page. Zoomed original library pages retain section/column panning; column reading follows reading order. Journal uses five stable vector variations each for rectangles and ovals, with different gaps and overlapping pen strokes. Quick Dice D100 sits one rule higher, and character details have a centered class field and an extra ruled line before Species.
 
 Tablet previews: [Quick Dice](themes/journal-quick-dice.png), [character details](themes/journal-character-details.png), and [ten drawn frame variations](themes/journal-frame-variants.png).
+
+Version 2.4.5 uses the original v2.4.3 rectangle drawing for Journal dialogs and the ellipsis menu. Smaller controls retain the five frame variations.
+
+The original v2.4.3 oval joins the five newer oval drawings, for six oval variations in Journal.
+
+[Five rectangles and six ovals](themes/journal-six-ovals.png), captured in ARM64 emulation.

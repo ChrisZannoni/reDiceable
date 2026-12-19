@@ -1,14 +1,14 @@
 # reDiceable for reMarkable Paper Pro — beta 31
 
-This is a separate **ARM64** build of reDiceable 2.4.4 for **reMarkable Paper Pro (ferrari)**. It is not for Paper Pro Move, Paper Pure, or reMarkable 2. The RM2 download remains available separately.
+This is a separate **ARM64** build of reDiceable 2.4.5 for **reMarkable Paper Pro (ferrari)**. It is not for Paper Pro Move, Paper Pure, or reMarkable 2. The RM2 download remains available separately.
 
 **Validation:** cross-compiled with the official Paper Pro SDK, with functional and UI checks under ARM64 CPU emulation at **1620 × 2160**. It has **not been tested on a physical Paper Pro**. Native notebook navigation, the on-screen keyboard, real pen/eraser input and color-screen refresh behavior still need hardware verification. Treat this as a preview rather than a hardware-certified release.
 
 ## Downloads
 
-- [Easy Windows setup ZIP](https://github.com/ChrisZannoni/reDiceable/raw/paperpro-v2.4.4-beta.31/dist/reDiceable-Setup-PaperPro-Windows.zip)
-- [Compiled Paper Pro app ZIP](https://github.com/ChrisZannoni/reDiceable/raw/paperpro-v2.4.4-beta.31/dist/reDiceable-2.4.4-PaperPro-beta.31.zip)
-- [Archive checksums](https://github.com/ChrisZannoni/reDiceable/blob/paperpro-v2.4.4-beta.31/dist/SHA256SUMS)
+- [Easy Windows setup ZIP](https://github.com/ChrisZannoni/reDiceable/raw/paperpro-v2.4.5-beta.32/dist/reDiceable-Setup-PaperPro-Windows.zip)
+- [Compiled Paper Pro app ZIP](https://github.com/ChrisZannoni/reDiceable/raw/paperpro-v2.4.5-beta.32/dist/reDiceable-2.4.5-PaperPro-beta.32.zip)
+- [Archive checksums](https://github.com/ChrisZannoni/reDiceable/blob/paperpro-v2.4.5-beta.32/dist/SHA256SUMS)
 
 No SDK, WSL, or compilation is needed to install either download. The setup ZIP downloads the compiled app and, if requested, the correct ARM64 launcher components. Keep all setup files together after extracting the ZIP.
 
@@ -62,7 +62,7 @@ For the compiled ZIP instead of easy setup: extract it, install Python/PyMuPDF, 
 - Beta in-app handwriting uses Qt tablet coordinates and eraser events; it does not open the RM2 pen device or apply the RM2 rotation transform. Native notebooks remain the recommended writing interface, pending Paper Pro verification.
 - Character files and app ID remain compatible. The build does not automatically migrate saves from another tablet; use the app's private backup/export workflow.
 
-The app's About screen reports the shared app version **2.4.4**; the download and manifest identify **PaperPro-beta.31**. Release tag: `paperpro-v2.4.4-beta.31`.
+The app's About screen reports the shared app version **2.4.5**; the download and manifest identify **PaperPro-beta.32**. Release tag: `paperpro-v2.4.5-beta.32`.
 
 ## Build and verify
 
@@ -70,4 +70,4 @@ Install the official [Paper Pro SDK](https://developer.remarkable.com/links), th
 
 ## App styles
 
-Version 2.4.4 provides six styles under **... -> Settings/Backup -> App Style**. Classic is the default; the selection is saved across characters and retained on upgrades. Existing character data and refresh preferences are preserved.
+Version 2.4.5 provides six styles under **... -> Settings/Backup -> App Style**. Classic is the default; the selection is saved across characters and retained on upgrades. Existing character data and refresh preferences are preserved.

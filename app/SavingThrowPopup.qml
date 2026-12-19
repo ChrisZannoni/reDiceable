@@ -16,7 +16,7 @@ Item {
  Timer {id:rollDelay;interval:32;onTriggered:{if(root.death)root.game.rollDeathSavingThrow(root.mode);else root.game.rollSavingThrow(root.abilityIndex,root.mode,root.kind);root.close()}}
  MouseArea {anchors.fill:parent;onClicked:root.close()}
  Rectangle {anchors.centerIn:parent;width:1140*root.scaleUnit;height:body.implicitHeight+48*root.scaleUnit;color:Style.Theme.paperFor("#F7F7F2");radius:Style.Theme.radius(12)*root.scaleUnit;border.width:Style.Theme.lineWidth(3)
-        Style.SketchFrame {objectName:"journalDialogFrame";visible:Style.Theme.name==="journal";anchors.fill:parent}
+        Style.SketchFrame {objectName:"journalDialogFrame";legacyRectangle:true;visible:Style.Theme.name==="journal";anchors.fill:parent}
   MouseArea {anchors.fill:parent}
   Column {id:body;x:24*root.scaleUnit;y:24*root.scaleUnit;width:parent.width-48*root.scaleUnit;spacing:24*root.scaleUnit
    Style.RuledText {font.family:Style.Theme.headingFont;text:(root.death?"DEATH":root.ability.name||"")+" SAVING THROW · "+(root.bonus>=0?"+":"")+root.bonus;font.pixelSize:36*root.scaleUnit;font.bold:true}

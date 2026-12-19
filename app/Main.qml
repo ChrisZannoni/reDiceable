@@ -772,7 +772,7 @@ Rectangle {
         MouseArea {anchors.fill:parent;onClicked:{app.moreOpen=false;app.requestFullRefresh()}}
         Rectangle {
             objectName:"moreMenu"
-            Style.SketchFrame {visible:Style.Theme.name==="journal";anchors.fill:parent}
+            Style.SketchFrame {legacyRectangle:true;visible:Style.Theme.name==="journal";anchors.fill:parent}
             anchors.right:parent.right;anchors.rightMargin:(Style.Theme.name==="journal"?28:12)*scaleUnit;y:tabs.y+tabs.height+12*scaleUnit
             width:510*scaleUnit;height:moreMenuItems.implicitHeight+24*scaleUnit;color:Style.Theme.paperFor("#F7F7F2");border.color:"#171717";border.width:Style.Theme.lineWidth(3)
             Column {id:moreMenuItems;anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:12*scaleUnit;spacing:9*scaleUnit

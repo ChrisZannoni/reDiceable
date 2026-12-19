@@ -13,6 +13,7 @@ Item {
     Rectangle {anchors.fill:parent;color:Style.Theme.paperFor("#F7F7F2");opacity:0.94}
     MouseArea {anchors.fill:parent;onClicked:root.close()}
     Rectangle {anchors.centerIn:parent;width:820*root.scaleUnit;height:body.implicitHeight+48*root.scaleUnit;color:Style.Theme.paperFor("#F7F7F2");border.width:Style.Theme.lineWidth(3);border.color:"#222";radius:Style.Theme.radius(12)*root.scaleUnit
+        Style.SketchFrame {objectName:"journalDialogFrame";legacyRectangle:true;visible:Style.Theme.name==="journal";anchors.fill:parent}
         MouseArea {anchors.fill:parent}
         Column {id:body;x:24*root.scaleUnit;y:24*root.scaleUnit;width:parent.width-48*root.scaleUnit;spacing:20*root.scaleUnit
             Style.RuledText {font.family:Style.Theme.headingFont;text:root.kind==="spell"?"ADD SPELL":"ADD INVENTORY ITEM";font.pixelSize:35*root.scaleUnit;font.bold:true}
