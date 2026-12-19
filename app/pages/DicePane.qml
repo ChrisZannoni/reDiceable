@@ -20,7 +20,7 @@ Column {
                 columnSpacing: 14 * scaleUnit
                 Repeater {
                     model: [4,6,8,10,12,20,100]
-                    UiButton { label: "D" + modelData; width: (parent.width - 28 * scaleUnit)/3; height: 120 * scaleUnit; fontSize: 37 * scaleUnit; rollFeedback:true;onActivated: game.rollDie(modelData) }
+                    UiButton {objectName:"quickDie";property int sides:modelData; label: "D" + modelData; width: (parent.width - 28 * scaleUnit)/3; height: (Style.Theme.name==="journal"&&modelData===100?72:120) * scaleUnit; fontSize: 37 * scaleUnit; rollFeedback:true;onActivated: game.rollDie(modelData) }
                 }
             }
             Style.RuledText {font.family:Style.Theme.headingFont; text: "D20 ROLLS"; font.bold: true; font.pixelSize: 32 * scaleUnit }

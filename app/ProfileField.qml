@@ -3,17 +3,25 @@ import "style" as Style
 import "style/JournalLayout.js" as JournalLayout
 Column {
     id:root
+    property real topGap:0
     property string caption:""
     property bool multiline:false
     property real scaleUnit:1
     property alias value:entry.text
     spacing:(Style.Theme.name==="journal"?0:6)*scaleUnit
-    Style.RuledText {font.family:Style.Theme.headingFont;text:root.caption;font.pixelSize:24*root.scaleUnit;font.bold:true;color:"#444";width:parent.width;wrapMode:Text.WordWrap}
+    Item {width:1;height:root.topGap;visible:height>0}
+    Style.RuledText {objectName:"profileFieldCaption";font.family:Style.Theme.headingFont;text:root.caption;font.pixelSize:24*root.scaleUnit;font.bold:true;color:"#444";width:parent.width;wrapMode:Text.WordWrap}
     Rectangle {
         id:fieldPaper;readonly property var journalPaper:JournalLayout.paperFor(fieldPaper);objectName:"profileFieldPaper";width:parent.width;height:(Style.Theme.name==="journal"?(root.multiline?192:48):(root.multiline?180:70))*root.scaleUnit;color:Style.Theme.name==="journal"?"transparent":"white";border.color:"#222";border.width:Style.Theme.lineWidth(2)
-        Style.SketchFrame {visible:Style.Theme.name==="journal";anchors.fill:parent}
+        FontMetrics {id:fieldMetrics;font:entry.font}
+        readonly property rect textInk:fieldMetrics.height>0?fieldMetrics.tightBoundingRect(entry.text.length?entry.text:"Ag"):Qt.rect(0,0,0,0)
+        readonly property real textBaseline:JournalLayout.baseline(fieldPaper,fieldPaper.journalPaper,40*root.scaleUnit)
+        Style.SketchFrame {objectName:"profileFieldFrame";visible:Style.Theme.name==="journal";width:parent.width
+            height:root.multiline?parent.height:Math.max(36*root.scaleUnit,fieldPaper.textInk.height+18*root.scaleUnit)
+            y:root.multiline?0:fieldPaper.textBaseline+fieldPaper.textInk.y-(height-fieldPaper.textInk.height)/2
+        }
         Flickable {
-            id:inputViewport;anchors.fill:parent;anchors.margins:(Style.Theme.name==="journal"?0:10)*root.scaleUnit;anchors.leftMargin:10*root.scaleUnit;anchors.rightMargin:10*root.scaleUnit;clip:true;interactive:false
+            id:inputViewport;anchors.fill:parent;anchors.margins:(Style.Theme.name==="journal"?0:10)*root.scaleUnit;anchors.leftMargin:(Style.Theme.name==="journal"?18:10)*root.scaleUnit;anchors.rightMargin:(Style.Theme.name==="journal"?18:10)*root.scaleUnit;clip:true;interactive:false
             contentWidth:Math.max(width,entry.contentWidth);contentHeight:Math.max(height,entry.contentHeight)
             TextEdit {font.family:Style.Theme.bodyFont;
                 id:entry;objectName:"profileFieldEntry";

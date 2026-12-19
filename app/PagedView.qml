@@ -170,20 +170,17 @@ Rectangle {
             width: viewport.contentWidth
             height: viewport.contentHeight
         }
-        DragHandler {
-            target: null
-            acceptedDevices: PointerDevice.TouchScreen
-            dragThreshold: 40
-            property real distanceX: 0
-            property real distanceY: 0
-            onActiveChanged: {
-                if (active) { distanceX = 0; distanceY = 0 }
-                else if (Math.abs(distanceY) >= 65 && Math.abs(distanceY) >= Math.abs(distanceX))
-                    root.turnPage(distanceY < 0 ? 1 : -1)
-                else if (Math.abs(distanceX) >= 65 && root.maxX > 0)
-                    root.turnColumn(distanceX < 0 ? 1 : -1)
-            }
-            onTranslationChanged: (delta) => { distanceX += delta.x; distanceY += delta.y }
+    }
+    property bool externalSwipePagination:false
+    signal swipePageRequested(int direction)
+    SwipePager {
+        parent:root
+        enabled:root.externalSwipePagination||root.pageCount>1||root.maxX>0
+        onSwiped:function(direction,horizontal){
+            Qt.inputMethod.hide();root.forceActiveFocus()
+            if(root.externalSwipePagination)root.swipePageRequested(direction)
+            else if(horizontal&&root.maxX>0)root.turnColumn(direction)
+            else root.turnPage(direction)
         }
     }
     // Keep the native clip at the full viewport size across page changes.

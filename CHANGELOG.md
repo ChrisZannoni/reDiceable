@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.4 / Paper Pro beta 31
+
+- Add touch swipe pagination in every style, including horizontal page turns, blank page tails, catalog result pages, Library documents/columns and typed note pages. Preserve ordinary taps and pen input.
+- Move Journal Quick Dice D100 up one rule. Align character-details fields to a shared paper grid, center single-line drawn frames around their input text and give Species one extra ruled line of space.
+- Bundle five original vector rectangle assets and five oval assets, with different gaps, overshoots and secondary strokes. Select a stable variation for each frame instance while retaining cached drawing behavior.
+- Add real touch-event tests across all six styles, input/frame alignment checks and a ten-asset rendered uniqueness check.
+
 ## 2.4.3 / Paper Pro beta 30
 
 - Clear ghosting after a stable layout has been presented, deferring pending refreshes when geometry changes or visible decorations, reader images and rolling feedback are still updating. Preserve refresh-frequency settings and one final clear per transition.

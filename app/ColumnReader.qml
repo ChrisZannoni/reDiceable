@@ -53,16 +53,5 @@ Rectangle {
         asynchronous:true;cache:false;fillMode:Image.PreserveAspectFit
         onStatusChanged:if(status===Image.Ready)root.refreshRequested()
     }
-    MouseArea {
-        anchors.fill:parent
-        property real downX:0
-        property real downY:0
-        onPressed:function(mouse){downX=mouse.x;downY=mouse.y}
-        onReleased:function(mouse){
-            var dx=mouse.x-downX,dy=mouse.y-downY
-            if(Math.max(Math.abs(dx),Math.abs(dy))>70*root.scaleUnit){
-                if(Math.abs(dy)>=Math.abs(dx)?dy<0:dx<0)root.next();else root.previous()
-            }
-        }
-    }
+    SwipePager {mouseEnabled:true;onSwiped:function(direction,horizontal){if(direction>0)root.next();else root.previous()}}
 }

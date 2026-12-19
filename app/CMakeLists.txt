@@ -110,3 +110,6 @@ target_link_libraries(rediceable-interaction-tests PRIVATE Qt6::Quick Qt6::Qml Q
 
 add_executable(rediceable-refresh-layout-tests refresh-layout-tests.cpp)
 target_link_libraries(rediceable-refresh-layout-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)
+
+add_executable(rediceable-controls-layout-tests controls-layout-tests.cpp)
+target_link_libraries(rediceable-controls-layout-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)

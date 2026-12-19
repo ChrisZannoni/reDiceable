@@ -1,6 +1,6 @@
 # App styles
 
-In reDiceable 2.4.3, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
+In reDiceable 2.4.4, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
 
 | Style | Appearance |
 |---|---|
@@ -50,3 +50,7 @@ Updated reMarkable 2 captures: [Creation](themes/journal-creation.png), [compact
 Version 2.4.3 shows a loading notice before changing styles, retains Journal pane geometry and drawings, and waits for a stable presented frame before clearing ghosting. Pagination masks any overlap at the next page's first visible ink. The new regression test also applies a late layout change while a refresh is pending.
 
 The 2.4.3 pagination captures show [Spells page 1](themes/journal-spells-page-1.png) and [page 2](themes/journal-spells-page-2.png) without overlapping page content.
+
+Version 2.4.4 adds touch swipes in every style: swipe left or up for the next pagination page, right or down for the previous page. Zoomed original library pages retain section/column panning; column reading follows reading order. Journal uses five stable vector variations each for rectangles and ovals, with different gaps and overlapping pen strokes. Quick Dice D100 sits one rule higher, and character details have a centered class field and an extra ruled line before Species.
+
+Tablet previews: [Quick Dice](themes/journal-quick-dice.png), [character details](themes/journal-character-details.png), and [ten drawn frame variations](themes/journal-frame-variants.png).

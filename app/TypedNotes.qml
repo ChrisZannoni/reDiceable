@@ -87,6 +87,11 @@ Item {
                 contentWidth:width;contentHeight:Math.max(height,editorPages.contentHeight)
                 TextEdit {font.family:Style.Theme.bodyFont;id:bodyInput;textFormat:TextEdit.PlainText;renderType:TextEdit.NativeRendering;objectName:"typedPageBody";width:viewport.width;wrapMode:TextEdit.Wrap;selectByMouse:true;color:"#171717";font.pixelSize:31*root.scaleUnit;cursorDelegate:Rectangle {width:2*root.scaleUnit;height:bodyInput.cursorRectangle.height;color:"#171717"}onTextChanged:root.editChanged();onCursorRectangleChanged:Qt.callLater(root.ensureCursorVisible);onActiveFocusChanged:if(!activeFocus&&!root.loading)root.saveDraft()}
             }
+            SwipePager {enabled:root.pages.length>1||editorPages.needsControls;onSwiped:function(direction,horizontal){
+                if(!horizontal&&editorPages.needsControls){
+                    if(editorPages.pageNumber+direction>=1&&editorPages.pageNumber+direction<=editorPages.pageCount){Qt.inputMethod.hide();root.forceActiveFocus();editorPages.turnPage(direction)}
+                }else if(root.pageIndex+direction>=0&&root.pageIndex+direction<root.pages.length)root.turnPage(direction)
+            }}
             Row {visible:editorPages.needsControls;anchors.bottom:parent.bottom;width:parent.width;spacing:12*root.scaleUnit
                 UiButton {journalAlignToRules:false;label:"PREV TEXT";width:(parent.width-180*root.scaleUnit)/2;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;enabled:editorPages.pageNumber>1;onActivated:editorPages.turnPage(-1)}
                 Style.RuledText {font.family:Style.Theme.bodyFont;text:editorPages.pageNumber+" / "+editorPages.pageCount;width:156*root.scaleUnit;height:48*root.scaleUnit;font.pixelSize:25*root.scaleUnit;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}

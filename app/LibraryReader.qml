@@ -51,6 +51,8 @@ Rectangle {
     }
     PagedView {
         id:viewport
+        externalSwipePagination:reader.zoom<=1
+        onSwipePageRequested:function(direction){if(direction>0&&reader.documentPage<364)reader.next();else if(direction<0&&reader.documentPage>1)reader.previous()}
         visible:!reader.columnMode&&!openDelay.running
         objectName:"libraryViewport"
         showControls:false
