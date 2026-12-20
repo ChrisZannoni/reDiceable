@@ -1,6 +1,6 @@
 # App styles
 
-In reDiceable 2.4.7, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
+In reDiceable 2.4.8, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
 
 | Style | Appearance |
 |---|---|
@@ -66,3 +66,9 @@ Version 2.4.6 handles swipe drags over controls through both direct touch and mo
 Version 2.4.7 retains pointer input over static cards and text, as well as controls and blank areas, using a shared invisible input surface behind page content.
 
 A physical reMarkable 2 check confirmed finger swipes beginning on spell titles/descriptions inside AppLoad.
+
+The whole-item pagination regression checks spell/combat cards, inventory rows and nested Library search results in Classic, Medieval, Minimal, Arcane and Character Sheet. It measures actual card and text bounds, verifies complete coverage within visible page boundaries, and recreates the former measured-input-area defect as a negative control. Journal retains its separate ruled-layout and pagination suite.
+
+Version 2.4.8 keeps the Library shell on one page in every style, with pagination only inside the result window. Its result area uses the remaining space between the search controls and the import/footer information.
+
+Native reMarkable 2 examples: [Classic Library](themes/library-classic.png) and [Journal Library](themes/journal-library.png), captured with fictional sample data.

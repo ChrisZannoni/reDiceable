@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.8 / Paper Pro beta.35
+
+- Fit the Library controls, search result window and import/footer information on one outer page. Only the search results paginate.
+- Add independent whole-item pagination regression checks for spells, inventory, combat and nested Library results in the five non-Journal styles, including a negative control for the former measured-input surface defect.
+
 ## 2.4.7 / Paper Pro beta.34
 
 - Retain swipe input on static card/text surfaces using an invisible input area behind paginated content and Library column images. Controls retain their own taps.

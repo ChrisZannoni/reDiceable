@@ -81,6 +81,7 @@ Repeater {
                 model: c.inventory || []
                 Item {
                     id: combatGear
+                    objectName:"combatPaginationCard"
                     property bool activeWeapon: modelData.equipSlot === "weapon" && modelData.equipped && modelData.qty > 0
                     width: (parent.width-12*scaleUnit)/2
                     height: activeWeapon ? (Style.Theme.name==="journal"?Math.ceil((combatWeaponBody.implicitHeight+34*scaleUnit)/(48*scaleUnit))*48*scaleUnit:Math.max(((modelData.equippedHands||[]).indexOf("off")>=0 && c.lightExtraAvailable ? 440 : 320)*scaleUnit,combatWeaponBody.implicitHeight+34*scaleUnit)) : 0
@@ -122,6 +123,7 @@ Repeater {
                 model: c.attacks || []
                 Rectangle {
                     width: (parent.width-12*scaleUnit)/2
+                    objectName:"combatPaginationCard"
                     height: !c.genericCharacter&&modelData.name==="Produce Flame"?0:(Style.Theme.name==="journal"?Math.ceil((combatAttackBody.implicitHeight+26*scaleUnit)/(48*scaleUnit))*48*scaleUnit:Math.max(350*scaleUnit,combatAttackBody.implicitHeight+26*scaleUnit))
                     Style.JournalCardRule {unit:scaleUnit}
                     UiButton {objectName:"ruleHelp";visible:game.referencePage(modelData.name,"spell")>0;label:"?";anchors.right:parent.right;anchors.top:parent.top;anchors.margins:6*scaleUnit;width:56*scaleUnit;height:56*scaleUnit;fontSize:30*scaleUnit;z:5;onActivated:app.openRule(modelData.name,"spell")}

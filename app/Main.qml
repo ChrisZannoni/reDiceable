@@ -12,6 +12,7 @@ Rectangle {
     function unloading() { if(characterCreator.item&&characterCreator.item.visible)characterCreator.item.saveDraft();flushTypedDraft();game.flushInk() }
     property var settledPaneStamps:({})
     property int geometryRevision:0
+    readonly property real libraryPageHeight:scroller.height-pad*2
     property var game: Native.CharacterState {}
     Binding {target:Style.Theme;property:"name";value:app.game.appTheme}
     property var refreshService: null
@@ -705,7 +706,7 @@ Rectangle {
         layoutKey: app.page
         objectName: "mainViewport"
         contentTopMargin:(app.page===2||app.page===4)?18*scaleUnit:0
-        showControls: page!==13&&((page!==0&&page!==11&&page!==12&&page!==14) || contentHeight>height)
+        showControls: page!==5&&page!==13&&((page!==0&&page!==11&&page!==12&&page!==14) || contentHeight>height)
         visible: app.page !== 7
         anchors.top: (app.page===11||app.page===12||app.page===14)?standaloneHeader.bottom:tabs.bottom
         anchors.left: parent.left

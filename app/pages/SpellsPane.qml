@@ -92,6 +92,7 @@ Column {
                 Rectangle {
                     Style.JournalCardRule {unit:scaleUnit}
                     id: spellCard
+                    objectName:"spellPaginationCard"
                     Style.Scribble {objectName:"unavailableSpellGroup";visible:Style.Theme.name==="journal"&&!spellCard.availability.ready;x:spellCardBody.x;y:spellCardBody.y+spellTitle.y+spellTitle.journalTranslation+spellTitle.baselineOffset-spellTitle.font.pixelSize;height:spellCardBody.y+spellMeta.y+spellMeta.journalTranslation+spellMeta.baselineOffset+8*scaleUnit-y;width:spellCardBody.width}
                     property var availability: app.spellStatus(modelData)
                     property var spellNumbers:{var snapshot=app.c;return game.spellcastingForSpell(index)}

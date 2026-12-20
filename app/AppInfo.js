@@ -1,4 +1,4 @@
 .pragma library
-var version = "2.4.7"
+var version = "2.4.8"
 var githubUrl = "https://github.com/ChrisZannoni/reDiceable"
 var name = "reDiceable"

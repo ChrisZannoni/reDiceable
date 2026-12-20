@@ -22,9 +22,9 @@ run() {
   -E "QT_PLUGIN_PATH=$sysroot/usr/lib/plugins" \
   -E "QML_IMPORT_PATH=$sysroot/usr/lib/qml" \
   -E QT_QPA_PLATFORM=offscreen -E QT_QUICK_BACKEND=software \
-  -E REDICEABLE_WIDTH=1620 -E REDICEABLE_HEIGHT=2160 "$@"
+  -E "REDICEABLE_WIDTH=${REDICEABLE_WIDTH:-1620}" -E "REDICEABLE_HEIGHT=${REDICEABLE_HEIGHT:-2160}" "$@"
 }
-targets=(rediceable-swipe-surface-tests rediceable-controls-layout-tests rediceable-refresh-layout-tests rediceable-interaction-tests rediceable-damage-ui-tests rediceable-journal-ui-tests rediceable-theme-tests rediceable-theme-ui-tests rediceable-character-file-tests rediceable-creation-draft-tests rediceable-creation-draft-ui-tests rediceable-warlock-viewport-tests rediceable-settings-tests rediceable-settings-ui-tests rediceable-roll-tests rediceable-lazy-loading-tests diceleaf-rest-tests diceleaf-proficiency-tests diceleaf-spellcasting-tests diceleaf-defense-tests rediceable-paperpro-input-tests diceleaf-typed-notes-tests)
+targets=(rediceable-pagination-ui-tests rediceable-swipe-surface-tests rediceable-controls-layout-tests rediceable-refresh-layout-tests rediceable-interaction-tests rediceable-damage-ui-tests rediceable-journal-ui-tests rediceable-theme-tests rediceable-theme-ui-tests rediceable-character-file-tests rediceable-creation-draft-tests rediceable-creation-draft-ui-tests rediceable-warlock-viewport-tests rediceable-settings-tests rediceable-settings-ui-tests rediceable-roll-tests rediceable-lazy-loading-tests diceleaf-rest-tests diceleaf-proficiency-tests diceleaf-spellcasting-tests diceleaf-defense-tests rediceable-paperpro-input-tests diceleaf-typed-notes-tests)
 if (( $# )); then targets=("$@"); fi
 for target in "${targets[@]}"; do
  run "$repo/build-paperpro/$target" > "build-paperpro/validation/$target.log" 2>&1

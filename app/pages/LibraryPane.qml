@@ -3,7 +3,7 @@ import "../style" as Style
 import QtQuick.Window
 import ".."
 
-Column {
+Item {
     property var app:shell
     property var game:app.game
     property var c:app.c
@@ -11,15 +11,18 @@ Column {
     property real pad:app.pad
 
             id: lib
+            objectName:"libraryScreen"
+            height:Math.max(1,app.libraryPageHeight)
+            implicitHeight:height
 
 
             width: parent.width
-            spacing:(Style.Theme.name==="journal"?0:14)*scaleUnit
             property string appliedQuery:""
             property string selectedName: ""
             property int selectedPage: 0
             property string category: "All"
             property real zoom: 1.0
+            Column {id:libraryControls;width:parent.width;anchors.top:parent.top;spacing:(Style.Theme.name==="journal"?0:14)*scaleUnit
             Row {spacing:14*scaleUnit;UiButton {label:"ADD SPELLS";width:400*scaleUnit;height:(Style.Theme.name==="journal"?48:76)*scaleUnit;onActivated:app.openCatalog("spell","")} UiButton {label:"ADD EQUIPMENT";width:440*scaleUnit;height:(Style.Theme.name==="journal"?48:76)*scaleUnit;onActivated:app.openCatalog("item","")}}
             Style.RuledText {font.family:Style.Theme.headingFont;text:"RULES LIBRARY — ORIGINAL SRD PAGES";font.pixelSize:34*scaleUnit;font.bold:true}
             Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:24*scaleUnit;text:"Search headings by name, not every mention in the text. Exact names come first. Choose a heading to open the original formatted SRD page."}
@@ -43,8 +46,10 @@ Column {
                 }
             }
             Style.RuledText {font.family:Style.Theme.headingFont;text:lib.appliedQuery.length?"MATCHING HEADINGS (maximum 35)":"TYPE A HEADING TO SEARCH";font.pixelSize:27*scaleUnit;font.bold:true}
+            }
             Rectangle {
-                width: parent.width; height:(Style.Theme.name==="journal"?720:920)*scaleUnit; color:Style.Theme.name==="journal"?"transparent":Style.Theme.tileFor("#eeeeea"); border.width:Style.Theme.lineWidth(2)
+                objectName:"libraryResultsPanel";anchors {left:parent.left;right:parent.right;top:libraryControls.bottom;bottom:libraryFooter.top;topMargin:14*scaleUnit;bottomMargin:14*scaleUnit}
+                color:Style.Theme.name==="journal"?"transparent":Style.Theme.tileFor("#eeeeea"); border.width:Style.Theme.lineWidth(2)
                 PagedView {
                     id: libraryList;objectName:"libraryResultsViewport"
                     onPageTurned: app.requestFullRefresh()
@@ -62,6 +67,7 @@ Column {
                     Repeater {
                     model: libraryList.results
                     delegate: Rectangle {
+                        objectName:"libraryPaginationRow"
                         width:libraryList.width; height: 96*scaleUnit
                         border.width:Style.Theme.lineWidth(1); color:Style.Theme.name==="journal"?"transparent":lib.selectedPage===Number(modelData.page)?Style.Theme.tileFor("#d4d4d0"):index%2===0?"white":Style.Theme.tileFor("#eeeeea")
                         MouseArea {anchors.fill:parent;onClicked:app.overlays.ruleReader.show(Number(modelData.page)||1,modelData.name,"")}
@@ -80,11 +86,13 @@ Column {
             }
                     }
                     }
+            Column {id:libraryFooter;objectName:"libraryFooter";width:parent.width;anchors.bottom:parent.bottom;spacing:(Style.Theme.name==="journal"?0:14)*scaleUnit
             Style.RuledText {font.family:Style.Theme.bodyFont;visible:lib.selectedPage===0;text:"Choose a heading above to view its original PDF page. Search results never display the jumbled two-column extracted text.";font.pixelSize:24*scaleUnit;width:parent.width;wrapMode:Text.WordWrap}
 
             Column {objectName:"libraryImportSection";property bool paginationBlock:true;width:parent.width;spacing:(Style.Theme.name==="journal"?0:14)*scaleUnit
             UiButton {label:"IMPORT OFFLINE SRD JSON";width:575*scaleUnit;height:(Style.Theme.name==="journal"?48:82)*scaleUnit;dark:true;onActivated:game.importLibrary()}
             Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:20*scaleUnit;text:"The corrected heading-only SRD index is built in. Original pages are bundled as PNG images in rules-pages/. Older page-text indexes are ignored."}
             Style.RuledText {font.family:Style.Theme.bodyFont;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:20*scaleUnit;text:"This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."}
+            }
             }
         }
