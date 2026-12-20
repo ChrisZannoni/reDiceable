@@ -43,6 +43,7 @@ Rectangle {
     onHeightChanged:partIndex=0
     onWidthChanged:partIndex=0
     readonly property bool loading:columnImage.status===Image.Loading
+    MouseArea {anchors.fill:parent}
     Image {
         id:columnImage
         objectName:"columnPageImage"

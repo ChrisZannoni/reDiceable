@@ -32,7 +32,9 @@ int main(int argc,char**argv){
   CHECK(QMetaObject::invokeMethod(game,"setAppTheme",Q_RETURN_ARG(bool,ok),Q_ARG(QString,style)));CHECK(ok);
   for(int page:{2,3}){CHECK(QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,page)));waitForUi(root,180);waitForRefresh(root);window.grabWindow();CHECK(paper->property("pageCount").toInt()>1);
    std::function<QQuickItem*(QQuickItem*)> editButton=[&](QQuickItem*i)->QQuickItem*{auto pos=i->mapToItem(paper,{i->width()/2,i->height()/2});if(i->isVisible()&&i->property("label").toString()=="EDIT"&&pos.y()>30&&pos.y()<paper->property("paintSpan").toDouble()-30&&pos.x()>240)return i;for(auto c:i->childItems())if(auto b=editButton(c))return b;return nullptr;};
-   for(bool mouse:{false,true}){paper->setProperty("contentY",0);QTest::qWait(100);window.grabWindow();auto edit=editButton(root);CHECK(edit);QPoint from=edit->mapToScene({edit->width()/2,edit->height()/2}).toPoint();auto saved=game->property("character");
+   for(bool textSurface:{false,true})for(bool mouse:{false,true}){paper->setProperty("contentY",0);QTest::qWait(100);window.grabWindow();auto edit=editButton(root);CHECK(edit);QQuickItem*start=edit;
+    if(textSurface){std::function<QQuickItem*(QQuickItem*)> title=[&](QQuickItem*i)->QQuickItem*{auto p=i->mapToItem(paper,{i->width()/2,i->height()/2});auto text=i->property("text").toString();if(i->isVisible()&&(text.contains("Demo spell")||text.startsWith("Demo item"))&&p.y()>20&&p.y()<paper->property("paintSpan").toDouble()-20)return i;for(auto c:i->childItems())if(auto hit=title(c))return hit;return nullptr;};start=title(root);CHECK(start);}
+    QPoint from=start->mapToScene({start->width()/2,start->height()/2}).toPoint();auto saved=game->property("character");
     if(mouse)mouseSwipe(window,from,from-QPoint(220,0));else swipe(window,from,from-QPoint(220,0));waitForRefresh(root);CHECK(paper->property("pageNumber").toInt()==2);CHECK(game->property("character")==saved);auto editor=root->findChild<QQuickItem*>("pageEditor");CHECK(!editor||!editor->isVisible());
    }
   }

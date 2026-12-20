@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.7 / Paper Pro beta.34
+
+- Retain swipe input on static card/text surfaces using an invisible input area behind paginated content and Library column images. Controls retain their own taps.
+- Cover spell/item titles and plain card bodies in swipe regression checks.
+
 ## 2.4.6 / Paper Pro beta.33
 
 - Accept swipe drags delivered through child controls as mouse events as well as direct touch events. Preserve ordinary taps and cancel the underlying control when a swipe takes over.

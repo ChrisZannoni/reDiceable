@@ -165,6 +165,9 @@ Rectangle {
         clip: true
         interactive: false
         boundsBehavior: Flickable.StopAtBounds
+        // Keep this input surface outside the measured page contents.
+        // AppLoad retains static-card presses; controls above retain their taps.
+        MouseArea {objectName:"pageSwipeSurface";width:viewport.contentWidth;height:viewport.contentHeight;z:-1;enabled:pageSwipe.enabled}
         Item {
             id: pageContent
             width: viewport.contentWidth
@@ -174,6 +177,7 @@ Rectangle {
     property bool externalSwipePagination:false
     signal swipePageRequested(int direction)
     SwipePager {
+        id:pageSwipe
         parent:root
         enabled:root.externalSwipePagination||root.pageCount>1||root.maxX>0
         onSwiped:function(direction,horizontal){

@@ -113,3 +113,6 @@ target_link_libraries(rediceable-refresh-layout-tests PRIVATE Qt6::Quick Qt6::Qm
 
 add_executable(rediceable-controls-layout-tests controls-layout-tests.cpp)
 target_link_libraries(rediceable-controls-layout-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)
+
+add_executable(rediceable-swipe-surface-tests swipe-surface-tests.cpp)
+target_link_libraries(rediceable-swipe-surface-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)
