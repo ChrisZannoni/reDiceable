@@ -1,4 +1,4 @@
-# reDiceable for reMarkable Paper Pro — beta 31
+# reDiceable for reMarkable Paper Pro — beta 35
 
 This is a separate **ARM64** build of reDiceable 2.4.8 for **reMarkable Paper Pro (ferrari)**. It is not for Paper Pro Move, Paper Pure, or reMarkable 2. The RM2 download remains available separately.
 
