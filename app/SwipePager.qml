@@ -2,8 +2,10 @@ import QtQuick
 DragHandler {
     id:gesture
     target:null
-    property bool mouseEnabled:false
+    // Child MouseAreas can receive a finger drag as synthesized mouse events.
+    property bool mouseEnabled:true
     acceptedDevices:PointerDevice.TouchScreen|PointerDevice.TouchPad|(mouseEnabled?PointerDevice.Mouse:0)
+    grabPermissions:PointerHandler.CanTakeOverFromItems|PointerHandler.CanTakeOverFromHandlersOfDifferentType|PointerHandler.ApprovesTakeOverByAnything
     dragThreshold:40
     property real minimumDistance:65
     property real distanceX:0

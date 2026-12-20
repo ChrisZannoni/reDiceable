@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.6 / Paper Pro beta.33
+
+- Accept swipe drags delivered through child controls as mouse events as well as direct touch events. Preserve ordinary taps and cancel the underlying control when a swipe takes over.
+- Check actual spell and inventory controls in all six styles with both input paths.
+
 ## 2.4.5 / Paper Pro beta.32
 
 - Journal dialogs and the ellipsis menu use the original v2.4.3 rectangle outline. Smaller controls retain varied frames.

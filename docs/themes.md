@@ -1,6 +1,6 @@
 # App styles
 
-In reDiceable 2.4.5, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
+In reDiceable 2.4.6, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
 
 | Style | Appearance |
 |---|---|
@@ -60,3 +60,5 @@ Version 2.4.5 uses the original v2.4.3 rectangle drawing for Journal dialogs and
 The original v2.4.3 oval joins the five newer oval drawings, for six oval variations in Journal.
 
 [Five rectangles and six ovals](themes/journal-six-ovals.png), captured in ARM64 emulation.
+
+Version 2.4.6 handles swipe drags over controls through both direct touch and mouse-event delivery. Ordinary taps remain active; a swipe cancels the control underneath.
