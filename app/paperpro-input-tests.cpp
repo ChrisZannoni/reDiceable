@@ -10,7 +10,7 @@
 #include <QtTest>
 #define CHECK(x) do { if(!(x)){qCritical()<<__LINE__<<#x;return 1;} } while(0)
 int main(int argc,char**argv){
- QGuiApplication app(argc,argv);CHECK(QResource::registerResource("/home/root/xovi/exthome/appload/diceleaf/resources.rcc"));
+ QGuiApplication app(argc,argv);CHECK(QResource::registerResource(qEnvironmentVariable("REDICEABLE_RESOURCE_FILE","/home/root/xovi/exthome/appload/diceleaf/resources.rcc")));
  QQmlEngine engine;QQmlComponent component(&engine,QUrl("qrc:/diceleaf-appload/InkPad.qml"));auto ink=qobject_cast<QQuickItem*>(component.create());CHECK(ink);
  QQuickWindow window;window.resize(1620,2160);ink->setParentItem(window.contentItem());ink->setSize({1620,2160});window.show();QTest::qWait(60);
  auto paths=[&](){QQmlExpression expression(engine.rootContext(),ink,"JSON.stringify(paths)");return expression.evaluate().toString();};

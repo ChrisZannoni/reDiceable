@@ -13,6 +13,8 @@
 #include <QQuickWindow>
 #include <QTabletEvent>
 #include <QPointer>
+#include <QSet>
+#include <algorithm>
 #include <QSocketNotifier>
 #include <linux/input.h>
 #include <sys/ioctl.h>
@@ -133,50 +135,52 @@ class NativeInk : public PenInput {
     Q_PROPERTY(QString strokesJson READ strokesJson WRITE setStrokesJson NOTIFY pathsChanged)
     Q_PROPERTY(QString committedJson READ strokesJson NOTIFY pathsChanged)
     Q_PROPERTY(QVariantList paths READ paths NOTIFY pathsChanged)
+    Q_PROPERTY(bool incrementalCommit MEMBER m_incrementalCommit)
+    struct Stroke { QVector<QPointF> points; QPainterPath path; QRectF bounds; int sourceIndex=-1; };
 public:
     NativeInk(QQuickItem *parent=nullptr) : PenInput(parent) {
-        setOpaquePainting(true);
-        setFillColor(Qt::white);
+        setOpaquePainting(true); setFillColor(Qt::white);
         connect(this,&PenInput::penPressed,this,[this](qreal x,qreal y){
-            emit writingStarted(); m_strokes.append(QVector<QPointF>{}); append(x,y);
+            if(m_penActive){append(x,y);return;}
+            emit writingStarted();m_penActive=true;m_strokes.append(Stroke{});append(x,y);
         });
-        connect(this,&PenInput::penMoved,this,[this](qreal x,qreal y){append(x,y);});
-        connect(this,&PenInput::penReleased,this,[this](){commit();});
+        connect(this,&PenInput::penMoved,this,[this](qreal x,qreal y){if(m_penActive)append(x,y);});
+        connect(this,&PenInput::penReleased,this,[this](){finishPen();});
         connect(this,&PenInput::eraserMoved,this,[this](qreal x,qreal y){
-            if(!m_erasing){emit writingStarted();m_erasing=true;}
-            QPointF p(x,y);
-            if(m_lastErase.x()<0) erasePoint(p);
-            else {
-                int steps=qMax(1,int(std::ceil(QLineF(m_lastErase,p).length()/8)));
-                for(int i=1;i<=steps;++i)erasePoint(m_lastErase+(p-m_lastErase)*qreal(i)/steps);
-            }
-            m_lastErase=p;
+            if(m_penActive)finishPen();
+            if(!m_erasing){emit writingStarted();m_erasing=true;m_eraseChanges.clear();m_eraseOriginalCount=m_strokes.size();for(int i=0;i<m_strokes.size();i++)m_strokes[i].sourceIndex=i;}
+            const QPointF point(x,y);
+            if(!m_eraseHasPoint||point!=m_lastErase)eraseSweep(m_eraseHasPoint?m_lastErase:point,point);
+            m_lastErase=point;m_eraseHasPoint=true;
         });
-        connect(this,&PenInput::eraserReleased,this,[this](){
-            m_erasing=false;m_lastErase={-1,-1};commit();
-        });
+        connect(this,&PenInput::eraserReleased,this,[this](){finishErase();});
     }
-    QString strokesJson() const { return m_json; }
+    QString strokesJson() const {
+        if(m_jsonDirty){QJsonArray result;for(const auto &stroke:m_strokes)result.append(strokeJson(stroke));m_json=QString::fromUtf8(QJsonDocument(result).toJson(QJsonDocument::Compact));m_jsonDirty=false;}
+        return m_json;
+    }
     QVariantList paths() const {
         QVariantList result;
-        for(const auto &stroke:m_strokes){QVariantList points;for(auto p:stroke)points.append(QVariant(QVariantList{p.x(),p.y()}));result.append(QVariant(points));}
+        for(const auto &stroke:m_strokes){QVariantList points;for(auto p:stroke.points)points.append(QVariant(QVariantList{p.x(),p.y()}));result.append(QVariant(points));}
         return result;
     }
     void setStrokesJson(const QString &json) {
-        if(json==m_json)return;
-        auto doc=QJsonDocument::fromJson(json.toUtf8()); if(!doc.isArray())return;
-        m_strokes.clear();
-        for(auto value:doc.array()) {QVector<QPointF> stroke;for(auto point:value.toArray()){auto a=point.toArray();if(a.size()>=2)stroke.append({a[0].toDouble(),a[1].toDouble()});}if(!stroke.isEmpty())m_strokes.append(stroke);}
-        m_json=json; m_image=QImage(); rebuild();emit pathsChanged();
+        if(!m_jsonDirty&&json==m_json)return;
+        auto doc=QJsonDocument::fromJson(json.toUtf8());if(!doc.isArray())return;
+        m_penActive=false;m_erasing=false;m_eraseHasPoint=false;m_strokes.clear();
+        for(auto value:doc.array()){QVector<QPointF> points;for(auto point:value.toArray()){auto a=point.toArray();if(a.size()>=2)points.append({a[0].toDouble(),a[1].toDouble()});}if(!points.isEmpty())m_strokes.append(makeStroke(points));}
+        m_json=json;m_jsonDirty=false;m_image=QImage();rebuild();emit pathsChanged();
     }
-    Q_INVOKABLE void commit() {
-        QJsonArray result;
-        for(const auto &stroke:m_strokes){QJsonArray points;for(auto p:stroke)points.append(QJsonArray{p.x(),p.y()});result.append(points);}
-        m_json=QString::fromUtf8(QJsonDocument(result).toJson(QJsonDocument::Compact));
-        emit pathsChanged();emit strokeCommitted(m_json);
+    Q_INVOKABLE bool inputActive() const {return m_penActive||m_erasing;}
+    Q_INVOKABLE void flushInput(){finishPen();finishErase();}
+    Q_INVOKABLE void commit() {const auto json=strokesJson();emit pathsChanged();emit strokeCommitted(json);}
+    Q_INVOKABLE void clearInk(){m_penActive=false;m_erasing=false;m_eraseHasPoint=false;m_strokes.clear();m_jsonDirty=true;m_image=QImage();rebuild();commit();}
+    Q_INVOKABLE void eraseLast(){
+        flushInput();if(m_strokes.isEmpty())return;
+        const int count=m_strokes.size();auto dirty=m_strokes.takeLast().bounds.adjusted(-4,-4,4,4).toAlignedRect();m_jsonDirty=true;rebuild(dirty);
+        if(m_incrementalCommit){emit pathsChanged();emit strokesEdited(QString::fromUtf8(QJsonDocument(QJsonObject{{"count",count},{"edits",QJsonArray{QJsonObject{{"index",count-1},{"strokes",QJsonArray{}}}}}}).toJson(QJsonDocument::Compact)));}
+        else commit();
     }
-    Q_INVOKABLE void clearInk(){m_strokes.clear();m_image=QImage();rebuild();commit();}
-    Q_INVOKABLE void eraseLast(){if(!m_strokes.isEmpty()){m_strokes.removeLast();m_image=QImage();rebuild();commit();}}
     void paint(QPainter *painter) override {
         if(m_image.isNull())return;
         QRect region=painter->hasClipping()?painter->clipBoundingRect().toAlignedRect():m_image.rect();
@@ -186,26 +190,48 @@ signals:
     void pathsChanged();
     void writingStarted();
     void strokeCommitted(const QString &json);
+    void strokeAppended(const QString &json);
+    void strokesEdited(const QString &json);
 protected:
     void geometryChange(const QRectF &now,const QRectF &before) override {
         PenInput::geometryChange(now,before);
-        if(now.size()!=before.size()){m_image=QImage();rebuild();}
+        if(now.size()!=before.size()){for(auto &stroke:m_strokes)stroke=makeStroke(stroke.points,stroke.sourceIndex);m_image=QImage();rebuild();}
     }
 private:
+    void finishPen(){
+        if(!m_penActive)return;m_penActive=false;
+        if(!m_strokes.isEmpty())rebuild(m_strokes.last().bounds.adjusted(-4,-4,4,4).toAlignedRect());
+        if(m_incrementalCommit&&!m_strokes.isEmpty()){
+            emit pathsChanged();emit strokeAppended(QString::fromUtf8(QJsonDocument(strokeJson(m_strokes.last())).toJson(QJsonDocument::Compact)));
+        }else commit();
+    }
+    void finishErase(){
+        if(!m_erasing)return;m_erasing=false;m_eraseHasPoint=false;
+        if(m_incrementalCommit){
+            QJsonArray edits;auto indices=m_eraseChanges.values();std::sort(indices.begin(),indices.end());
+            for(int index:indices){QJsonArray replacements;for(const auto &stroke:m_strokes)if(stroke.sourceIndex==index)replacements.append(strokeJson(stroke));edits.append(QJsonObject{{"index",index},{"strokes",replacements}});}
+            emit pathsChanged();emit strokesEdited(QString::fromUtf8(QJsonDocument(QJsonObject{{"count",m_eraseOriginalCount},{"edits",edits}}).toJson(QJsonDocument::Compact)));
+        }else commit();
+    }
     QPointF pixel(QPointF p) const {return {p.x()*width(),p.y()*height()};}
     QPen inkPen() const {return QPen(QColor("#171717"),2.6,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin);}
+    static QJsonArray strokeJson(const Stroke &stroke){QJsonArray points;for(auto p:stroke.points)points.append(QJsonArray{p.x(),p.y()});return points;}
+    Stroke makeStroke(const QVector<QPointF> &points,int sourceIndex=-1) const {
+        Stroke stroke;stroke.points=points;stroke.sourceIndex=sourceIndex;
+        for(int i=0;i<points.size();i++){auto p=pixel(points[i]);if(i==0)stroke.path.moveTo(p);else stroke.path.lineTo(p);stroke.bounds=stroke.bounds.united(QRectF(p-QPointF(.01,.01),QSizeF(.02,.02)));}
+        return stroke;
+    }
     void rebuild(QRect dirty=QRect()) {
         if(width()<1||height()<1)return;
         if(m_image.size()!=QSize(qCeil(width()),qCeil(height()))){m_image=QImage(qCeil(width()),qCeil(height()),QImage::Format_RGB32);m_image.fill(Qt::white);dirty=m_image.rect();}
         if(dirty.isNull())dirty=m_image.rect();
+        dirty=dirty.intersected(m_image.rect());if(dirty.isEmpty())return;
         QPainter painter(&m_image);painter.setClipRect(dirty);painter.fillRect(dirty,Qt::white);
         painter.setRenderHint(QPainter::Antialiasing);painter.setPen(inkPen());
         for(const auto &stroke:m_strokes){
-            if(stroke.isEmpty())continue;
-            QPainterPath path;path.moveTo(pixel(stroke.first()));
-            for(int i=1;i<stroke.size();++i)path.lineTo(pixel(stroke[i]));
-            if(stroke.size()==1)path.lineTo(pixel(stroke.first())+QPointF(.1,0));
-            if(path.boundingRect().adjusted(-3,-3,3,3).intersects(dirty))painter.drawPath(path);
+            if(stroke.points.isEmpty()||!stroke.bounds.adjusted(-3,-3,3,3).intersects(dirty))continue;
+            if(stroke.points.size()==1){auto p=pixel(stroke.points.first());painter.drawLine(p,p+QPointF(.1,0));}
+            else painter.drawPath(stroke.path);
         }
         painter.end();update(dirty);
     }
@@ -213,37 +239,58 @@ private:
         if(m_strokes.isEmpty())return;
         auto &stroke=m_strokes.last();
         QPointF point(qBound(0.,x/qMax(1.,width()),1.),qBound(0.,y/qMax(1.,height()),1.));
-        if(stroke.size()>=20000 || (!stroke.isEmpty()&&stroke.last()==point))return;
-        QPointF previous=stroke.isEmpty()?point:stroke.last();
-        // Initialize the cache before adding the new segment, then rasterize only that segment.
+        if(stroke.points.size()>=20000||(!stroke.points.isEmpty()&&stroke.points.last()==point))return;
+        auto previous=stroke.points.isEmpty()?point:stroke.points.last();
         if(m_image.isNull())rebuild();
-        stroke.append(point);
+        const auto a=pixel(previous),p=pixel(point);
+        if(stroke.points.isEmpty())stroke.path.moveTo(p);else stroke.path.lineTo(p);
+        m_jsonDirty=true;stroke.points.append(point);stroke.bounds=stroke.bounds.united(QRectF(p-QPointF(.01,.01),QSizeF(.02,.02)));
         if(m_image.isNull())return;
-        QPainter painter(&m_image);painter.setRenderHint(QPainter::Antialiasing);painter.setPen(inkPen());
-        auto a=pixel(previous),b=pixel(point);if(a==b)b+=QPointF(.1,0);
-        painter.drawLine(a,b);painter.end();
+        auto b=p;if(a==b)b+=QPointF(.1,0);
+        QPainter painter(&m_image);painter.setRenderHint(QPainter::Antialiasing);painter.setPen(inkPen());painter.drawLine(a,b);painter.end();
         update(QRectF(a,b).normalized().adjusted(-4,-4,4,4).toAlignedRect());
     }
-    void erasePoint(QPointF eraser) {
-        QVector<QVector<QPointF>> result;QRectF dirty;bool changed=false;
-        auto near=[&](QPointF a,QPointF b){a=pixel(a);b=pixel(b);auto d=b-a;auto q=eraser-a;auto len=QPointF::dotProduct(d,d);qreal t=qBound(0.,len?QPointF::dotProduct(q,d)/len:0.,1.);return QLineF(eraser,a+t*d).length()<=16.;};
-        for(const auto &source:m_strokes){
-            QVector<QPointF> run;bool hit=false;
-            for(int i=0;i<source.size();++i){auto p=source[i];
-                if(near(p,p)){if(!run.isEmpty())result.append(run);run.clear();hit=true;}
-                else if(i>0&&near(source[i-1],p)){if(!run.isEmpty())result.append(run);run={p};hit=true;}
-                else run.append(p);
-            }
-            if(!run.isEmpty())result.append(run);
-            if(hit){changed=true;for(auto p:source){auto v=pixel(p);dirty=dirty.united(QRectF(v-QPointF(4,4),QSizeF(8,8)));}}
-        }
-        if(changed){m_strokes=std::move(result);rebuild(dirty.toAlignedRect());}
+    static qreal distanceSquared(QPointF p,QPointF a,QPointF b) {
+        auto d=b-a;const auto length=QPointF::dotProduct(d,d);
+        const qreal t=length?qBound(0.,QPointF::dotProduct(p-a,d)/length,1.):0.;
+        auto offset=p-(a+t*d);return QPointF::dotProduct(offset,offset);
     }
-    QVector<QVector<QPointF>> m_strokes;
+    void eraseSweep(QPointF from,QPointF to) {
+        const QRectF sweep=QRectF(from,to).normalized().adjusted(-20,-20,20,20);
+        QVector<Stroke> result;result.reserve(m_strokes.size());QRectF dirty;bool changed=false;
+        auto segmentNear=[&](QPointF a,QPointF b){
+            if(QLineF(a,b).intersects(QLineF(from,to),nullptr)==QLineF::BoundedIntersection)return true;
+            return qMin(qMin(distanceSquared(a,from,to),distanceSquared(b,from,to)),qMin(distanceSquared(from,a,b),distanceSquared(to,a,b)))<=16.*16.;
+        };
+        auto mark=[&](QPointF a,QPointF b){dirty=dirty.united(QRectF(a,b).normalized().adjusted(-4,-4,4,4));};
+        for(const auto &source:m_strokes){
+            if(!source.bounds.intersects(sweep)){result.append(source);continue;}
+            QVector<QVector<QPointF>> runs;QVector<QPointF> run;bool hit=false;
+            for(int i=0;i<source.points.size();i++){
+                auto point=source.points[i],p=pixel(point);
+                if(distanceSquared(p,from,to)<=16.*16.){
+                    if(!run.isEmpty())runs.append(run);run.clear();hit=true;
+                    mark(i?pixel(source.points[i-1]):p,p);if(i+1<source.points.size())mark(p,pixel(source.points[i+1]));
+                }else if(i>0&&segmentNear(pixel(source.points[i-1]),p)){
+                    if(!run.isEmpty())runs.append(run);run={point};hit=true;mark(pixel(source.points[i-1]),p);
+                }else run.append(point);
+            }
+            if(!hit){result.append(source);continue;}
+            if(!run.isEmpty())runs.append(run);
+            for(const auto &points:runs)result.append(makeStroke(points,source.sourceIndex));
+            m_eraseChanges.insert(source.sourceIndex);changed=true;
+        }
+        if(changed){m_jsonDirty=true;m_strokes=std::move(result);rebuild(dirty.toAlignedRect());}
+    }
+    QVector<Stroke> m_strokes;
     QImage m_image;
-    QString m_json="[]";
-    QPointF m_lastErase{-1,-1};
-    bool m_erasing=false;
+    mutable QString m_json="[]";
+    mutable bool m_jsonDirty=false;
+    bool m_incrementalCommit=false,m_penActive=false;
+    QSet<int> m_eraseChanges;
+    int m_eraseOriginalCount=0;
+    QPointF m_lastErase;
+    bool m_erasing=false,m_eraseHasPoint=false;
 };
 
 class DiceleafPlugin : public QQmlExtensionPlugin {

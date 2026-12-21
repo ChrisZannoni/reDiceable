@@ -1,6 +1,6 @@
 # App styles
 
-In reDiceable 2.4.8, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
+In reDiceable 2.4.9, open **... -> Settings/Backup -> App Style** and tap a style. The change applies immediately and is saved for all characters on this tablet. Classic is the default.
 
 | Style | Appearance |
 |---|---|

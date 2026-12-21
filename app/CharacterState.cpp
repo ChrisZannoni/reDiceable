@@ -4,6 +4,7 @@
 #include <QMetaMethod>
 #include <QDebug>
 #include <QSet>
+#include <QThread>
 #include <QQuickWindow>
 #include <QQuickItem>
 #include <QQmlExpression>
@@ -71,8 +72,8 @@ CharacterState::CharacterState(QObject *parent) : QObject(parent)
     connect(this,&CharacterState::currencyChanged,this,&CharacterState::carryingChanged);
     m_currencySaveTimer.setInterval(300);
     connect(&m_currencySaveTimer,&QTimer::timeout,this,[this](){save();});
-    m_inkSaveTimer.setInterval(350);
-    connect(&m_inkSaveTimer, &QTimer::timeout, this, &CharacterState::flushInk);
+    m_inkSaveTimer.setInterval(1000);
+    connect(&m_inkSaveTimer, &QTimer::timeout, this, &CharacterState::autosaveInk);
     const QString folder = qEnvironmentVariable("DICELEAF_DATA_DIR", "/home/root/.local/share/Diceleaf/Diceleaf");
     QDir().mkpath(folder);
     m_path = folder + "/character.json";
@@ -1507,19 +1508,22 @@ void CharacterState::saveInkPage(int index,const QString &title,const QString &s
     QJsonArray a=m_data.value("inkPages").toArray();if(index<0||index>=a.size()||strokesJson.size()>2000000)return;
     const QJsonDocument parsed=QJsonDocument::fromJson(strokesJson.toUtf8());if(!parsed.isArray())return;
     QJsonObject page=a[index].toObject();page["title"]=title.left(100);page["strokes"]=parsed.array();a.replace(index,page);m_data["inkPages"]=a;
-    recordAction();
-    m_inkPending = true;
-    m_inkSaveTimer.start();
+    m_inkCacheKey=activeCharacterId()+":"+QString::number(index);m_inkCacheStrokes=parsed.array();m_inkCacheBytes=strokesJson.toUtf8().size();
+    scheduleInkSave();
 }
 
-CharacterState::~CharacterState() { if (m_inkPending || m_currencySaveTimer.isActive() || m_rollSaveTimer.isActive()) save(); }
+CharacterState::~CharacterState() {
+    if(m_inkPending||m_currencySaveTimer.isActive()||m_rollSaveTimer.isActive())save();
+    // Finish staging before the state/plugin or its storage directory is released.
+    if(m_inkSaveWorker)m_inkSaveWorker->wait();
+}
 
 void CharacterState::flushInk() {
+    m_inkWriting=false;
     if(m_currencySaveTimer.isActive() || m_rollSaveTimer.isActive()){m_currencySaveTimer.stop();save();}
     m_inkSaveTimer.stop();
     if (!m_inkPending) return;
-    m_inkPending = false;
-    save();
+    if(save())m_inkPending=false;
     emit changed();
 }
 

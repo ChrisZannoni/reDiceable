@@ -8,6 +8,8 @@
 #include <QHash>
 #include <QList>
 
+class QThread;
+
 class CharacterState : public QObject
 {
     Q_OBJECT
@@ -60,7 +62,7 @@ public:
     Q_INVOKABLE bool deleteCharacter(const QString &id, const QString &confirmation);
     Q_INVOKABLE bool saveFeatureRecord(int index, const QString &json);
     Q_INVOKABLE bool saveProfileSection(const QString &section, const QString &json);
-    Q_INVOKABLE void beginInkStroke() { m_inkSaveTimer.stop(); }
+    Q_INVOKABLE void beginInkStroke() { m_inkWriting=true; m_inkSaveTimer.stop(); }
     Q_INVOKABLE void flushInk();
     QVariantMap currency() const { return m_data.value("currency").toObject().toVariantMap(); }
     QVariantMap carrying() const;
@@ -132,6 +134,10 @@ public:
     Q_INVOKABLE void addInkPage();
     Q_INVOKABLE void deleteInkPage(int index);
     Q_INVOKABLE void saveInkPage(int index, const QString &title, const QString &strokesJson);
+    Q_INVOKABLE QString inkPageStrokes(int index);
+    Q_INVOKABLE void setInkPageTitle(int index,const QString &title);
+    Q_INVOKABLE void appendInkStroke(int index,const QString &title,const QString &json);
+    Q_INVOKABLE void applyInkEdits(int index,const QString &title,const QString &json);
 
 
     Q_INVOKABLE void damage(int amount);
@@ -211,6 +217,14 @@ private:
     QTimer m_rollSaveTimer;
     bool m_rollChangedCharacter = false;
     bool m_inkPending = false;
+    bool m_inkWriting = false;
+    bool m_inkSaveInFlight = false;
+    QThread *m_inkSaveWorker=nullptr;
+    Q_SLOT void autosaveInk();
+    void scheduleInkSave();
+    QString m_inkCacheKey;
+    QJsonArray m_inkCacheStrokes;
+    int m_inkCacheBytes=2;
     QJsonObject m_data;
     QJsonObject m_preferences;
     void normalizeTypedNotes();

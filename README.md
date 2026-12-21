@@ -2,9 +2,9 @@
 
 An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a compact interface designed for an e-ink screen.
 
-**Version:** 2.4.8
+**Version:** 2.4.9
 
-**Compiled app:** [reDiceable 2.4.8 ZIP](dist/reDiceable-2.4.8.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
+**Compiled app:** [reDiceable 2.4.9 ZIP](dist/reDiceable-2.4.9.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
 
 The compiled package needs no Qt SDK. First installs render the included SRD using Python/PyMuPDF; upgrades can reuse library images. See INSTALL.md for the tested model/firmware and existing Xovi/AppLoad prerequisites.
 
@@ -47,7 +47,7 @@ Demonstration character, captured from the compiled app on reMarkable 2. Click a
 - Spells, manual slot/feature counters, features and traits, training, and background details.
 - Automatic dice or Roll Your Own Dice instructions, roll feedback, and Undo for the last three actions in a session.
 - A searchable offline SRD library with full-page and enlarged column reading.
-- Native reMarkable handwriting through a notebook named for the active character, plus a separate Beta in-app notes page for legacy notes.
+- Native reMarkable handwriting through a notebook named for the active character, plus a separate Beta in-app notes page for legacy notes. Beta handwriting uses incremental stroke updates and background autosave; see [measured handwriting performance](docs/handwriting-performance.md).
 - Separate About and Settings/Backup pages, with refresh controls, character JSON export/import and a repository QR code.
 
 Character creation provides class-specific prompts and original SRD page links. Final choices and values are manual. New characters log leveled spell casts; their slot counters are used separately. Class features and condition markers do not automatically apply all game effects. Higher starting levels require reviewing each intervening class/subclass choice.
@@ -123,6 +123,7 @@ The build provides:
 - `rediceable-catalog-benchmark`: isolated catalog opening and silent background-preload checks; see [catalog performance](docs/catalog-performance.md).
 - `rediceable-roll-tests`: targeted dice updates, modifiers, Undo and persistence.
 - `rediceable-roll-benchmark`: isolated warmed-tab roll and first-frame timing; see [roll performance](docs/roll-performance.md).
+- `rediceable-ink-latency-tests` and `rediceable-ink-autosave-tests`: repeated-line input, eraser edits, quiet autosave, stale-snapshot rejection, switch/delete/close safety and persistence with sample notes.
 - `rediceable-typed-notes-benchmark`: isolated input/render/save timings with sample notes; see [measured typing performance](docs/typing-performance.md).
 - `diceleaf-appload-probe`: a load check against the installed app and current active character.
 
@@ -189,7 +190,7 @@ Class slot/Pact counters and Magic Initiate uses remain manually tracked. Mystic
 
 `diceleaf-spell-setup-tests` checks guided navigation, class/level/ritual filters, separate grant counts, Pact and Magic Initiate counters, spellbook preparation, duplicate linking, all Arcanum levels, draft isolation and step pagination across classes and starting levels.
 
-## Version 2.4.8 interface and distribution
+## Version 2.4.9 interface and distribution
 
 Adventurer's Journal uses black hand-drawn ovals and rectangles for key controls and stats, readable scribbles for unavailable actions, and compact ruled rows. The outlines center on the visible text and can sit between paper rules. Inventory separators share the weight/cost line.
 

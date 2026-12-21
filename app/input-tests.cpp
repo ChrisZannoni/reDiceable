@@ -25,7 +25,7 @@ int main(int argc, char **argv) {
     int markerPipe[2];
     if (pipe2(markerPipe, O_NONBLOCK | O_CLOEXEC) != 0) return 11;
     qputenv("DICELEAF_PEN_INPUT", QByteArray("/proc/self/fd/") + QByteArray::number(markerPipe[0]));
-    QResource::registerResource("/home/root/xovi/exthome/appload/diceleaf/resources.rcc");
+    QResource::registerResource(qEnvironmentVariable("REDICEABLE_RESOURCE_FILE","/home/root/xovi/exthome/appload/diceleaf/resources.rcc"));
     QQmlEngine engine;
     QQuickWindow window;
     window.resize(1000, 1000);
@@ -122,9 +122,12 @@ int main(int argc, char **argv) {
     QTemporaryDir isolated;
     qputenv("DICELEAF_DATA_DIR", isolated.path().toUtf8());
     QQmlComponent stateComponent(&engine);
-    stateComponent.setData("import QtQuick; import \"file:/home/root/xovi/exthome/appload/diceleaf/native\" as Native; Native.CharacterState {}", QUrl());
+    stateComponent.setData(QString("import QtQuick; import \"%1\" as Native; Native.CharacterState {}").arg(qEnvironmentVariable("REDICEABLE_NATIVE_IMPORT","file:/home/root/xovi/exthome/appload/diceleaf/native")).toUtf8(), QUrl());
     auto state=stateComponent.create();
     if (!state) return 17;
+    bool created=false;
+    QMetaObject::invokeMethod(state,"createCharacter",Q_RETURN_ARG(bool,created),Q_ARG(QString,QString("{\"name\":\"Input Demo\",\"className\":\"Fighter\",\"level\":1}")));
+    if(!created)return 26;
     QSignalSpy changes(state,SIGNAL(changed()));
     const QString sample="[[[0.1,0.2],[0.3,0.4]]]";
     QMetaObject::invokeMethod(state,"saveInkPage",Q_ARG(int,0),Q_ARG(QString,QString("test")),Q_ARG(QString,sample));

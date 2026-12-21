@@ -4,7 +4,7 @@ option(REDICEABLE_PAPER_PRO "Build for Paper Pro with Qt tablet input instead of
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_AUTOMOC ON)
 find_package(Qt6 REQUIRED COMPONENTS Quick Qml)
-add_library(diceleafnative SHARED plugin.cpp CharacterState.cpp CharacterState.h Leveling.cpp TypedNotes.cpp Catalog.cpp CharacterDeletion.cpp CreationDrafts.cpp Rest.cpp Proficiency.cpp Spellcasting.cpp Defenses.cpp)
+add_library(diceleafnative SHARED plugin.cpp CharacterState.cpp InkAutosave.cpp InkEdits.cpp CharacterState.h Leveling.cpp TypedNotes.cpp Catalog.cpp CharacterDeletion.cpp CreationDrafts.cpp Rest.cpp Proficiency.cpp Spellcasting.cpp Defenses.cpp)
 target_link_libraries(diceleafnative PRIVATE Qt6::Quick Qt6::Qml)
 if(REDICEABLE_PAPER_PRO)
     if(NOT CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
@@ -119,3 +119,9 @@ target_link_libraries(rediceable-swipe-surface-tests PRIVATE Qt6::Quick Qt6::Qml
 
 add_executable(rediceable-pagination-ui-tests pagination-ui-tests.cpp)
 target_link_libraries(rediceable-pagination-ui-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)
+
+add_executable(rediceable-ink-latency-tests ink-latency-tests.cpp)
+target_link_libraries(rediceable-ink-latency-tests PRIVATE Qt6::Quick Qt6::Qml Qt6::Test)
+
+add_executable(rediceable-ink-autosave-tests ink-autosave-tests.cpp)
+target_link_libraries(rediceable-ink-autosave-tests PRIVATE diceleafnative Qt6::Quick Qt6::Qml Qt6::Test)

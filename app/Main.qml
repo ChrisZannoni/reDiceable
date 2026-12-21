@@ -9,7 +9,7 @@ Rectangle {
     property bool repaintPaper: false
     color: repaintPaper ? Style.Theme.paperFor("#F7F7F2") : Style.Theme.paperFor("#F7F7F3")
     signal close
-    function unloading() { if(characterCreator.item&&characterCreator.item.visible)characterCreator.item.saveDraft();flushTypedDraft();game.flushInk() }
+    function unloading() { if(characterCreator.item&&characterCreator.item.visible)characterCreator.item.saveDraft();flushTypedDraft();if(page===7)finishInkPage();game.flushInk() }
     property var settledPaneStamps:({})
     property int geometryRevision:0
     readonly property real libraryPageHeight:scroller.height-pad*2
@@ -513,11 +513,12 @@ Rectangle {
     }
     function saveInkTitle() {
         if (!(c.inkPages || []).length) return;
-        game.saveInkPage(inkIndex, notePageTitle.text, JSON.stringify(fullPageInk.paths));
-        game.flushInk();
+        game.setInkPageTitle(inkIndex,notePageTitle.text);
+        if(!fullPageInk.inputActive())game.flushInk();
     }
+    function finishInkPage(){fullPageInk.flushInput();saveInkTitle();game.flushInk()}
     function showInkPage(index) {
-        resetInkWarnings(); saveInkTitle();
+        resetInkWarnings(); finishInkPage();
         inkIndex = Math.max(0, Math.min((c.inkPages||[]).length-1, index));
         notePageTitle.text = inkPageTitle();
     }
@@ -825,7 +826,7 @@ Rectangle {
                 spacing: 14 * scaleUnit
                 UiButton {
                     label: "← BACK"; width: 240 * scaleUnit; height: parent.height; fontSize: 27 * scaleUnit
-                    onActivated: { app.resetInkWarnings(); app.saveInkTitle(); app.page=app.notesReturnPage }
+                    onActivated: { app.resetInkWarnings(); app.finishInkPage(); app.page=app.notesReturnPage }
                 }
                 Text {font.family:Style.Theme.headingFont;
                     width: notesHeader.width - 254*scaleUnit
@@ -874,7 +875,7 @@ Rectangle {
                     UiButton {
                         label: "+ PAGE"; width: 180*scaleUnit; height: parent.height; fontSize: 26*scaleUnit
                         onActivated: {
-                            app.resetInkWarnings(); app.saveInkTitle(); game.addInkPage();
+                            app.resetInkWarnings(); app.finishInkPage(); game.addInkPage();
                             app.inkIndex=(c.inkPages||[]).length-1;
                             notePageTitle.text=app.inkPageTitle()
                         }
@@ -933,7 +934,8 @@ Rectangle {
                     asynchronous:true
                     onStatusChanged:{if(status===Loader.Loading)app.beginLoading(fullPageInk,"beta notes");else if(status===Loader.Ready)app.finishLoading(fullPageInk);else if(status===Loader.Error)app.loadingFailed(fullPageInk,"Unable to open beta notes.")}
                     active: app.page === 7
-                    property var paths: item ? item.paths : []
+                    function inputActive(){return item?item.inputActive():false}
+                    function flushInput(){if(item)item.flushInput()}
                     function eraseLast() { if(item) item.eraseLast() }
                     function clearInk() { if(item) item.clearInk() }
                     width: parent.width
@@ -941,8 +943,11 @@ Rectangle {
                     sourceComponent: Component { InkPad {
                     width: fullPageInk.width
                     height: fullPageInk.height
-                    strokesJson: (c.inkPages&&c.inkPages[app.inkIndex])?JSON.stringify(c.inkPages[app.inkIndex].strokes||[]):"[]"
+                    incrementalCommit:true
+                    strokesJson:{var pages=c.inkPages;return pages&&pages[app.inkIndex]?game.inkPageStrokes(app.inkIndex):"[]"}
                     onStrokeCommitted: (json) => game.saveInkPage(app.inkIndex,notePageTitle.text,json)
+                    onStrokeAppended:(json)=>game.appendInkStroke(app.inkIndex,notePageTitle.text,json)
+                    onStrokesEdited:(json)=>game.applyInkEdits(app.inkIndex,notePageTitle.text,json)
                     onWritingStarted: game.beginInkStroke()
                     } }
                 }

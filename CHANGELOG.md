@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.9 / Paper Pro beta.36
+
+- Send only new strokes and edited fragments from Beta in-app handwriting to the character model; remove the live conversion of every stored point after each stroke.
+- Serialize and sync quiet handwriting autosaves off the UI thread, then publish only current snapshots without invalidating the writing surface. Explicit flush, switching, deletion and shutdown retain safe save ordering.
+- Cache stroke paths and bounds, erase a swept region once per movement, and repaint only removed segments. Preserve raw Marker and Qt pen/eraser input and the existing saved-note format.
+- Add sample-note latency and autosave-race regressions; verify pixel-identical erased-note reloads. See docs/handwriting-performance.md for measured tablet timings.
+
 ## 2.4.8 / Paper Pro beta.35
 
 - Fit the Library controls, search result window and import/footer information on one outer page. Only the search results paginate.
