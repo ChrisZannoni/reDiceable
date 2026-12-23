@@ -13,12 +13,13 @@
 NotesPaper::NotesPaper(QQuickItem *parent):QQuickPaintedItem(parent){
  setFillColor(Qt::transparent);setOpaquePainting(false);setAcceptedMouseButtons(Qt::NoButton);setAcceptTouchEvents(false);
  m_restoreTimer.setSingleShot(true);m_restoreTimer.setInterval(60);connect(&m_restoreTimer,&QTimer::timeout,this,&NotesPaper::restorePending);
+ m_finalRestoreTimer.setSingleShot(true);m_finalRestoreTimer.setInterval(120);connect(&m_finalRestoreTimer,&QTimer::timeout,this,&NotesPaper::restoreAfterEraser);
  connect(this,&QQuickItem::windowChanged,this,[this](QQuickWindow *next){if(m_window)m_window->removeEventFilter(this);m_window=next;if(m_window)m_window->installEventFilter(this);});
 }
-NotesPaper::~NotesPaper(){m_restoreTimer.stop();disconnect(this,nullptr,this,nullptr);if(m_window)m_window->removeEventFilter(this);if(m_fd>=0)::close(m_fd);}
+NotesPaper::~NotesPaper(){m_restoreTimer.stop();m_finalRestoreTimer.stop();disconnect(this,nullptr,this,nullptr);if(m_window)m_window->removeEventFilter(this);if(m_fd>=0)::close(m_fd);}
 void NotesPaper::setPattern(const QString &value){
  if(!NotePaper::valid(value)||value==m_pattern)return;
- m_pattern=value;m_pendingRect={};m_restoreTimer.stop();m_hasErasePoint=false;
+ m_pattern=value;m_pendingRect={};m_restoreTimer.stop();m_finalRestoreTimer.stop();m_hasErasePoint=false;m_eraserRestorePending=false;
  if(value!="blank")ensureTracking();emit patternChanged();update();
 }
 void NotesPaper::setInputActive(bool value){if(value==m_inputActive)return;m_inputActive=value;if(!value){m_hasErasePoint=false;if(!m_pendingRect.isEmpty())m_restoreTimer.start(16);}}
@@ -31,16 +32,29 @@ void NotesPaper::paint(QPainter *painter){
 void NotesPaper::requestRestore(const QRectF &rect){
  if(m_pattern=="blank"||!isVisible())return;
  const auto bounded=rect.toAlignedRect().intersected(boundingRect().toAlignedRect());if(bounded.isEmpty())return;
- m_pendingRect=m_pendingRect.united(bounded);if(!m_restoreTimer.isActive())m_restoreTimer.start();
+ m_eraserRestorePending=true;m_pendingRect=m_pendingRect.united(bounded);if(!m_restoreTimer.isActive())m_restoreTimer.start();
 }
-void NotesPaper::finishStroke(){if(!m_pendingRect.isEmpty())m_restoreTimer.start(16);}
+void NotesPaper::finishStroke(){
+ if(!m_pendingRect.isEmpty())m_restoreTimer.start(16);
+ if(m_eraserRestorePending)m_finalRestoreTimer.start();
+}
+void NotesPaper::restoreAfterEraser(){
+ if(!m_eraserRestorePending)return;
+ if(m_pattern=="blank"||!isVisible()||!m_inputActive){m_eraserRestorePending=false;return;}
+ // Never repaint over a new stroke that has already started.
+ if(m_contact){m_finalRestoreTimer.start();return;}
+ m_eraserRestorePending=false;m_pendingRect={};m_restoreTimer.stop();
+ m_lastRestored=boundingRect().toAlignedRect();++m_restorations;update();
+ qInfo()<<"Notes paper final eraser redraw"<<m_restorations;
+}
 void NotesPaper::restorePending(){
  const auto rect=m_pendingRect;m_pendingRect={};if(rect.isEmpty()||m_pattern=="blank"||!isVisible())return;
  m_lastRestored=rect;++m_restorations;update(rect);
 }
 void NotesPaper::erasePoint(const QPointF &point){
+ m_finalRestoreTimer.stop();
  const auto from=m_hasErasePoint?m_lastErasePoint:point;
- m_lastEraseRect=QRectF(from,point).normalized().adjusted(-26,-26,26,26).toAlignedRect();requestRestore(m_lastEraseRect);m_lastErasePoint=point;m_hasErasePoint=true;
+ m_lastEraseRect=QRectF(from,point).normalized().adjusted(-64,-64,64,64).toAlignedRect();requestRestore(m_lastEraseRect);m_lastErasePoint=point;m_hasErasePoint=true;
 }
 void NotesPaper::ensureTracking(){
  if(m_trackingAttempted)return;m_trackingAttempted=true;
@@ -75,6 +89,6 @@ bool NotesPaper::eventFilter(QObject *,QEvent *event){
  // Observe, never consume or redirect native pen/eraser input.
  if(m_fd>=0||!m_inputActive||!isVisible()||m_pattern=="blank")return false;
  if(event->type()!=QEvent::TabletPress&&event->type()!=QEvent::TabletMove&&event->type()!=QEvent::TabletRelease)return false;
- auto tablet=static_cast<QTabletEvent*>(event);if(tablet->pointerType()!=QPointingDevice::PointerType::Eraser)return false;
+ auto tablet=static_cast<QTabletEvent*>(event);m_contact=event->type()!=QEvent::TabletRelease;if(tablet->pointerType()!=QPointingDevice::PointerType::Eraser)return false;
  erasePoint(mapFromScene(tablet->position()));if(event->type()==QEvent::TabletRelease){m_hasErasePoint=false;finishStroke();}return false;
 }

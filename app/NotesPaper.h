@@ -27,9 +27,9 @@ signals:void patternChanged();
 protected:bool eventFilter(QObject *object,QEvent *event)override;
 private:
  QString m_pattern="blank",m_cachedPattern;QImage m_overlay;
- QPointer<QQuickWindow> m_window;QTimer m_restoreTimer;
+ QPointer<QQuickWindow> m_window;QTimer m_restoreTimer,m_finalRestoreTimer;
  QRect m_pendingRect,m_lastRestored,m_lastEraseRect;QPointF m_lastErasePoint;
  int m_fd=-1,m_minX=0,m_maxX=0,m_minY=0,m_maxY=0,m_rawX=0,m_rawY=0,m_restorations=0;
- bool m_inputActive=false,m_trackingAttempted=false,m_contact=false,m_rubber=false,m_erasing=false,m_hasErasePoint=false;
- void ensureTracking();void readEvents();void erasePoint(const QPointF &point);void restorePending();
+ bool m_inputActive=false,m_trackingAttempted=false,m_contact=false,m_rubber=false,m_erasing=false,m_hasErasePoint=false,m_eraserRestorePending=false;
+ void ensureTracking();void readEvents();void erasePoint(const QPointF &point);void restorePending();void restoreAfterEraser();
 };
