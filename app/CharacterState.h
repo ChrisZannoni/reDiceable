@@ -25,6 +25,7 @@ class CharacterState : public QObject
     Q_PROPERTY(bool hasCharacter READ hasCharacter NOTIFY charactersChanged)
     Q_PROPERTY(QVariantList typedNotesPages READ typedNotesPages NOTIFY typedNotesChanged)
     Q_PROPERTY(bool typedNotesOnNav READ typedNotesOnNav NOTIFY settingsChanged)
+    Q_PROPERTY(QString notesOnNav READ notesOnNav NOTIFY settingsChanged)
     Q_PROPERTY(QVariantMap screenRefresh READ screenRefresh NOTIFY refreshSettingsChanged)
     Q_PROPERTY(QString appTheme READ appTheme NOTIFY appThemeChanged)
     Q_PROPERTY(QString nativeNotebookName READ nativeNotebookName NOTIFY changed)
@@ -42,6 +43,7 @@ class CharacterState : public QObject
     Q_PROPERTY(QVariantMap classLevelingGuide READ classLevelingGuide NOTIFY guideChanged)
 public:
     explicit CharacterState(QObject *parent = nullptr);
+    CharacterState(const QString &dataDirectory,QObject *parent);
     ~CharacterState() override;
     int undoCount() const { return m_undoStates.size(); }
     QVariantMap lastAction() const { return {{"message",m_data.value("log").toString("Ready")},{"roll",m_data.value("lastRoll").toObject().toVariantMap()}}; }
@@ -185,7 +187,9 @@ public:
     QString appTheme() const;
     Q_INVOKABLE bool setAppTheme(const QString &name);
     Q_INVOKABLE bool setScreenRefresh(const QString &mode,int interval,bool manual);
-    bool typedNotesOnNav() const { return m_preferences.value("typedNotesOnNav").toBool(); }
+    QString notesOnNav() const;
+    bool typedNotesOnNav() const { return notesOnNav()=="typed"; }
+    Q_INVOKABLE bool setNotesOnNav(const QString &mode);
     Q_INVOKABLE bool setTypedNotesOnNav(bool enabled);
     Q_INVOKABLE QString addTypedPage();
     Q_INVOKABLE bool saveTypedPage(const QString &id,const QString &title,const QString &text);

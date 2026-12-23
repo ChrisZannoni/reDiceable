@@ -1,6 +1,12 @@
 #include <QQmlExtensionPlugin>
 #include <qqml.h>
 #include "CharacterState.h"
+#include "NativeNotesStore.h"
+#include "NativeInkBridge.h"
+#include "notes/FastNotesImage.h"
+#include <QQuickImageProvider>
+#include <QQmlEngine>
+#include <QUrl>
 
 #include <QDebug>
 
@@ -293,12 +299,28 @@ private:
     bool m_erasing=false,m_eraseHasPoint=false;
 };
 
+class NotesImageProvider:public QQuickImageProvider {
+public:NotesImageProvider():QQuickImageProvider(QQuickImageProvider::Image){}
+ QImage requestImage(const QString &id,QSize *size,const QSize &requested)override{
+  auto url=QUrl::fromPercentEncoding(id.toUtf8());const auto path=QUrl(url).toLocalFile();
+  if(!path.contains("/native-notes/"))return {};
+  auto image=NoteBitmap::read(path);if(size)*size=image.size();if(!image.isNull()&&requested.width()>0&&requested.height()>0)return image.scaled(requested,Qt::KeepAspectRatio,Qt::SmoothTransformation);return image;
+ }
+};
+class PreviewCharacterState:public CharacterState {
+    Q_OBJECT
+public:explicit PreviewCharacterState(QObject *parent=nullptr):CharacterState("/home/root/.local/share/reDiceablePreview",parent){}
+};
 class DiceleafPlugin : public QQmlExtensionPlugin {
     Q_OBJECT
     Q_PLUGIN_METADATA(IID QQmlExtensionInterface_iid)
 public:
+    void initializeEngine(QQmlEngine *engine,const char *)override{if(!engine->imageProvider("rediceable-notes"))engine->addImageProvider("rediceable-notes",new NotesImageProvider);}
     void registerTypes(const char *uri) override {
-        qmlRegisterType<CharacterState>(uri, 1, 0, "CharacterState");
+        if(QByteArray(uri)=="DiceleafPreview")qmlRegisterType<PreviewCharacterState>(uri, 1, 0, "CharacterState");
+        else qmlRegisterType<CharacterState>(uri, 1, 0, "CharacterState");
+        qmlRegisterType<NativeNotesStore>(uri,1,0,"NotesStore");
+        qmlRegisterType<NativeInkBridge>(uri,1,0,"InkBridge");
 
         qmlRegisterType<PenInput>(uri, 1, 0, "PenInput");
         qmlRegisterType<NativeInk>(uri, 1, 0, "NativeInk");

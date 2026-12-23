@@ -65,6 +65,13 @@ objectName:"refreshIntervalInput";anchors.fill:parent;anchors.margins:(Style.The
             Style.RuledText {font.family:Style.Theme.headingFont;objectName:"refreshSettingsError";visible:root.error.length>0;text:root.error;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit;font.bold:true}
         }
     }
+    Style.RuledText {font.family:Style.Theme.headingFont;text:"NOTES ON THE MAIN NAV";font.pixelSize:32*root.scaleUnit;font.bold:true}
+    Row {objectName:"notesNavChoices";width:parent.width;spacing:14*root.scaleUnit
+        RefreshRadio {objectName:"notesNavTyped";label:"Typed notes";selected:root.game.notesOnNav==="typed";unit:root.scaleUnit;width:(parent.width-28*root.scaleUnit)/3;onActivated:if(!root.game.setNotesOnNav("typed"))root.error=root.game.characterError}
+        RefreshRadio {objectName:"notesNavInApp";label:"Notes";selected:root.game.notesOnNav==="in-app";unit:root.scaleUnit;width:(parent.width-28*root.scaleUnit)/3;onActivated:if(!root.game.setNotesOnNav("in-app"))root.error=root.game.characterError}
+        RefreshRadio {objectName:"notesNavNative";label:"Native notes";selected:root.game.notesOnNav==="native";unit:root.scaleUnit;width:(parent.width-28*root.scaleUnit)/3;onActivated:if(!root.game.setNotesOnNav("native"))root.error=root.game.characterError}
+    }
+    Style.RuledText {font.family:Style.Theme.bodyFont;text:"The other notes options remain in the ellipsis menu.";font.pixelSize:25*root.scaleUnit}
     Style.RuledText {font.family:Style.Theme.headingFont;text:"BACKUP & IMPORT";font.pixelSize:33*root.scaleUnit;font.bold:true}
     Style.RuledText {font.family:Style.Theme.bodyFont;text:"Active character: "+(root.game.hasCharacter?root.game.character.name:"None yet");width:parent.width;elide:Text.ElideRight;font.pixelSize:29*root.scaleUnit}
     Row {width:parent.width;spacing:18*root.scaleUnit
@@ -72,7 +79,7 @@ objectName:"refreshIntervalInput";anchors.fill:parent;anchors.margins:(Style.The
         UiButton {objectName:"importCharacterButton";label:"IMPORT CHARACTER";width:(parent.width-18*root.scaleUnit)/2;height:86*root.scaleUnit;fontSize:28*root.scaleUnit;onActivated:{root.game.importFromFile();root.backupMessage=root.game.lastAction.message||""}}
     }
     Style.RuledText {font.family:Style.Theme.bodyFont;text:"Export saves the active character to /home/root/diceleaf-export.json. To import, place a reDiceable character file at /home/root/diceleaf-import.json. Import replaces the active character; Undo can restore the previous state.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit}
-    Style.RuledText {font.family:Style.Theme.bodyFont;text:"Characters save automatically on the tablet. Native reMarkable notebooks are managed by reMarkable and are not included in this character export.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit}
+    Style.RuledText {font.family:Style.Theme.bodyFont;text:"Characters save automatically. Handwritten Notes images are stored separately; character JSON export does not include them or native reMarkable notebooks.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit}
     Style.RuledText {font.family:Style.Theme.headingFont;objectName:"backupActionMessage";visible:root.backupMessage.length>0;text:root.backupMessage;width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:26*root.scaleUnit;font.bold:true}
 }
 

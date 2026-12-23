@@ -1,6 +1,7 @@
 # Build output and generated reference images
 /build/
 /build-paperpro/
+/build-notes-preview/
 /app/build/
 /app/resources.rcc
 /app/rules-pages/

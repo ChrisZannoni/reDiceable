@@ -41,13 +41,7 @@ Item {
     Column {
         id:toolbar;width:parent.width;spacing:8*root.scaleUnit
         Row {width:parent.width;spacing:8*root.scaleUnit
-            Style.RuledText {font.family:Style.Theme.headingFont;text:"TYPED NOTES";width:parent.width-954*root.scaleUnit;height:48*root.scaleUnit;font.pixelSize:30*root.scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
-            UiButton {id:navToggle;objectName:"typedNotesNavToggle";label:"";width:470*root.scaleUnit;height:42*root.scaleUnit;onActivated:{if(root.game.setTypedNotesOnNav(!root.game.typedNotesOnNav))root.error="";else root.error=root.game.characterError;root.refreshRequested()}
-            Row {x:10*root.scaleUnit;anchors.verticalCenter:parent.verticalCenter;spacing:12*root.scaleUnit
-                Rectangle {width:26*root.scaleUnit;height:26*root.scaleUnit;border.width:Style.Theme.lineWidth(2);border.color:"#222";color:root.game.typedNotesOnNav?"#171717":"white";Loader {anchors.fill:parent;active:Style.Theme.name==="journal";sourceComponent:Component {Style.ButtonFrame {frameKind:"field";fillColor:root.game.typedNotesOnNav?"#171717":"white";detailColor:root.game.typedNotesOnNav?"white":"#171717"}}}Style.RuledText {font.family:Style.Theme.headingFont;visible:root.game.typedNotesOnNav;text:"✓";anchors.centerIn:parent;color:"white";font.bold:true;font.pixelSize:23*root.scaleUnit}}
-                Style.RuledText {font.family:Style.Theme.bodyFont;text:"Show this on the main nav";font.pixelSize:25*root.scaleUnit;color:navToggle.inverted?"white":"#171717"}
-            }
-        }
+            Style.RuledText {font.family:Style.Theme.headingFont;text:"TYPED NOTES";width:parent.width-444*root.scaleUnit;height:48*root.scaleUnit;font.pixelSize:30*root.scaleUnit;font.bold:true;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
             UiButton {journalAlignToRules:false;objectName:"previousTypedPage";label:"PREV";enabled:root.pageIndex>0;width:100*root.scaleUnit;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.turnPage(-1)}
             Style.RuledText {font.family:Style.Theme.headingFont;objectName:"typedPageNumber";text:(root.pageIndex+1)+" / "+root.pages.length;width:92*root.scaleUnit;height:48*root.scaleUnit;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignHCenter;font.pixelSize:25*root.scaleUnit;font.bold:true}
             UiButton {journalAlignToRules:false;objectName:"nextTypedPage";label:"NEXT";enabled:root.pageIndex+1<root.pages.length;width:100*root.scaleUnit;height:48*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.turnPage(1)}

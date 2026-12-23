@@ -36,7 +36,7 @@ int main(int argc,char **argv){
  QMetaObject::invokeMethod(root->findChild<QObject *>("profileEditorSave"),"activated");waitForUi(root);if(editor->property("visible").toBool()||game->property("character").toMap()["name"].toString()!="Aster Prime"||game->property("character").toMap()["level"].toInt()!=4)return 7;
  if(!root->findChild<QObject *>("notebookRenameNotice")->property("visible").toBool()||root->findChild<QObject *>("renamedNotebookName")->property("text").toString()!="Aster Prime"||root->findChild<QObject *>("profileEditorViewport")->property("showControls").toBool())return 8;QMetaObject::invokeMethod(root->findChild<QObject *>("notebookRenameDone"),"activated");
  QMetaObject::invokeMethod(game,"undoLastAction");if(game->property("character").toMap()!=beforeEdit)return 8;
- QMetaObject::invokeMethod(root->findChild<QObject *>("typedNotesMenuItem"),"activated");waitForUi(root,120);if(root->property("page").toInt()!=13||root->findChild<QObject *>("betaNotesNotice")->property("visible").toBool())return 9;
+ QMetaObject::invokeMethod(root->findChild<QObject *>("typedNotesMenuItem"),"activated");waitForUi(root,120);if(root->property("page").toInt()!=13||(root->findChild<QObject *>("betaNotesNotice")!=nullptr))return 9;
  auto typed=root->findChild<QObject *>("typedNotesPage"),body=root->findChild<QObject *>("typedPageBody"),title=root->findChild<QObject *>("typedPageTitle");if(!typed||!body||body->property("text").toString()!="Legacy typed notes\nSecond line.")return 10;
  // Regression: input method commits and automatic text-section changes must
  // retain focus and never request the full-screen refresh that dismisses the keyboard.
@@ -60,7 +60,7 @@ int main(int argc,char **argv){
  title->setProperty("text","Session one");body->setProperty("text","Autosaved on page one.");waitForUi(root,2200);pages=game->property("typedNotesPages").toList();if(pages[0].toMap()["text"].toString()!="Autosaved on page one.")return 11;
  QMetaObject::invokeMethod(root->findChild<QObject *>("addTypedPage"),"activated");waitForUi(root,80);if(game->property("typedNotesPages").toList().size()!=2||typed->property("pageIndex").toInt()!=1)return 12;
  body->setProperty("text","Second page must survive navigation.");QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,0));waitForUi(root,50);pages=game->property("typedNotesPages").toList();if(pages[1].toMap()["text"].toString()!="Second page must survive navigation.")return 13;
- QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,13));waitForUi(root,80);QMetaObject::invokeMethod(root->findChild<QObject *>("typedNotesNavToggle"),"activated");waitForUi(root,50);
+ QMetaObject::invokeMethod(root,"navigate",Q_ARG(QVariant,13));waitForUi(root,80);if(root->findChild<QObject *>("typedNotesNavToggle"))return 36;QMetaObject::invokeMethod(game,"setNotesOnNav",Q_RETURN_ARG(bool,ok),Q_ARG(QString,QString("typed")));waitForUi(root,50);
  root->setProperty("moreOpen",true);waitForUi(root,50);
  if(!game->property("typedNotesOnNav").toBool()||root->property("tabNames").value<QJSValue>().toVariant().toList().last().toString()!="TYPED NOTES"||root->findChild<QObject *>("typedNotesMenuItem")->property("visible").toBool()||!root->findChild<QObject *>("nativeNotesMenuItem")->property("visible").toBool())return 14;
  root->setProperty("moreOpen",false);
@@ -80,6 +80,6 @@ int main(int argc,char **argv){
  delete root;auto preferences=readJson(folder.path()+"/preferences.json");preferences["nativeNotebooks"]=QJsonObject{{firstId,doc1},{secondId,doc2}};writeJson(folder.path()+"/preferences.json",preferences);notebook(doc1,"Some new name after moving folders");
  if(!open())return 22;QMetaObject::invokeMethod(game,"nativeNotebookExists",Q_RETURN_ARG(bool,found));if(!found||!game->property("typedNotesOnNav").toBool()||game->property("typedNotesPages").toList().size()!=2)return 23;
  QMetaObject::invokeMethod(game,"createCharacter",Q_RETURN_ARG(bool,ok),Q_ARG(QString,encoded({{"name","Beryl"},{"className","Bard"}})));notebook(doc1,"bErYl");QMetaObject::invokeMethod(game,"nativeNotebookExists",Q_RETURN_ARG(bool,found));if(found)return 24;
- QMetaObject::invokeMethod(root,"openOldNotes");waitForUi(root,80);if(!root->findChild<QObject *>("betaNotesNotice")->property("visible").toBool()||(root->findChild<QObject *>("typedPageBody")&&root->findChild<QObject *>("typedPageBody")->property("visible").toBool()))return 25;
+ QMetaObject::invokeMethod(root,"openOldNotes");waitForUi(root,80);if(!root->findChild<QObject *>("nativeNotesPane")||(root->findChild<QObject *>("typedPageBody")&&root->findChild<QObject *>("typedPageBody")->property("visible").toBool()))return 25;
  delete root;if(warnings)return 26;qInfo()<<"PASS: legacy typed migration, Sheet Edit hit target, identity/Undo, typed autosave/pages, long-note pagination, nav preference and restart, character isolation, case-insensitive notebooks, duplicate names and notebook ID ownership";return 0;
 }

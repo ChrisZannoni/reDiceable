@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.0 (reMarkable 2)
+
+- Replace beta handwriting with native pen input and a working hardware eraser, without replacing strokes on pen-up.
+- Add named, per-character notes sessions with thumbnails, explicit search, long-press rename/delete, page management and five pen thicknesses. New sessions ask for a name before creation.
+- Add finger page turns and a timed add-page shortcut, a full-size writing area and background image saves. Preserve the active session when returning from other screens.
+- Choose Notes (the new default), Typed notes or Native notes in one compact Settings row below screen refresh options.
+- Fix native-manager ownership during navigation and pending button actions on clean notes pages. Include capture, persistence, input and return-navigation regressions.
+- Bundle the notes capture worker in the compiled app and Windows installer. Paper Pro remains on 2.4.9 beta.36; this native renderer targets RM2 software 3.29.2.1.
+
 ## 2.4.9 / Paper Pro beta.36
 
 - Send only new strokes and edited fragments from Beta in-app handwriting to the character model; remove the live conversion of every stored point after each stroke.

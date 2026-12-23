@@ -1,6 +1,6 @@
 # reDiceable for reMarkable Paper Pro — beta 36
 
-This is a separate **ARM64** build of reDiceable 2.4.9 for **reMarkable Paper Pro (ferrari)**. It is not for Paper Pro Move, Paper Pure, or reMarkable 2. The RM2 download remains available separately.
+This is a separate **ARM64** build of reDiceable 2.4.9 for **reMarkable Paper Pro (ferrari)**. It is not for Paper Pro Move, Paper Pure, or reMarkable 2. The RM2 download remains available separately. RM2 has advanced to 3.0.0 with a new native Notes renderer; that renderer is not yet ported to Paper Pro, so this model remains on 2.4.9 beta.36.
 
 **Validation:** cross-compiled with the official Paper Pro SDK, with functional and UI checks under ARM64 CPU emulation at **1620 × 2160**. It has **not been tested on a physical Paper Pro**. Native notebook navigation, the on-screen keyboard, real pen/eraser input and color-screen refresh behavior still need hardware verification. Treat this as a preview rather than a hardware-certified release.
 

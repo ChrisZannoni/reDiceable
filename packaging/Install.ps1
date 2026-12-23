@@ -68,7 +68,7 @@ mkdir -p "$backup/app/native" /home/root/xovi/exthome/appload/diceleaf/native /h
 for file in resources.rcc manifest.json icon.png; do
  if test -f /home/root/xovi/exthome/appload/diceleaf/$file; then cp -p /home/root/xovi/exthome/appload/diceleaf/$file "$backup/app/$file"; fi
 done
-for file in libdiceleafnative.so qmldir; do
+for file in libdiceleafnative.so qmldir note-capture; do
  if test -f /home/root/xovi/exthome/appload/diceleaf/native/$file; then cp -p /home/root/xovi/exthome/appload/diceleaf/native/$file "$backup/app/native/$file"; fi
 done
 if test -d /home/root/.local/share/Diceleaf/Diceleaf; then cp -a /home/root/.local/share/Diceleaf/Diceleaf "$backup/character-data"; fi
@@ -79,6 +79,10 @@ foreach ($file in @('resources.rcc','manifest.json','icon.png')) {
 }
 foreach ($file in @('libdiceleafnative.so','qmldir')) {
     Invoke-Tool 'scp' @('-q', (Join-Path $packagePath "app/native/$file"), "${target}:/home/root/xovi/exthome/appload/diceleaf/native/$file.new")
+}
+$captureWorker = Join-Path $packagePath 'app/native/note-capture'
+if (Test-Path -LiteralPath $captureWorker) {
+    Invoke-Tool 'scp' @('-q', $captureWorker, "${target}:/home/root/xovi/exthome/appload/diceleaf/native/note-capture.new")
 }
 if (-not $SkipLibrary) {
     Invoke-Tool 'scp' @('-q','-r', $pageDir, $columnDir, "${target}:/home/root/apps/diceleaf/")
@@ -91,6 +95,7 @@ mv manifest.json.new manifest.json
 mv icon.png.new icon.png
 mv native/libdiceleafnative.so.new native/libdiceleafnative.so
 mv native/qmldir.new native/qmldir
+if test -f native/note-capture.new; then chmod 755 native/note-capture.new; mv native/note-capture.new native/note-capture; fi
 '@
 Invoke-Tool 'ssh' @($target,$activateCommand)
 if (-not $SkipReload) { Invoke-Tool 'ssh' @($target,"systemd-run --unit=rediceable-install-$stamp /home/root/xovi/start") }

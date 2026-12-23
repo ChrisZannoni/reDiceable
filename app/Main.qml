@@ -9,7 +9,7 @@ Rectangle {
     property bool repaintPaper: false
     color: repaintPaper ? Style.Theme.paperFor("#F7F7F2") : Style.Theme.paperFor("#F7F7F3")
     signal close
-    function unloading() { if(characterCreator.item&&characterCreator.item.visible)characterCreator.item.saveDraft();flushTypedDraft();if(page===7)finishInkPage();game.flushInk() }
+    function unloading() { if(characterCreator.item&&characterCreator.item.visible)characterCreator.item.saveDraft();flushTypedDraft();if(nativeNotesLoader.item)nativeNotesLoader.item.flushOnUnload();game.flushInk() }
     property var settledPaneStamps:({})
     property int geometryRevision:0
     readonly property real libraryPageHeight:scroller.height-pad*2
@@ -31,7 +31,7 @@ Rectangle {
     function refreshContext(){
         var positions=[];collectPagePositions(screenLoader.item,positions)
         var dialogs=[];for(var name in overlays){var view=overlays[name];if(view.item&&view.item.visible){dialogs.push(name);collectPagePositions(view.item,positions)}}
-        return JSON.stringify([game.activeCharacterId,page,scroller.pageNumber,moreOpen,dialogs,positions])
+        return JSON.stringify([game.activeCharacterId,page,scroller.pageNumber,moreOpen,dialogs,positions,page===7&&nativeNotesLoader.item?nativeNotesLoader.item.refreshSignature:""])
     }
     function automaticRefreshDue(){
         var key=refreshContext(),initial=!lastRefreshContext.length,transition=!initial&&key!==lastRefreshContext
@@ -50,6 +50,7 @@ Rectangle {
     function clearGhosting(force) {
         if (!app.visible || !app.Window.window || !app.Window.window.visible) return
         if (app.loadingMessage.length) return
+        if(app.page===7&&nativeNotesLoader.item&&nativeNotesLoader.item.penDown){refreshTimer.restart();return}
         if (!force && app.page===13 && Qt.inputMethod.visible) return
         if (!force && !automaticRefreshDue()) return
         try {
@@ -342,17 +343,22 @@ Rectangle {
             function onRefreshRequested(){if(!notesSetup.shouldRefresh())return;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
         }
     }
-    function exitApp(){if(characterCreator.item&&characterCreator.item.visible&&!characterCreator.item.saveDraft())return;if(flushTypedDraft())app.close()}
-    function editCharacterDetails(){if(!flushTypedDraft())return;dismissKeyboard();profileEditor.openEditor("identity","Character details",[{key:"name",label:"Character name",value:c.name||""},{key:"classLevel",label:"Class and level (e.g., Wizard 3)",value:c.classLevel||""},{key:"species",label:"Species",value:c.species||""}],-1)}
-    function openNotes(){if(!flushTypedDraft())return;moreOpen=false;dismissKeyboard();beginLoading(nativeNotesDelay,"native notes");nativeNotesDelay.restart()}
+    function exitApp(afterNotesSave){if(!afterNotesSave&&app.page===7&&nativeNotesLoader.item&&!nativeNotesLoader.item.prepareLeave(function(){app.exitApp(true)}))return;if(characterCreator.item&&characterCreator.item.visible&&!characterCreator.item.saveDraft())return;if(flushTypedDraft())app.close()}
+    function editCharacterDetails(afterNotesSave){if(!afterNotesSave&&app.page===7&&nativeNotesLoader.item){nativeNotesLoader.item.withSaved(function(){nativeNotesLoader.item.checkpointForPanel();app.editCharacterDetails(true)});return}if(!flushTypedDraft())return;dismissKeyboard();profileEditor.openEditor("identity","Character details",[{key:"name",label:"Character name",value:c.name||""},{key:"classLevel",label:"Class and level (e.g., Wizard 3)",value:c.classLevel||""},{key:"species",label:"Species",value:c.species||""}],-1)}
+    function openNotes(afterNotesSave){if(!afterNotesSave&&app.page===7&&nativeNotesLoader.item){nativeNotesLoader.item.withSaved(function(){app.openNotes(true)});return}if(!flushTypedDraft())return;moreOpen=false;dismissKeyboard();beginLoading(nativeNotesDelay,"native notes");nativeNotesDelay.restart()}
     Timer {id:nativeNotesDelay;interval:160;onTriggered:{if(game.nativeNotebookExists()){var opened=game.openNativeNotes();app.finishLoading(nativeNotesDelay);if(opened)app.exitApp()}else{notesSetup.open();app.finishLoading(nativeNotesDelay)}}}
     property real scaleUnit: Math.max(0.55, Math.min(width / 1404, height / 1872))
     property real pad: 36 * scaleUnit
     property var c: game.character
     property int page: game.hasCharacter?0:11
-    property var tabNames: ["COMBAT", "SPELLS", "INVENTORY", game.typedNotesOnNav?"TYPED NOTES":"NOTES"]
-    property var tabPages: [1,2,3,game.typedNotesOnNav?13:7]
+    property var tabNames: ["COMBAT", "SPELLS", "INVENTORY", game.notesOnNav==="typed"?"TYPED NOTES":game.notesOnNav==="native"?"NATIVE NOTES":"NOTES"]
+    property var tabPages: [1,2,3,game.notesOnNav==="typed"?13:game.notesOnNav==="in-app"?7:-1]
     property bool moreOpen: false
+    function toggleMore(){
+        if(page===7&&!moreOpen&&nativeNotesLoader.item){nativeNotesLoader.item.withSaved(function(){nativeNotesLoader.item.checkpointForPanel();app.moreOpen=true;app.requestFullRefresh()});return}
+        moreOpen=!moreOpen;requestFullRefresh()
+    }
+    function notesOverlayVisible(){var views=overlays;for(var key in views){var view=views[key];if(view.item&&view.item.visible)return true}return false}
     function flushTypedDraft(){return app.page!==13||!screenLoader.item||!screenLoader.item.saveDraft||screenLoader.item.saveDraft()}
     property var actionButton:null
     property var loadingButton:null
@@ -378,7 +384,7 @@ Rectangle {
     function finishLoading(owner){if(loadingOwner!==owner)return;clearLoadingButton();loadingOwner=null;loadingMessage="";loadingError=false;requestFullRefresh()}
     function loadingFailed(owner,message){if(loadingOwner!==owner)return;clearLoadingButton();loadingOwner=null;loadingMessage=message;loadingError=true;requestedPage=-1}
     function pageSource(number){var sources=["pages/SheetPane.qml", "pages/CombatPane.qml", "pages/SpellsPane.qml", "pages/InventoryPane.qml", "pages/AdvancementPane.qml", "pages/LibraryPane.qml", "pages/DicePane.qml", "", "pages/FeaturesPane.qml", "pages/TrainingPane.qml", "pages/BackgroundPane.qml", "pages/CharactersPane.qml", "pages/AboutPane.qml", "pages/TypedNotesPane.qml", "pages/SettingsPane.qml"];return sources[number]?Qt.resolvedUrl(sources[number]):""}
-    function pageTitle(number){return ["Sheet","Combat","Spells","Inventory","Level Up","Library","Dice","Beta Notes","Features","Proficiencies","Background","Characters","About","Typed Notes","Settings / Backup"][number]||"screen"}
+    function pageTitle(number){return ["Sheet","Combat","Spells","Inventory","Level Up","Library","Dice","Notes","Features","Proficiencies","Background","Characters","About","Typed Notes","Settings / Backup"][number]||"screen"}
     Timer {id:navigationDelay;interval:160;onTriggered:{var target=app.requestedPage;screenLoader.ensure(target,true);app.page=target;scroller.contentY=0;if(screenLoader.status===Loader.Ready||app.page===7)pageSettleDelay.restart()}}
     Timer {id:pageSettleDelay;interval:24;onTriggered:app.pageReady()}
     property bool changingTheme:false
@@ -443,6 +449,7 @@ Rectangle {
             if(moreOpen){moreOpen=false;requestFullRefresh()}
             return
         }
+        if(app.page===7&&nativeNotesLoader.item){var button=app.actionButton;if(!nativeNotesLoader.item.prepareLeave(function(){if(button)button.loading=false;app.navigate(target)})){if(button){app.loadingButton=button;button.loading=true}return}}
         if(!flushTypedDraft())return
         pauseBackground()
         // A pending menu-opening refresh belongs to the old view, not the destination.
@@ -511,17 +518,7 @@ Rectangle {
         var pages = c.inkPages || [];
         return (pages[inkIndex] && pages[inkIndex].title) || "Session notes";
     }
-    function saveInkTitle() {
-        if (!(c.inkPages || []).length) return;
-        game.setInkPageTitle(inkIndex,notePageTitle.text);
-        if(!fullPageInk.inputActive())game.flushInk();
-    }
-    function finishInkPage(){fullPageInk.flushInput();saveInkTitle();game.flushInk()}
-    function showInkPage(index) {
-        resetInkWarnings(); finishInkPage();
-        inkIndex = Math.max(0, Math.min((c.inkPages||[]).length-1, index));
-        notePageTitle.text = inkPageTitle();
-    }
+    function finishInkPage(){if(nativeNotesLoader.item)nativeNotesLoader.item.flushOnUnload()}
     function coinTotal() {
         var money=game.currency
         var copper=Number(money.CP||0)+10*Number(money.SP||0)+50*Number(money.EP||0)+100*Number(money.GP||0)+1000*Number(money.PP||0)
@@ -581,7 +578,7 @@ Rectangle {
     Rectangle {
         id: top
         objectName:"characterHeader"
-        visible: app.page !== 7 && app.page !== 11 && app.page !== 12 && app.page !== 14
+        visible: app.page !== 11 && app.page !== 12 && app.page !== 14
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
@@ -652,7 +649,7 @@ Rectangle {
     Grid {
         id: tabs
         objectName:"mainTabs"
-        visible: app.page !== 7 && app.page !== 11 && app.page !== 12 && app.page !== 14
+        visible: app.page !== 11 && app.page !== 12 && app.page !== 14
         anchors.top: top.bottom
         anchors.left: parent.left
         anchors.right: parent.right
@@ -674,7 +671,7 @@ Rectangle {
                 height: 64 * scaleUnit
                 fontSize: 22 * scaleUnit
                 onActivated: {
-                    if (app.tabPages[index] === 7) {
+                    if (app.tabPages[index] === -1) {
                         app.openNotes()
                         return
                     }
@@ -682,7 +679,7 @@ Rectangle {
                 }
             }
         }
-        UiButton {objectName:"moreButton";journalNavigation:true;label:"…";width:(tabs.width-tabs.columnSpacing*4)/5;height:64*scaleUnit;fontSize:38*scaleUnit;dark:app.moreOpen;selected:[4,5,7,8,9,10,11,12,14].indexOf(app.page)>=0||(app.page===13&&!game.typedNotesOnNav);onActivated:{app.moreOpen=!app.moreOpen;app.requestFullRefresh()}}
+        UiButton {objectName:"moreButton";journalNavigation:true;label:"…";width:(tabs.width-tabs.columnSpacing*4)/5;height:64*scaleUnit;fontSize:38*scaleUnit;dark:app.moreOpen;selected:[4,5,8,9,10,11,12,14].indexOf(app.page)>=0||(app.page===7&&game.notesOnNav!=="in-app")||(app.page===13&&game.notesOnNav!=="typed");onActivated:app.toggleMore()}
     }
 
     Rectangle {
@@ -751,12 +748,12 @@ Rectangle {
 
     LastAction {
         id:bottom;objectName:"statusPane"
-        visible:app.page!==7&&app.page!==11&&app.page!==12&&app.page!==14;parent:top
+        visible:app.page!==11&&app.page!==12&&app.page!==14;parent:top
         anchors.right:parent.right;anchors.rightMargin:12*scaleUnit
         anchors.top:parent.top;anchors.topMargin:12*scaleUnit
         width:parent.width/2-82*scaleUnit;height:144*scaleUnit
-        roll:game.lastAction.roll||({});message:game.lastAction.message||"Ready";scaleUnit:app.scaleUnit
-        undoCount:game.undoCount;onUndoRequested:{game.undoLastAction();app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
+        roll:app.page===7?({}):(game.lastAction.roll||({}));message:app.page===7&&nativeNotesLoader.item?nativeNotesLoader.item.statusMessage:(game.lastAction.message||"Ready");scaleUnit:app.scaleUnit
+        undoCount:app.page===7?0:game.undoCount;onUndoRequested:{game.undoLastAction();app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}
         onDetailsRequested:rollDetails.open()
     }
     DeferredOverlay {
@@ -768,7 +765,7 @@ Rectangle {
         }
     }
 
-    Loader {objectName:"journalOuterPageEdge";anchors.fill:parent;z:10000;active:Style.Theme.name==="journal";sourceComponent:Component {Style.PaperBackground {rules:false;margins:false;edge:true}}}
+    Loader {objectName:"journalOuterPageEdge";anchors.fill:parent;z:10000;active:Style.Theme.name==="journal"&&app.page!==7;sourceComponent:Component {Style.PaperBackground {rules:false;margins:false;edge:true}}}
     Item {
         anchors.fill:parent;z:70;visible:app.moreOpen
         MouseArea {anchors.fill:parent;onClicked:{app.moreOpen=false;app.requestFullRefresh()}}
@@ -787,9 +784,9 @@ Rectangle {
                 UiButton {journalShape:"word";journalNavigation:true;journalAlignToRules:false;objectName:"libraryMenuItem";selected:app.page===5;label:"LIBRARY";width:parent.width;height:74*scaleUnit;onActivated:app.navigate(5)}
                 Item {objectName:"menuSectionDivider";width:parent.width;height:24*scaleUnit;Rectangle {anchors.verticalCenter:parent.verticalCenter;width:parent.width;height:2*scaleUnit;color:"#555"}}
                 UiButton {journalShape:"word";journalNavigation:true;journalAlignToRules:false;objectName:"manualDiceMenuItem";label:"ROLL YOUR OWN DICE"+(c.manualDice?" ✓":"");selected:!!c.manualDice;width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:{game.setManualDice(!c.manualDice);app.moreOpen=false;app.requestFullRefresh()}}
-                UiButton {journalShape:"word";journalNavigation:true;journalAlignToRules:false;objectName:"typedNotesMenuItem";visible:!game.typedNotesOnNav;selected:app.page===13;label:"TYPED NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.navigate(13)}
-                UiButton {journalShape:"word";journalNavigation:true;journalAlignToRules:false;objectName:"nativeNotesMenuItem";visible:game.typedNotesOnNav;label:"NATIVE NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openNotes()}
-                UiButton {journalShape:"word";journalNavigation:true;journalAlignToRules:false;objectName:"oldNotesMenuItem";selected:app.page===7;label:"BETA IN-APP NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openOldNotes()}
+                UiButton {journalShape:"word";journalNavigation:true;journalAlignToRules:false;objectName:"typedNotesMenuItem";visible:game.notesOnNav!=="typed";selected:app.page===13;label:"TYPED NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.navigate(13)}
+                UiButton {journalShape:"word";journalNavigation:true;journalAlignToRules:false;objectName:"nativeNotesMenuItem";visible:game.notesOnNav!=="native";label:"NATIVE NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openNotes()}
+                UiButton {journalShape:"word";journalNavigation:true;journalAlignToRules:false;objectName:"oldNotesMenuItem";visible:game.notesOnNav!=="in-app";selected:app.page===7;label:"NOTES";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openOldNotes()}
                 UiButton {journalShape:"word";journalNavigation:true;journalAlignToRules:false;objectName:"aboutMenuItem";selected:app.page===12;label:"ABOUT";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openAbout()}
                 UiButton {journalShape:"word";journalNavigation:true;journalAlignToRules:false;objectName:"settingsMenuItem";selected:app.page===14;label:"SETTINGS / BACKUP";width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:app.openSettings()}
                 UiButton {journalShape:"word";journalNavigation:true;journalAlignToRules:false;objectName:"undoMenuItem";label:"UNDO LAST ACTION"+(game.undoCount?" ("+game.undoCount+")":"");enabled:game.undoCount>0;width:parent.width;height:74*scaleUnit;fontSize:25*scaleUnit;onActivated:{game.undoLastAction();app.moreOpen=false;app.repaintPaper=!app.repaintPaper;app.requestFullRefresh()}}
@@ -807,167 +804,20 @@ Rectangle {
 
 
 
-    // Full screen notes area: no persistent navigation, footer or scrolling while writing.
-    // InkPad stores normalized vector strokes in the same character JSON as v0.6.
-    Rectangle {
-        id: notesWorkspace
-        anchors.fill: parent
-        visible: app.page === 7
-        z: 20
-        color: Style.Theme.paperFor("#F7F7F2")
-        Column {
-            anchors.fill: parent
-            anchors.margins: 12 * scaleUnit
-            spacing: 10 * scaleUnit
-            Row {
-                id: notesHeader
-                width: parent.width
-                height: 76 * scaleUnit
-                spacing: 14 * scaleUnit
-                UiButton {
-                    label: "← BACK"; width: 240 * scaleUnit; height: parent.height; fontSize: 27 * scaleUnit
-                    onActivated: { app.resetInkWarnings(); app.finishInkPage(); app.page=app.notesReturnPage }
-                }
-                Text {font.family:Style.Theme.headingFont;
-                    width: notesHeader.width - 254*scaleUnit
-                    height: parent.height
-                    text: "BETA IN-APP HANDWRITTEN NOTES"
-                    font.pixelSize: 32 * scaleUnit; font.bold: true
-                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                    elide: Text.ElideRight
-                }
-
-            }
-            Text {font.family:Style.Theme.headingFont;
-                id:betaNotesNotice
-                objectName:"betaNotesNotice"
-                width:parent.width
-                text:"BETA: In-app handwriting is experimental and does not work very well yet. Use native Notes for smoother handwriting."
-                wrapMode:Text.WordWrap;font.pixelSize:26*scaleUnit;font.bold:true;color:"#333333"
-            }
-            Column {
-                id: inkWriting
-                visible: true
-                width: parent.width
-                height: parent.height - notesHeader.height - betaNotesNotice.height - parent.spacing*2
-                spacing: 9 * scaleUnit
-                Row {
-                    id: inkToolbar
-                    width: parent.width
-                    height: 72 * scaleUnit
-                    spacing: 12 * scaleUnit
-                    UiButton {
-                        label: "◀"; width: 125 * scaleUnit; height: parent.height; fontSize: 27*scaleUnit
-                        enabled: app.inkIndex > 0
-                        onActivated: app.showInkPage(app.inkIndex-1)
-                    }
-                    Text {font.family:Style.Theme.headingFont;
-                        width: 135 * scaleUnit; height: parent.height
-                        text: (app.inkIndex+1) + " / " + ((c.inkPages||[]).length)
-                        font.pixelSize: 28*scaleUnit; font.bold: true
-                        horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                    }
-                    UiButton {
-                        label: "▶"; width: 125*scaleUnit; height: parent.height; fontSize: 27*scaleUnit
-                        enabled: app.inkIndex < (c.inkPages||[]).length-1
-                        onActivated: app.showInkPage(app.inkIndex+1)
-                    }
-                    UiButton {
-                        label: "+ PAGE"; width: 180*scaleUnit; height: parent.height; fontSize: 26*scaleUnit
-                        onActivated: {
-                            app.resetInkWarnings(); app.finishInkPage(); game.addInkPage();
-                            app.inkIndex=(c.inkPages||[]).length-1;
-                            notePageTitle.text=app.inkPageTitle()
-                        }
-                    }
-                    UiButton {
-                        label: "UNDO"; width: 180*scaleUnit; height: parent.height; fontSize: 26*scaleUnit
-                        onActivated: {app.resetInkWarnings(); fullPageInk.eraseLast()}
-                    }
-                    UiButton {
-                        label: app.confirmClearInk ? "CONFIRM CLEAR" : "CLEAR"
-                        width: 180*scaleUnit; height: parent.height; fontSize: 22*scaleUnit
-                        onActivated: {
-                            if(app.confirmClearInk){fullPageInk.clearInk();app.resetInkWarnings()}
-                            else{app.confirmClearInk=true;app.confirmDeleteInk=false}
-                        }
-                    }
-                    UiButton {
-                        label: app.confirmDeleteInk ? "CONFIRM DELETE" : "DELETE"
-                        width: 180*scaleUnit; height: parent.height; fontSize: 21*scaleUnit
-                        enabled: (c.inkPages||[]).length > 1
-                        onActivated: {
-                            if(app.confirmDeleteInk){
-                                game.deleteInkPage(app.inkIndex)
-                                app.inkIndex=Math.min(app.inkIndex,(c.inkPages||[]).length-1)
-                                notePageTitle.text=app.inkPageTitle()
-                                app.resetInkWarnings()
-                            }else{app.confirmDeleteInk=true;app.confirmClearInk=false}
-                        }
-                    }
-                }
-                Row {
-                    id: inkTitleRow
-                    width: parent.width; height: 75 * scaleUnit; spacing: 12*scaleUnit
-                    Text {font.family:Style.Theme.headingFont; width: 145 * scaleUnit; height: parent.height; text: "TITLE"; font.pixelSize: 27*scaleUnit; font.bold: true; verticalAlignment: Text.AlignVCenter }
-                    Rectangle {
-                        width: parent.width - 359*scaleUnit; height: parent.height
-                        color: "white"; border.color: "#222"; border.width:Style.Theme.lineWidth(2)
-                        TextInput {font.family:Style.Theme.bodyFont;
-                            id: notePageTitle
-                            anchors.fill: parent; anchors.margins: 11*scaleUnit
-                            text: app.inkPageTitle()
-                            font.pixelSize: 29*scaleUnit; color: "#111"
-                            verticalAlignment: TextInput.AlignVCenter
-                            onEditingFinished: app.saveInkTitle()
-                            onAccepted: { app.saveInkTitle(); app.dismissKeyboard() }
-                        }
-                    }
-                    UiButton {
-                        label: "DONE"
-                        width: 190*scaleUnit; height: parent.height; fontSize: 26*scaleUnit
-                        onActivated: { app.saveInkTitle(); app.dismissKeyboard() }
-                    }
-                }
-                Loader {
-                    id: fullPageInk
-                    asynchronous:true
-                    onStatusChanged:{if(status===Loader.Loading)app.beginLoading(fullPageInk,"beta notes");else if(status===Loader.Ready)app.finishLoading(fullPageInk);else if(status===Loader.Error)app.loadingFailed(fullPageInk,"Unable to open beta notes.")}
-                    active: app.page === 7
-                    function inputActive(){return item?item.inputActive():false}
-                    function flushInput(){if(item)item.flushInput()}
-                    function eraseLast() { if(item) item.eraseLast() }
-                    function clearInk() { if(item) item.clearInk() }
-                    width: parent.width
-                    height: Math.max(1, inkWriting.height - inkToolbar.height - inkTitleRow.height - inkWriting.spacing*2)
-                    sourceComponent: Component { InkPad {
-                    width: fullPageInk.width
-                    height: fullPageInk.height
-                    incrementalCommit:true
-                    strokesJson:{var pages=c.inkPages;return pages&&pages[app.inkIndex]?game.inkPageStrokes(app.inkIndex):"[]"}
-                    onStrokeCommitted: (json) => game.saveInkPage(app.inkIndex,notePageTitle.text,json)
-                    onStrokeAppended:(json)=>game.appendInkStroke(app.inkIndex,notePageTitle.text,json)
-                    onStrokesEdited:(json)=>game.applyInkEdits(app.inkIndex,notePageTitle.text,json)
-                    onWritingStarted: game.beginInkStroke()
-                    } }
-                }
-            }
+    Loader {
+        id:nativeNotesLoader;objectName:"nativeNotesLoader"
+        property bool opened:false
+        property var shell:app
+        anchors.top:tabs.bottom;anchors.topMargin:12*app.scaleUnit
+        anchors.left:parent.left;anchors.right:parent.right;anchors.bottom:parent.bottom
+        z:20;visible:app.page===7;active:app.page===7||opened;asynchronous:true
+        onVisibleChanged:{if(!item)return;if(visible)Qt.callLater(function(){if(app.page===7&&nativeNotesLoader.item)nativeNotesLoader.item.enter()});else item.leaveView()}
+        source:Qt.resolvedUrl("NativeNotesPane.qml")
+        onLoaded:{opened=true;item.captureProgram="/home/root/xovi/exthome/appload/diceleaf/native/note-capture";item.shell=app;item.scaleUnit=Qt.binding(function(){return app.scaleUnit});item.game=app.game;if(app.loadingOwner===nativeNotesLoader)app.finishLoading(nativeNotesLoader)}
+        onStatusChanged:{if(app.page!==7)return;if(status===Loader.Loading)app.beginLoading(nativeNotesLoader,"notes");else if(status===Loader.Error)app.loadingFailed(nativeNotesLoader,"Unable to open notes.")}
+        Connections {target:nativeNotesLoader.item
+            function onRefreshRequested(){app.requestFullRefresh("action")}
+            function onDepartureFailed(){app.clearLoadingButton()}
         }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }

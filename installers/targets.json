@@ -1,9 +1,9 @@
 {
   "rm2": {
-    "archive": "reDiceable-2.4.9.zip",
-    "folder": "reDiceable-2.4.9",
-    "url": "https://github.com/ChrisZannoni/reDiceable/raw/v2.4.9/dist/reDiceable-2.4.9.zip",
-    "sha256": "6785af1776fa719d229b48a788d9f2affeb75c28aa5275af4c59a17947ac89e4",
+    "archive": "reDiceable-3.0.0.zip",
+    "folder": "reDiceable-3.0.0",
+    "url": "https://github.com/ChrisZannoni/reDiceable/raw/v3.0.0/dist/reDiceable-3.0.0.zip",
+    "sha256": "f516ad0bd340785482b805a44e23b5296372e154d5a5e29cc3e15012e0673882",
     "cpu": "armv7l",
     "machinePattern": "reMarkable[[:space:]]*2",
     "osPattern": "6.0.112|3.29.2.1",

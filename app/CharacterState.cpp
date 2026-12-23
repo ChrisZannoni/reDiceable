@@ -48,7 +48,8 @@ QString spellTiming(const QJsonObject &spell) {
 
 }
 
-CharacterState::CharacterState(QObject *parent) : QObject(parent)
+CharacterState::CharacterState(QObject *parent) : CharacterState(QString(),parent) {}
+CharacterState::CharacterState(const QString &dataDirectory,QObject *parent) : QObject(parent)
 {
     QFile creationFile(":/data/creation-classes.json");
     if(creationFile.open(QIODevice::ReadOnly))m_creationClasses=QJsonDocument::fromJson(creationFile.readAll()).array();
@@ -74,7 +75,7 @@ CharacterState::CharacterState(QObject *parent) : QObject(parent)
     connect(&m_currencySaveTimer,&QTimer::timeout,this,[this](){save();});
     m_inkSaveTimer.setInterval(1000);
     connect(&m_inkSaveTimer, &QTimer::timeout, this, &CharacterState::autosaveInk);
-    const QString folder = qEnvironmentVariable("DICELEAF_DATA_DIR", "/home/root/.local/share/Diceleaf/Diceleaf");
+    const QString folder = dataDirectory.isEmpty()?qEnvironmentVariable("DICELEAF_DATA_DIR", "/home/root/.local/share/Diceleaf/Diceleaf"):dataDirectory;
     QDir().mkpath(folder);
     m_path = folder + "/character.json";
     QFile preferences(folder+"/preferences.json");if(preferences.open(QIODevice::ReadOnly))m_preferences=QJsonDocument::fromJson(preferences.readAll()).object();

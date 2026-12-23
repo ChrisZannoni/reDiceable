@@ -1,4 +1,4 @@
-# Install reDiceable 2.4.9 (compiled app)
+# Install reDiceable 3.0.0 (compiled app)
 
 **Paper Pro:** this page describes the RM2 build. Use the separate [Paper Pro beta package and model-specific installer guide](docs/paper-pro.md).
 
@@ -9,9 +9,9 @@ Download and extract the [Windows setup ZIP](dist/reDiceable-Setup-Windows.zip?r
 - **Already have Xovi + AppLoad:** run `Install-Existing-AppLoad.ps1`.
 - **Need Xovi + AppLoad:** run `Install-With-Xovi-AppLoad.ps1`.
 
-Both automatically download and verify reDiceable 2.4.9. The second also sets up missing launcher components using pinned official downloads. See the [setup guide](installers/README.md) for commands, prerequisites, the interactive resource-table step, and recovery. These scripts support reMarkable 2 software 3.29.2.1. The manual/extracted-package workflow below is also available.
+Both automatically download and verify reDiceable 3.0.0. The second also sets up missing launcher components using pinned official downloads. See the [setup guide](installers/README.md) for commands, prerequisites, the interactive resource-table step, and recovery. These scripts support reMarkable 2 software 3.29.2.1. The manual/extracted-package workflow below is also available.
 
-Download [reDiceable-2.4.9.zip](https://github.com/ChrisZannoni/reDiceable/raw/v2.4.9/dist/reDiceable-2.4.9.zip) from the repository's **v2.4.9** tag and extract it. No Qt SDK, WSL, or C++ build is needed. The ZIP contains compiled QML resources and the ARM native module together, its installer, file checksums, and the public SRD PDF/rendering tools. Personal saves and native notebooks are not included.
+Download [reDiceable-3.0.0.zip](https://github.com/ChrisZannoni/reDiceable/raw/v3.0.0/dist/reDiceable-3.0.0.zip) from the repository's **v3.0.0** tag and extract it. No Qt SDK, WSL, or C++ build is needed. The ZIP contains compiled QML resources and the ARM native module together, its installer, file checksums, and the public SRD PDF/rendering tools. Personal saves and native notebooks are not included.
 
 ## Before installing
 
@@ -28,7 +28,7 @@ Install Python 3 with `python` on PATH, then install the library-rendering depen
 python -m pip install 'PyMuPDF>=1.24'
 ```
 
-Open PowerShell in the extracted `reDiceable-2.4.9` folder and run:
+Open PowerShell in the extracted `reDiceable-3.0.0` folder and run:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1
@@ -65,8 +65,9 @@ scp app/manifest.json root@10.11.99.1:/home/root/xovi/exthome/appload/diceleaf/m
 scp app/icon.png root@10.11.99.1:/home/root/xovi/exthome/appload/diceleaf/icon.png.new
 scp app/native/libdiceleafnative.so root@10.11.99.1:/home/root/xovi/exthome/appload/diceleaf/native/libdiceleafnative.so.new
 scp app/native/qmldir root@10.11.99.1:/home/root/xovi/exthome/appload/diceleaf/native/qmldir.new
+scp app/native/note-capture root@10.11.99.1:/home/root/xovi/exthome/appload/diceleaf/native/note-capture.new
 scp -r app/rules-pages app/rules-pages-columns root@10.11.99.1:/home/root/apps/diceleaf/
-ssh root@10.11.99.1 'cd /home/root/xovi/exthome/appload/diceleaf && mv resources.rcc.new resources.rcc && mv manifest.json.new manifest.json && mv icon.png.new icon.png && mv native/libdiceleafnative.so.new native/libdiceleafnative.so && mv native/qmldir.new native/qmldir'
+ssh root@10.11.99.1 'cd /home/root/xovi/exthome/appload/diceleaf && mv resources.rcc.new resources.rcc && mv manifest.json.new manifest.json && mv icon.png.new icon.png && mv native/libdiceleafnative.so.new native/libdiceleafnative.so && mv native/qmldir.new native/qmldir && chmod 755 native/note-capture.new && mv native/note-capture.new native/note-capture'
 ```
 
 Skip render commands and the library-directory upload when upgrading matching library images. Reload using your established Xovi/AppLoad procedure. Keep the `diceleaf` directory name: it preserves the existing app ID and save locations.
@@ -83,4 +84,8 @@ SRD material is CC BY 4.0; see `NOTICE.md`. No reMarkable OS/SDK or Xovi/AppLoad
 
 ## App styles
 
-Version 2.4.9 provides six styles under **... -> Settings/Backup -> App Style**. Classic is the default; the selection is saved across characters and retained on upgrades. Existing character data and refresh preferences are preserved.
+Version 3.0.0 provides six styles under **... -> Settings/Backup -> App Style**. Classic is the default; the selection is saved across characters and retained on upgrades. Existing character data and refresh preferences are preserved.
+
+## Notes in 3.0.0
+
+The new Notes view is the default on a fresh install. Choose Notes, Typed notes or Native notes below the refresh options in Settings/Backup. The compiled package includes the required `native/note-capture` helper; manual installs must upload it too. Keep the app closed while upgrading. Notes images are separate from character JSON export; see the [Notes and backup guide](docs/notes.md). The native handwriting renderer is verified on RM2 software 3.29.2.1 only.

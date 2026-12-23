@@ -50,8 +50,17 @@ bool CharacterState::savePreferences(const QJsonObject &preferences){
     m_preferences=preferences;emit settingsChanged();return true;
 }
 bool CharacterState::setTypedNotesOnNav(bool enabled){
-    if(enabled==typedNotesOnNav())return true;
-    auto preferences=m_preferences;preferences["typedNotesOnNav"]=enabled;return savePreferences(preferences);
+    return setNotesOnNav(enabled?"typed":"native");
+}
+QString CharacterState::notesOnNav() const {
+    const auto mode=m_preferences.value("notesOnNav").toString();
+    if(QStringList{"typed","in-app","native"}.contains(mode))return mode;
+    return m_preferences.value("typedNotesOnNav").toBool()?"typed":"in-app";
+}
+bool CharacterState::setNotesOnNav(const QString &mode){
+    if(!QStringList{"typed","in-app","native"}.contains(mode))return characterFailure("Choose Notes, Typed notes, or Native notes.");
+    if(m_preferences.value("notesOnNav").toString()==mode)return true;
+    auto preferences=m_preferences;preferences["notesOnNav"]=mode;preferences["typedNotesOnNav"]=mode=="typed";return savePreferences(preferences);
 }
 
 QVariantMap CharacterState::screenRefresh() const {

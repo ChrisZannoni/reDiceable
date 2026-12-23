@@ -2,9 +2,9 @@
 
 An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a compact interface designed for an e-ink screen.
 
-**Version:** 2.4.9
+**Version:** 3.0.0
 
-**Compiled app:** [reDiceable 2.4.9 ZIP](dist/reDiceable-2.4.9.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
+**Compiled app:** [reDiceable 3.0.0 ZIP](dist/reDiceable-3.0.0.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
 
 The compiled package needs no Qt SDK. First installs render the included SRD using Python/PyMuPDF; upgrades can reuse library images. See INSTALL.md for the tested model/firmware and existing Xovi/AppLoad prerequisites.
 
@@ -20,7 +20,7 @@ Use the [PDF-to-JSON conversion guide and LLM prompt](tools/character-import/REA
 
 Choose Classic, Medieval, Minimal, Arcane, Adventurer's Journal or Character Sheet in **... -> Settings/Backup -> App Style**. [Preview all six styles](docs/themes.md). The choice is saved across restarts and characters.
 
-**Paper Pro beta:** [ARM64 app, setup scripts and instructions](docs/paper-pro.md). Built for Paper Pro (ferrari), software 3.29.1.0 / OS 6.0.112. Verified under ARM64 emulation; physical Paper Pro testing is still needed. Choose the Paper Pro download rather than the RM2 package above.
+**Paper Pro beta (2.4.9):** [ARM64 app, setup scripts and instructions](docs/paper-pro.md). Built for Paper Pro (ferrari), software 3.29.1.0 / OS 6.0.112. Verified under ARM64 emulation; physical Paper Pro testing is still needed. Choose the Paper Pro download rather than the RM2 package above. The new 3.0.0 handwriting renderer is currently verified only on RM2 software 3.29.2.1; Paper Pro stays on beta.36.
 
 ## Screenshots
 
@@ -47,7 +47,7 @@ Demonstration character, captured from the compiled app on reMarkable 2. Click a
 - Spells, manual slot/feature counters, features and traits, training, and background details.
 - Automatic dice or Roll Your Own Dice instructions, roll feedback, and Undo for the last three actions in a session.
 - A searchable offline SRD library with full-page and enlarged column reading.
-- Native reMarkable handwriting through a notebook named for the active character, plus a separate Beta in-app notes page for legacy notes. Beta handwriting uses incremental stroke updates and background autosave; see [measured handwriting performance](docs/handwriting-performance.md).
+- Fast handwritten **Notes** with native pen input and hardware eraser, named sessions, page thumbnails, pen thickness, finger page turns and background image saving. Notes is the default main-nav option; choose Typed notes or Native notes in Settings. [Notes guide and backup details](docs/notes.md).
 - Separate About and Settings/Backup pages, with refresh controls, character JSON export/import and a repository QR code.
 
 Character creation provides class-specific prompts and original SRD page links. Final choices and values are manual. New characters log leveled spell casts; their slot counters are used separately. Class features and condition markers do not automatically apply all game effects. Higher starting levels require reviewing each intervening class/subclass choice.
@@ -102,11 +102,11 @@ For an app that is already open, upload replacement resources/native modules to 
 
 ## Characters and notes
 
-Open **… → Characters** to switch characters or start the creation flow. Characters has a standalone Return to reMarkable header and separate About and Settings/Backup buttons. Both pages are also available in the ellipsis menu; Beta in-app notes is a separate destination.
+Open **… → Characters** to switch characters or start the creation flow. Characters has a standalone Return to reMarkable header and separate About and Settings/Backup buttons. Both pages are also available in the ellipsis menu. Choose the main notes view in Settings/Backup.
 
 The compatibility data directory is `/home/root/.local/share/Diceleaf/Diceleaf/`. `character.json` is the active character and `characters/<UUID>.json` holds each saved character. Switching saves pending changes and clears the session Undo history. Character names may be duplicated; IDs identify their saves.
 
-**Notes** opens the native reMarkable writing interface. The first-use prompt shows the active character's notebook name. Matching ignores case and surrounding spaces. Once a matching notebook is opened, its document ID is remembered on this tablet. Each character has its own notebook; duplicate character names receive a short character-ID suffix. An earlier shared **reDiceable** or **Diceleaf Notes** notebook can be opened from the setup prompt and renamed for the character it belongs to. Native notebooks are not part of the app's JSON export. Close it and reopen reDiceable from AppLoad to return to the app.
+**Notes** opens the new handwritten sessions view; see the [Notes guide](docs/notes.md). **Native notes** opens the native reMarkable writing interface. The first-use prompt shows the active character's notebook name. Matching ignores case and surrounding spaces. Once a matching notebook is opened, its document ID is remembered on this tablet. Each character has its own notebook; duplicate character names receive a short character-ID suffix. An earlier shared **reDiceable** or **Diceleaf Notes** notebook can be opened from the setup prompt and renamed for the character it belongs to. Native notebooks are not part of the app's JSON export. Close it and reopen reDiceable from AppLoad to return to the app.
 
 Settings/Backup exports the active character to `/home/root/diceleaf-export.json`. To import, place a complete character file at `/home/root/diceleaf-import.json`, then use Import Character. Import replaces the active character while retaining its ID. To back up all app characters, separately copy the compatibility data directory. Native notebooks should be backed up using your normal reMarkable workflow.
 
@@ -116,7 +116,7 @@ The build provides:
 
 - `diceleaf-navigation-tests`: all thirteen UI pages and whole-block pagination.
 - `diceleaf-typed-notes-tests`: legacy text migration, Sheet Edit, autosave, titled pages, long-note pagination, navigation preferences, character isolation, case-insensitive notebook matching and notebook ID ownership.
-- `diceleaf-character-tests`: empty first-run startup, notebook setup/detection, creation validation and class guidance, character switching, independent data and Undo, restart persistence, standalone Characters header, About navigation, and Beta in-app notes separation.
+- `diceleaf-character-tests`: empty first-run startup, notebook setup/detection, creation validation and class guidance, character switching, independent data and Undo, restart persistence, standalone Characters header, About navigation, and separate notes destinations.
 - `diceleaf-input-tests`: legacy pen input and paginated navigation checks.
 - `rediceable-lazy-loading-tests`: startup shell, first-use loading labels, all dialogs/panes, cancellation, cached reopen and error recovery.
 - `rediceable-startup-benchmark`: isolated first-frame timing; see [startup measurements](docs/startup-performance.md).
@@ -125,6 +125,7 @@ The build provides:
 - `rediceable-roll-benchmark`: isolated warmed-tab roll and first-frame timing; see [roll performance](docs/roll-performance.md).
 - `rediceable-ink-latency-tests` and `rediceable-ink-autosave-tests`: repeated-line input, eraser edits, quiet autosave, stale-snapshot rejection, switch/delete/close safety and persistence with sample notes.
 - `rediceable-typed-notes-benchmark`: isolated input/render/save timings with sample notes; see [measured typing performance](docs/typing-performance.md).
+- `rediceable-native-notes-store-tests`, `rediceable-native-notes-ui-tests` and `rediceable-framebuffer-reader-tests`: image persistence, named sessions, cancellation, pixel masks, bounded capture and full-app return navigation with native ownership/garbage-collection checks.
 - `diceleaf-appload-probe`: a load check against the installed app and current active character.
 
 The UI test programs expect the app resource/native plugin to be installed at the paths above. The first two use temporary character directories; the probe reads the active character. Run with `QT_QUICK_BACKEND=software ... -platform offscreen` for headless checks. Physical e-ink refresh and pen feel still require tablet testing.
@@ -133,7 +134,7 @@ The UI test programs expect the app resource/native plugin to be installed at th
 
 See [NOTICE.md](NOTICE.md) for SRD attribution and licensing. No general open-source license has been selected for the application code in this initial upload. Publishing the repository does not change the separate license of the included SRD material.
 
-The ellipsis menu is grouped with dividers: Characters; character features/training/background/level/library; Roll Your Own Dice/Beta in-app notes/About/Undo; Return to reMarkable.
+The ellipsis menu is grouped with dividers: Characters; character features/training/background/level/library; Roll Your Own Dice/Notes/Typed Notes/Native Notes/About/Settings/Undo; Return to reMarkable.
 
 ## Class leveling guides
 
@@ -152,15 +153,15 @@ python app/tools/test-leveling-data.py
 
 `diceleaf-leveling-tests` checks all twelve classes and 240 selectable reference levels, incomplete/complete advancement, cross-class and subclass progress isolation, manual-only changes, counter validation, persistence and UI pagination using temporary characters.
 
-Beta in-app handwritten notes displays a persistent experimental-feature notice. Typed Notes is a separate page without that warning. Level Up uses the same top content inset as Spells on every paginated screen.
+Level Up uses the same top content inset as Spells on every paginated screen.
 
 ## Typed notes and navigation
 
-Typed Notes and Beta in-app handwritten notes are separate ellipsis entries. Typed Notes supports titled pages, Previous/Next Page, Add Page and autosave after a short pause. Existing single-text notes are migrated into the first typed page; the first page also remains mirrored in the legacy `notes` field for compatibility. Pages belong to their character and save before page changes, navigation and app exit.
+Typed Notes and handwritten Notes are separate views. Typed Notes supports titled pages, Previous/Next Page, Add Page and autosave after a short pause. Existing single-text notes are migrated into the first typed page; the first page also remains mirrored in the legacy `notes` field for compatibility. Pages belong to their character and save before page changes, navigation and app exit.
 
-In Typed Notes, **Show this on the main nav** swaps Typed Notes into the main Notes slot. Native Notes then moves into the ellipsis menu. Uncheck it to restore the original arrangement. This is a device-wide preference saved in `preferences.json`, alongside local native-notebook ID bindings; that settings file is not part of character JSON exports.
+In **Settings/Backup**, the horizontal notes radio buttons below the screen refresh options select Notes, Typed notes or Native notes for the main nav. The other choices remain in the ellipsis menu. Notes is the new default; explicit preferences are preserved. This is a device-wide preference saved in `preferences.json`, alongside local native-notebook ID bindings; that settings file is not part of character JSON exports.
 
-The small **Edit** button at the top-right of the Sheet/name header edits character name, class/level and species. Character details have been removed from the beta handwriting page. Metadata changes do not automatically apply class mechanics or equipment changes.
+The small **Edit** button at the top-right of the Sheet/name header edits character name, class/level and species. Character details are edited on the Sheet rather than a notes page. Metadata changes do not automatically apply class mechanics or equipment changes.
 
 ## Starting equipment and spell library
 
@@ -190,7 +191,7 @@ Class slot/Pact counters and Magic Initiate uses remain manually tracked. Mystic
 
 `diceleaf-spell-setup-tests` checks guided navigation, class/level/ritual filters, separate grant counts, Pact and Magic Initiate counters, spellbook preparation, duplicate linking, all Arcanum levels, draft isolation and step pagination across classes and starting levels.
 
-## Version 2.4.9 interface and distribution
+## Version 3.0.0 interface and distribution
 
 Adventurer's Journal uses black hand-drawn ovals and rectangles for key controls and stats, readable scribbles for unavailable actions, and compact ruled rows. The outlines center on the visible text and can sit between paper rules. Inventory separators share the weight/cost line.
 
