@@ -63,6 +63,16 @@ bool CharacterState::setNotesOnNav(const QString &mode){
     auto preferences=m_preferences;preferences["notesOnNav"]=mode;preferences["typedNotesOnNav"]=mode=="typed";return savePreferences(preferences);
 }
 
+QString CharacterState::defaultNotesPaper() const {
+    const auto mode=m_preferences.value("defaultNotesPaper").toString("blank");
+    return QStringList{"blank","ruled","wide-ruled","graph"}.contains(mode)?mode:QString("blank");
+}
+bool CharacterState::setDefaultNotesPaper(const QString &mode){
+    if(!QStringList{"blank","ruled","wide-ruled","graph"}.contains(mode))return characterFailure("Choose Blank, Ruled, Wide ruled or Graph paper.");
+    if(m_preferences.value("defaultNotesPaper").toString()==mode)return true;
+    auto preferences=m_preferences;preferences["defaultNotesPaper"]=mode;return savePreferences(preferences);
+}
+
 QVariantMap CharacterState::screenRefresh() const {
     const auto settings=m_preferences.value("screenRefresh").toObject();
     QString mode=settings.value("mode").toString("always");

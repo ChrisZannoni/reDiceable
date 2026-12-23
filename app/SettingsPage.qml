@@ -72,6 +72,14 @@ objectName:"refreshIntervalInput";anchors.fill:parent;anchors.margins:(Style.The
         RefreshRadio {objectName:"notesNavNative";label:"Native notes";selected:root.game.notesOnNav==="native";unit:root.scaleUnit;width:(parent.width-28*root.scaleUnit)/3;onActivated:if(!root.game.setNotesOnNav("native"))root.error=root.game.characterError}
     }
     Style.RuledText {font.family:Style.Theme.bodyFont;text:"The other notes options remain in the ellipsis menu.";font.pixelSize:25*root.scaleUnit}
+    Style.RuledText {font.family:Style.Theme.headingFont;text:"DEFAULT NOTES PAPER";font.pixelSize:32*root.scaleUnit;font.bold:true}
+    Row {objectName:"defaultNotesPaperChoices";width:parent.width;spacing:14*root.scaleUnit
+        RefreshRadio {objectName:"defaultNotesPaperBlank";label:"Blank";selected:root.game.defaultNotesPaper==="blank";unit:root.scaleUnit;width:(parent.width-42*root.scaleUnit)/4;onActivated:if(!root.game.setDefaultNotesPaper("blank"))root.error=root.game.characterError}
+        RefreshRadio {objectName:"defaultNotesPaperRuled";label:"Ruled";selected:root.game.defaultNotesPaper==="ruled";unit:root.scaleUnit;width:(parent.width-42*root.scaleUnit)/4;onActivated:if(!root.game.setDefaultNotesPaper("ruled"))root.error=root.game.characterError}
+        RefreshRadio {objectName:"defaultNotesPaperWide";label:"Wide ruled";selected:root.game.defaultNotesPaper==="wide-ruled";unit:root.scaleUnit;width:(parent.width-42*root.scaleUnit)/4;onActivated:if(!root.game.setDefaultNotesPaper("wide-ruled"))root.error=root.game.characterError}
+        RefreshRadio {objectName:"defaultNotesPaperGraph";label:"Graph";selected:root.game.defaultNotesPaper==="graph";unit:root.scaleUnit;width:(parent.width-42*root.scaleUnit)/4;onActivated:if(!root.game.setDefaultNotesPaper("graph"))root.error=root.game.characterError}
+    }
+    Style.RuledText {font.family:Style.Theme.bodyFont;text:"Used for new notes pages and sessions. Existing pages keep their own backgrounds.";width:parent.width;wrapMode:Text.WordWrap;font.pixelSize:25*root.scaleUnit}
     Style.RuledText {font.family:Style.Theme.headingFont;text:"BACKUP & IMPORT";font.pixelSize:33*root.scaleUnit;font.bold:true}
     Style.RuledText {font.family:Style.Theme.bodyFont;text:"Active character: "+(root.game.hasCharacter?root.game.character.name:"None yet");width:parent.width;elide:Text.ElideRight;font.pixelSize:29*root.scaleUnit}
     Row {width:parent.width;spacing:18*root.scaleUnit

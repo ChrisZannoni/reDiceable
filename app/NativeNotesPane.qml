@@ -43,6 +43,7 @@ Rectangle {
     Native.NotesStore {
         id:notes;objectName:"nativeNotesStore"
         captureProgram:root.captureProgram
+        defaultBackground:root.game&&typeof root.game.defaultNotesPaper==="string"?root.game.defaultNotesPaper:"blank"
         onCurrentChanged:if(!root.entering&&root.editing&&root.loadedKey!==currentSessionId+":"+currentPageId)root.loadPage()
         onThicknessChanged:if(root.handler)ink.configure(root.handler,penThickness)
         onCheckpointFinished:function(ok){
@@ -105,7 +106,7 @@ Rectangle {
         try{
             var manager=ink.findManager(root)
             if(!manager)return
-            if(!handler){handler=Qt.createQmlObject('import QtQuick;import com.remarkable 1.0;PenInputLineHandler {}',paper,"reDiceableNativeHandler");var activeHandler=handler;handler.stroke.connect(function(line){if(root.handler!==activeHandler||!root.editing)return;notes.markDirty();root.saveRetries=0;if(root.pendingAction)saveDelay.restart();else autosave.restart()})}
+            if(!handler){handler=Qt.createQmlObject('import QtQuick;import com.remarkable 1.0;PenInputLineHandler {}',paper,"reDiceableNativeHandler");var activeHandler=handler;handler.stroke.connect(function(line){if(root.handler!==activeHandler||!root.editing)return;paperPattern.finishStroke();notes.markDirty();root.saveRetries=0;if(root.pendingAction)saveDelay.restart();else autosave.restart()})}
             if(!ink.configure(handler,notes.penThickness))return
             if(!surface){var factory=Qt.createComponent(Qt.resolvedUrl("NativeNoteSurface.qml"),Component.PreferSynchronous);if(factory.status!==Component.Ready)throw new Error(factory.errorString());surface=factory.createObject(paper,{handler:handler,manager:manager});if(!surface)throw new Error(factory.errorString());manager.registerInput(surface)}
             surface.visible=true;surface.enabled=true
@@ -199,7 +200,7 @@ Rectangle {
     Rectangle {
         id:paper;objectName:"nativeNotesPaper";anchors.fill:parent;color:"white";visible:!root.galleryVisible;clip:true
         Image {id:base;objectName:"nativeNotesBaseImage";anchors.fill:parent;source:root.baseImageUrl.length?"image://rediceable-notes/"+encodeURIComponent(root.baseImageUrl):"";cache:false;smooth:false;fillMode:Image.PreserveAspectFit}
-        Native.NotesPaper {objectName:"notesPageBackground";anchors.fill:parent;pattern:notes.pageBackground;z:1;enabled:false}
+        Native.NotesPaper {id:paperPattern;objectName:"notesPageBackground";inputActive:root.writingActive;anchors.fill:parent;pattern:notes.pageBackground;z:1;enabled:false}
         MultiPointTouchArea {
             id:pageSwipe;objectName:"nativeNotesSwipe";anchors.fill:parent;z:5
             mouseEnabled:false;minimumTouchPoints:1;maximumTouchPoints:1

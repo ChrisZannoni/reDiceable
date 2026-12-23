@@ -24,6 +24,7 @@ class NativeNotesStore:public QObject {
  Q_PROPERTY(QString error READ error NOTIFY errorChanged)
  Q_PROPERTY(qreal penThickness READ penThickness NOTIFY thicknessChanged)
  Q_PROPERTY(QString pageBackground READ pageBackground NOTIFY currentChanged)
+ Q_PROPERTY(QString defaultBackground READ defaultBackground WRITE setDefaultBackground)
 public:
  explicit NativeNotesStore(QObject *parent=nullptr);
  ~NativeNotesStore()override;
@@ -53,6 +54,8 @@ public:
  Q_INVOKABLE bool addPage();
  Q_INVOKABLE bool selectPage(int page);
  Q_INVOKABLE bool deletePage();
+ QString defaultBackground()const{return m_defaultBackground;}
+ void setDefaultBackground(const QString &mode);
  QString pageBackground()const;
  Q_INVOKABLE bool setPageBackground(const QString &mode);
  Q_INVOKABLE bool setPenThickness(qreal thickness);
@@ -68,7 +71,7 @@ signals:
  void saveFinished(bool ok);
  void checkpointFinished(bool ok);void savingChanged();
 private:
- QString m_root,m_dir,m_program,m_error,m_query;
+ QString m_root,m_dir,m_program,m_error,m_query,m_defaultBackground="blank";
  QJsonObject m_index;
  bool m_loaded=false,m_dirty=false,m_busy=false,m_cancelled=false,m_timedOut=false,m_encoding=false,m_persistAfterCapture=false,m_stopping=false;
  quint64 m_revision=0,m_savingRevision=0;
@@ -89,6 +92,7 @@ private:
  bool startCheckpoint(const QRectF &,const QRectF &,const QRectF &,bool persist);
  void ensureCaptureService();void captureResponse();void finishCheckpoint(bool ok,const QString &error=QString());
  void encodeNext();void encoderFinished(int code,QProcess::ExitStatus status);
+ void applyDefault(QJsonObject &index,const QString &session,const QString &page)const;
  bool pageExists(const QString &key)const;QString pendingImage(const QString &key)const;
  bool queued(const QString &raw)const;void stopCaptureService();
 };

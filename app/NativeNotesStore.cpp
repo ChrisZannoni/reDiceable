@@ -75,7 +75,7 @@ bool NativeNotesStore::openCharacter(const QString &id){
 QString NativeNotesStore::createSession(const QString &name){
  if(!editable())return {};const auto title=name.trimmed().isEmpty()?"Session "+QString::number(m_index["sessions"].toArray().size()+1):name.trimmed();if(title.size()>120){fail("Use a session name of 120 characters or fewer.");return {};}
  const auto id=newId();if(!QDir().mkpath(sessionDirectory(id))){fail("Could not create a notes session.");return {};}
- auto next=m_index;auto entries=next["sessions"].toArray();entries.append(QJsonObject{{"id",id},{"name",title},{"pages",QJsonArray{newId()}}});next["sessions"]=entries;next["activeSession"]=id;next["activePage"]=0;if(!commit(next))return {};emit currentChanged();return id;
+ auto next=m_index;const auto page=newId();applyDefault(next,id,page);auto entries=next["sessions"].toArray();entries.append(QJsonObject{{"id",id},{"name",title},{"pages",QJsonArray{page}}});next["sessions"]=entries;next["activeSession"]=id;next["activePage"]=0;if(!commit(next))return {};emit currentChanged();return id;
 }
 bool NativeNotesStore::selectSession(const QString &id){if(!editable())return false;bool found=false;for(auto value:m_index["sessions"].toArray())if(value.toObject()["id"].toString()==id)found=true;if(!found)return fail("That session no longer exists.");auto next=m_index;if(id!=currentSessionId())next["activePage"]=0;next["activeSession"]=id;if(!commit(next))return false;emit currentChanged();return true;}
 bool NativeNotesStore::renameSession(const QString &id,const QString &name){if(!editable())return false;auto title=name.trimmed();if(title.isEmpty()||title.size()>120)return fail("Enter a session name from 1 to 120 characters.");auto next=m_index;auto entries=next["sessions"].toArray();bool found=false;for(int i=0;i<entries.size();i++){auto entry=entries[i].toObject();if(entry["id"].toString()==id){entry["name"]=title;entries[i]=entry;found=true;}}if(!found)return fail("That session no longer exists.");next["sessions"]=entries;if(!commit(next))return false;emit currentChanged();return true;}
@@ -87,9 +87,24 @@ bool NativeNotesStore::deleteSessions(const QStringList &ids){
  next["sessions"]=kept;if(requested.contains(currentSessionId())){next["activeSession"]=kept.isEmpty()?QString():kept.first().toObject()["id"].toString();next["activePage"]=0;}
  if(!commit(next)){for(const auto &old:moved)QDir().rename(trash+"/"+old,sessionDirectory(old));return false;}emit currentChanged();return true;
 }
-bool NativeNotesStore::addPage(){if(!editable()||!hasSession())return false;auto next=m_index;auto entries=next["sessions"].toArray();for(int i=0;i<entries.size();i++){auto entry=entries[i].toObject();if(entry["id"].toString()!=currentSessionId())continue;auto pages=entry["pages"].toArray();pages.append(newId());entry["pages"]=pages;entries[i]=entry;next["activePage"]=pages.size()-1;}next["sessions"]=entries;if(!commit(next))return false;emit currentChanged();return true;}
+bool NativeNotesStore::addPage(){if(!editable()||!hasSession())return false;auto next=m_index;auto entries=next["sessions"].toArray();for(int i=0;i<entries.size();i++){auto entry=entries[i].toObject();if(entry["id"].toString()!=currentSessionId())continue;auto pages=entry["pages"].toArray();const auto added=newId();pages.append(added);applyDefault(next,currentSessionId(),added);entry["pages"]=pages;entries[i]=entry;next["activePage"]=pages.size()-1;}next["sessions"]=entries;if(!commit(next))return false;emit currentChanged();return true;}
 bool NativeNotesStore::selectPage(int page){if(!editable()||!hasSession())return false;if(page<0||page>=pageCount())return fail("That notes page does not exist.");auto next=m_index;next["activePage"]=page;if(!commit(next))return false;emit currentChanged();return true;}
-bool NativeNotesStore::deletePage(){if(!editable()||!hasSession())return false;auto next=m_index;auto entries=next["sessions"].toArray();for(int i=0;i<entries.size();i++){auto entry=entries[i].toObject();if(entry["id"].toString()!=currentSessionId())continue;auto pages=entry["pages"].toArray();pages.removeAt(pageIndex());if(pages.isEmpty())pages.append(newId());entry["pages"]=pages;entries[i]=entry;next["activePage"]=qMin(pageIndex(),pages.size()-1);}next["sessions"]=entries;if(!commit(next))return false;emit currentChanged();return true;}
+bool NativeNotesStore::deletePage(){
+ if(!editable()||!hasSession())return false;
+ auto next=m_index;auto entries=next["sessions"].toArray();
+ for(int i=0;i<entries.size();i++){
+  auto entry=entries[i].toObject();if(entry["id"].toString()!=currentSessionId())continue;
+  auto pages=entry["pages"].toArray();pages.removeAt(pageIndex());
+  if(pages.isEmpty()){const auto added=newId();pages.append(added);applyDefault(next,currentSessionId(),added);}
+  entry["pages"]=pages;entries[i]=entry;next["activePage"]=qMin(pageIndex(),pages.size()-1);
+ }
+ next["sessions"]=entries;if(!commit(next))return false;emit currentChanged();return true;
+}
+void NativeNotesStore::setDefaultBackground(const QString &mode){if(NotePaper::valid(mode))m_defaultBackground=mode;}
+void NativeNotesStore::applyDefault(QJsonObject &index,const QString &session,const QString &page)const{
+ if(m_defaultBackground=="blank")return;
+ auto backgrounds=index["pageBackgrounds"].toObject();backgrounds[session+"/"+page]=m_defaultBackground;index["pageBackgrounds"]=backgrounds;
+}
 QString NativeNotesStore::pageBackground()const{const auto mode=m_index["pageBackgrounds"].toObject()[currentSessionId()+"/"+pageId()].toString("blank");return NotePaper::valid(mode)?mode:"blank";}
 bool NativeNotesStore::setPageBackground(const QString &mode){
  if(!editable()||!hasSession())return false;

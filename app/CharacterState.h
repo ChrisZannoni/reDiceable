@@ -26,6 +26,7 @@ class CharacterState : public QObject
     Q_PROPERTY(QVariantList typedNotesPages READ typedNotesPages NOTIFY typedNotesChanged)
     Q_PROPERTY(bool typedNotesOnNav READ typedNotesOnNav NOTIFY settingsChanged)
     Q_PROPERTY(QString notesOnNav READ notesOnNav NOTIFY settingsChanged)
+    Q_PROPERTY(QString defaultNotesPaper READ defaultNotesPaper NOTIFY settingsChanged)
     Q_PROPERTY(QVariantMap screenRefresh READ screenRefresh NOTIFY refreshSettingsChanged)
     Q_PROPERTY(QString appTheme READ appTheme NOTIFY appThemeChanged)
     Q_PROPERTY(QString nativeNotebookName READ nativeNotebookName NOTIFY changed)
@@ -188,6 +189,8 @@ public:
     Q_INVOKABLE bool setAppTheme(const QString &name);
     Q_INVOKABLE bool setScreenRefresh(const QString &mode,int interval,bool manual);
     QString notesOnNav() const;
+    QString defaultNotesPaper() const;
+    Q_INVOKABLE bool setDefaultNotesPaper(const QString &mode);
     bool typedNotesOnNav() const { return notesOnNav()=="typed"; }
     Q_INVOKABLE bool setNotesOnNav(const QString &mode);
     Q_INVOKABLE bool setTypedNotesOnNav(bool enabled);
