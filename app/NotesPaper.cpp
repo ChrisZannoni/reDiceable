@@ -19,9 +19,12 @@ NotesPaper::NotesPaper(QQuickItem *parent):QQuickPaintedItem(parent){
 NotesPaper::~NotesPaper(){m_restoreTimer.stop();m_finalRestoreTimer.stop();disconnect(this,nullptr,this,nullptr);if(m_window)m_window->removeEventFilter(this);if(m_fd>=0)::close(m_fd);}
 void NotesPaper::setPattern(const QString &value){
  if(!NotePaper::valid(value)||value==m_pattern)return;
- m_pattern=value;m_pendingRect={};m_restoreTimer.stop();m_finalRestoreTimer.stop();m_hasErasePoint=false;m_eraserRestorePending=false;
- if(value!="blank")ensureTracking();emit patternChanged();update();
+ m_pattern=value;resetErasure();
+ if(value!="blank"||m_checkpointRequired)ensureTracking();emit patternChanged();update();
 }
+void NotesPaper::setCheckpointRequired(bool value){m_checkpointRequired=value;if(value)ensureTracking();}
+void NotesPaper::resetErasure(){m_pendingRect={};m_restoreTimer.stop();m_finalRestoreTimer.stop();m_hasErasePoint=false;m_eraserRestorePending=false;}
+void NotesPaper::snapshotApplied(){const bool erased=m_eraserRestorePending;resetErasure();if(erased){m_lastRestored=boundingRect().toAlignedRect();++m_restorations;}update();}
 void NotesPaper::setInputActive(bool value){if(value==m_inputActive)return;m_inputActive=value;if(!value){m_hasErasePoint=false;if(!m_pendingRect.isEmpty())m_restoreTimer.start(16);}}
 void NotesPaper::paint(QPainter *painter){
  if(m_pattern=="blank")return;
@@ -30,9 +33,11 @@ void NotesPaper::paint(QPainter *painter){
  painter->drawImage(QPoint(),m_overlay);
 }
 void NotesPaper::requestRestore(const QRectF &rect){
- if(m_pattern=="blank"||!isVisible())return;
+ if((m_pattern=="blank"&&!m_checkpointRequired)||!isVisible())return;
  const auto bounded=rect.toAlignedRect().intersected(boundingRect().toAlignedRect());if(bounded.isEmpty())return;
- m_eraserRestorePending=true;m_pendingRect=m_pendingRect.united(bounded);if(!m_restoreTimer.isActive())m_restoreTimer.start();
+ const bool first=!m_eraserRestorePending;m_eraserRestorePending=true;m_pendingRect=m_pendingRect.united(bounded);
+ if(first&&m_checkpointRequired)emit eraserStarted();
+ if(!m_checkpointRequired&&!m_restoreTimer.isActive())m_restoreTimer.start();
 }
 void NotesPaper::finishStroke(){
  if(!m_pendingRect.isEmpty())m_restoreTimer.start(16);
@@ -40,14 +45,17 @@ void NotesPaper::finishStroke(){
 }
 void NotesPaper::restoreAfterEraser(){
  if(!m_eraserRestorePending)return;
- if(m_pattern=="blank"||!isVisible()||!m_inputActive){m_eraserRestorePending=false;return;}
+ if((m_pattern=="blank"&&!m_checkpointRequired)||!isVisible()){resetErasure();return;}
  // Never repaint over a new stroke that has already started.
  if(m_contact){m_finalRestoreTimer.start();return;}
+ if(m_checkpointRequired){if(m_inputActive)emit eraserCheckpointRequested();return;}
+ if(!m_inputActive){resetErasure();return;}
  m_eraserRestorePending=false;m_pendingRect={};m_restoreTimer.stop();
  m_lastRestored=boundingRect().toAlignedRect();++m_restorations;update();
  qInfo()<<"Notes paper final eraser redraw"<<m_restorations;
 }
 void NotesPaper::restorePending(){
+ if(m_checkpointRequired)return;
  const auto rect=m_pendingRect;m_pendingRect={};if(rect.isEmpty()||m_pattern=="blank"||!isVisible())return;
  m_lastRestored=rect;++m_restorations;update(rect);
 }
@@ -79,7 +87,7 @@ void NotesPaper::readEvents(){
   else if(event.type==EV_KEY&&event.code==BTN_TOUCH)m_contact=event.value;
   else if(event.type==EV_KEY&&event.code==BTN_TOOL_RUBBER)m_rubber=event.value;
   else if(event.type==EV_SYN&&event.code==SYN_REPORT){
-   if(m_inputActive&&isVisible()&&m_window&&m_contact&&m_rubber&&m_pattern!="blank"){
+   if(m_inputActive&&isVisible()&&m_window&&m_contact&&m_rubber&&(m_pattern!="blank"||m_checkpointRequired)){
     const QPointF scene((m_rawY-m_minY)*m_window->width()/qreal(m_maxY-m_minY),(m_maxX-m_rawX)*m_window->height()/qreal(m_maxX-m_minX));erasePoint(mapFromScene(scene));m_erasing=true;
    }else if(m_erasing){m_erasing=false;m_hasErasePoint=false;requestRestore(m_lastEraseRect);finishStroke();}
   }
@@ -87,7 +95,7 @@ void NotesPaper::readEvents(){
 }
 bool NotesPaper::eventFilter(QObject *,QEvent *event){
  // Observe, never consume or redirect native pen/eraser input.
- if(m_fd>=0||!m_inputActive||!isVisible()||m_pattern=="blank")return false;
+ if(m_fd>=0||!m_inputActive||!isVisible()||(m_pattern=="blank"&&!m_checkpointRequired))return false;
  if(event->type()!=QEvent::TabletPress&&event->type()!=QEvent::TabletMove&&event->type()!=QEvent::TabletRelease)return false;
  auto tablet=static_cast<QTabletEvent*>(event);m_contact=event->type()!=QEvent::TabletRelease;if(tablet->pointerType()!=QPointingDevice::PointerType::Eraser)return false;
  erasePoint(mapFromScene(tablet->position()));if(event->type()==QEvent::TabletRelease){m_hasErasePoint=false;finishStroke();}return false;

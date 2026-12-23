@@ -31,7 +31,7 @@ int main(int argc,char **argv){QCoreApplication app(argc,argv);
   if(qEnvironmentVariableIsSet("LD_PRELOAD")||qEnvironmentVariableIsSet("XOVI_ROOT"))return 7;reply({{"ready",true}});std::string line;
   while(std::getline(std::cin,line)){auto request=QJsonDocument::fromJson(QByteArray::fromStdString(line)).object();auto folder=request["notesRoot"].toString(request["root"].toString());if(QFile::exists(folder+"/.fixture-hang"))QThread::msleep(15000);QThread::msleep(30);
    if(QFile::exists(folder+"/.fixture-fail")){reply({{"ok",false},{"error","Fixture capture failed"}});continue;}
-   auto rect=request["rect"].toArray();QImage image(rect[2].toInt(),rect[3].toInt(),QImage::Format_RGB32);image.fill(Qt::white);{QPainter painter(&image);painter.fillRect(20,40,160,8,Qt::black);painter.fillRect(90,35,20,20,Qt::white);}
+   auto rect=request["rect"].toArray();QImage image(rect[2].toInt(),rect[3].toInt(),QImage::Format_RGB32);image.fill(Qt::white);{QPainter painter(&image);painter.fillRect(20,40,160,8,Qt::black);painter.fillRect(90,35,20,20,Qt::white);if(QFile::exists(folder+"/.fixture-erase-saved"))painter.fillRect(130,35,35,20,Qt::white);}
    reply({{"ok",image.save(request["output"].toString(),"BMP")},{"snapshotMs",30}});
   }return 0;
  }

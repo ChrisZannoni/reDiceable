@@ -23,6 +23,9 @@ Rectangle {
     property string localError:""
     property var pendingAction:null
     property bool checkpointOnly:false
+    property bool erasurePending:false
+    property bool erasureCheckpointReady:false
+    property bool erasureCaptureLock:false
     property var selectedIds:[]
     property string dialogMode:""
     property string renameId:""
@@ -30,7 +33,7 @@ Rectangle {
     property int saveRetries:0
     property string contextId:""
     readonly property bool editing:visible&&(!shell||shell.page===7)&&!galleryVisible&&notes.hasSession
-    readonly property bool inputBlocked:!editing||!ink.foreground||menuOpen||dialogMode.length>0||unloadingNow||(!!pendingAction&&!ink.penDown)||(shell&&(shell.moreOpen||shell.loadingMessage.length>0||shell.notesOverlayVisible()))
+    readonly property bool inputBlocked:!editing||!ink.foreground||menuOpen||dialogMode.length>0||unloadingNow||erasureCaptureLock||(!!pendingAction&&!ink.penDown)||(shell&&(shell.moreOpen||shell.loadingMessage.length>0||shell.notesOverlayVisible()))
     readonly property bool saving:notes.busy||saveDelay.running
     readonly property string statusMessage:localError||notes.error||ink.error||(saving?"Saving notes…":editing&&!nativeReady?"Opening native ink…":notes.hasSession?notes.currentName+" · Page "+(notes.pageIndex+1)+" of "+notes.pageCount:"Choose or create a notes session")
     readonly property bool writingActive:editing&&nativeReady&&!inputBlocked
@@ -48,18 +51,18 @@ Rectangle {
         onThicknessChanged:if(root.handler)ink.configure(root.handler,penThickness)
         onCheckpointFinished:function(ok){
             if(root.unloadingNow)return
-            if(!ok){root.pendingAction=null;root.departureFailed();if(root.editing&&!root.nativeReady)initializeDelay.restart();if(root.editing&&root.saveRetries<2){root.saveRetries++;autosave.restart()}return}
+            if(!ok){root.erasureCaptureLock=false;root.erasureCheckpointReady=false;eraseSaveDelay.stop();eraseCommitDelay.stop();root.pendingAction=null;root.departureFailed();if(root.editing&&!root.nativeReady)initializeDelay.restart();if(root.editing&&root.saveRetries<2){root.saveRetries++;autosave.restart()}return}
             root.saveRetries=0
-            if(dirty){if(root.pendingAction)saveDelay.restart();else autosave.restart();return}
-            if(root.pendingAction){var action=root.pendingAction;root.pendingAction=null;action()}
-            autosave.restart()
+            root.erasureCheckpointReady=root.erasurePending&&!dirty
+            root.completeCheckpoint()
+
         }
         onSaveFinished:function(ok){if(!ok&&!root.unloadingNow&&root.editing&&root.saveRetries<2){root.saveRetries++;autosave.restart()}}
 
     }
     Native.InkBridge {
         id:ink;objectName:"nativeInkBridge"
-        onForegroundChanged:{if(!foreground&&notes.busy&&!root.unloadingNow)notes.cancelSave();else if(foreground&&root.editing){if(!root.nativeReady)initializeDelay.restart();if(notes.dirty)autosave.restart()}}
+        onForegroundChanged:{if(!foreground&&notes.busy&&!root.unloadingNow)notes.cancelSave();else if(foreground&&root.editing){if(!root.nativeReady)initializeDelay.restart();if(root.erasurePending)eraseSaveDelay.restart();else if(notes.dirty)autosave.restart()}}
         onPenDownChanged:{
             if(penDown)autosave.stop()
             else if(root.pendingAction)saveDelay.restart()
@@ -91,13 +94,40 @@ Rectangle {
     }
     function loadPage(){
         if(!editing)return
-        stopInk();addPagePrompt=false
+        resetErasureState();stopInk();addPagePrompt=false
         loadedKey=notes.currentSessionId+":"+notes.currentPageId;baseImageUrl="";baseImageUrl=notes.imageUrl;localError="";initializeDelay.restart();refreshRequested()
     }
+    function resetErasureState(){eraseSaveDelay.stop();eraseCommitDelay.stop();erasurePending=false;erasureCheckpointReady=false;erasureCaptureLock=false;paperPattern.resetErasure()}
+    function completeCheckpoint(){
+        if(notes.busy)return
+        if(notes.dirty){if(erasurePending)eraseSaveDelay.restart();else if(pendingAction)saveDelay.restart();else autosave.restart();return}
+        if(erasurePending){
+            if(!erasureCheckpointReady){eraseSaveDelay.restart();return}
+            if(ink.penDown||!checkpointForPanel()){eraseCommitDelay.restart();return}
+            erasurePending=false;erasureCheckpointReady=false;eraseSaveDelay.stop();eraseCommitDelay.stop();notes.persistPending()
+        }
+        if(pendingAction){var action=pendingAction;pendingAction=null;action()}
+        autosave.restart()
+    }
     function checkpointForPanel(){
-        if(notes.dirty||notes.busy)return
+        if(notes.dirty||notes.busy||ink.penDown)return false
+        // Adopt the captured, erased image before a redraw can expose old ink.
+        var image=notes.imageUrl
+        if(baseImageUrl!==image){baseImageUrl="";baseImageUrl=image}
+        if(image.length&&base.status===Image.Loading)return false
+        if(image.length&&base.status===Image.Error){
+            erasureCaptureLock=false;paperPattern.resetErasure();notes.persistPending()
+            localError="The erased page is saved. Reopen the session to reload its image."
+            return true
+        }
+        erasureCaptureLock=false
         if(surface&&nativeReady&&surface.visible&&surface.enabled)surface.clearFramebuffer()
-        baseImageUrl="";baseImageUrl=notes.imageUrl
+        paperPattern.snapshotApplied()
+        return true
+    }
+    function requestErasureCheckpoint(){
+        erasurePending=true
+        if(!notes.busy)eraseSaveDelay.restart()
     }
     function initializeInk(){
         if(!editing||inputBlocked)return
@@ -106,7 +136,7 @@ Rectangle {
         try{
             var manager=ink.findManager(root)
             if(!manager)return
-            if(!handler){handler=Qt.createQmlObject('import QtQuick;import com.remarkable 1.0;PenInputLineHandler {}',paper,"reDiceableNativeHandler");var activeHandler=handler;handler.stroke.connect(function(line){if(root.handler!==activeHandler||!root.editing)return;paperPattern.finishStroke();notes.markDirty();root.saveRetries=0;if(root.pendingAction)saveDelay.restart();else autosave.restart()})}
+            if(!handler){handler=Qt.createQmlObject('import QtQuick;import com.remarkable 1.0;PenInputLineHandler {}',paper,"reDiceableNativeHandler");var activeHandler=handler;handler.stroke.connect(function(line){if(root.handler!==activeHandler||!root.editing)return;paperPattern.finishStroke();notes.markDirty();root.saveRetries=0;if(root.erasurePending){root.erasureCheckpointReady=false;eraseSaveDelay.restart()}else if(root.pendingAction)saveDelay.restart();else autosave.restart()})}
             if(!ink.configure(handler,notes.penThickness))return
             if(!surface){var factory=Qt.createComponent(Qt.resolvedUrl("NativeNoteSurface.qml"),Component.PreferSynchronous);if(factory.status!==Component.Ready)throw new Error(factory.errorString());surface=factory.createObject(paper,{handler:handler,manager:manager});if(!surface)throw new Error(factory.errorString());manager.registerInput(surface)}
             surface.visible=true;surface.enabled=true
@@ -122,17 +152,18 @@ Rectangle {
         if(editing&&!inputBlocked&&!nativeReady)initializeDelay.restart()
     }
     onInputBlockedChanged:updateInput()
-    function leaveView(){viewEntered=false;pendingAction=null;checkpointOnly=false;autosave.stop();plainPageDelay.stop();saveDelay.stop();if(!unloadingNow&&notes.busy)notes.cancelSave();stopInk();if(!notes.dirty)loadedKey=""}
+    function leaveView(){resetErasureState();viewEntered=false;pendingAction=null;checkpointOnly=false;autosave.stop();plainPageDelay.stop();saveDelay.stop();if(!unloadingNow&&notes.busy)notes.cancelSave();stopInk();if(!notes.dirty)loadedKey=""}
     onVisibleChanged:{if(visible)enter();else leaveView()}
     onGameChanged:if(visible)enter()
     Connections {target:root.game;function onCharacterSwitched(){if(root.visible)root.enter()}}
     function controlRect(item){return item.visible?item.mapToItem(null,0,0,item.width,item.height):Qt.rect(0,0,0,0)}
     function saveCurrent(){
-        if(!editing||notes.busy)return
+        if(!editing||unloadingNow||notes.busy)return
         // Pen contact can queue an action without producing a completed stroke.
         // Drain that action on pen-up even when no image needs saving.
         if(ink.penDown){if(pendingAction)saveDelay.restart();return}
         if(!notes.dirty){
+            if(erasurePending){if(erasureCheckpointReady)completeCheckpoint();else eraseSaveDelay.restart();return}
             if(pendingAction){var action=pendingAction;pendingAction=null;if(!checkpointOnly)notes.persistPending();action()}
             return
         }
@@ -145,12 +176,13 @@ Rectangle {
         }
         if(dialogMode.length||(shell&&(shell.loadingMessage.length||shell.notesOverlayVisible()))){if(pendingAction){localError="Finish or cancel the open dialog before leaving notes.";pendingAction=null;departureFailed()}return}
         if(ink.penDown){saveDelay.restart();return}
-        var ok=checkpointOnly&&pendingAction?notes.checkpoint(ink.sceneRect(surface),controlRect(menuButton),controlRect(addPromptButton)):notes.save(ink.sceneRect(surface),controlRect(menuButton),controlRect(addPromptButton))
-        if(!ok){pendingAction=null;departureFailed()}
+        if(erasurePending)erasureCaptureLock=true
+        var ok=(erasurePending||(checkpointOnly&&pendingAction))?notes.checkpoint(ink.sceneRect(surface),controlRect(menuButton),controlRect(addPromptButton)):notes.save(ink.sceneRect(surface),controlRect(menuButton),controlRect(addPromptButton))
+        if(!ok){erasureCaptureLock=false;pendingAction=null;departureFailed()}
     }
     function withCheckpoint(action,persist){
         if(pendingAction)return
-        if(!notes.dirty&&!notes.busy&&!ink.penDown){if(persist)notes.persistPending();action();return}
+        if(!notes.dirty&&!notes.busy&&!ink.penDown&&!erasurePending){if(persist)notes.persistPending();action();return}
         pendingAction=action;checkpointOnly=!persist
         if(!notes.busy)saveDelay.restart()
     }
@@ -161,11 +193,11 @@ Rectangle {
     }
 
     function prepareLeave(action){
-        if(!notes.dirty&&!notes.busy&&!pendingAction){notes.persistPending();stopInk();return true}
+        if(!notes.dirty&&!notes.busy&&!pendingAction&&!erasurePending){notes.persistPending();stopInk();return true}
         withSaved(action);return false
     }
     function flushOnUnload(){
-        unloadingNow=true;autosave.stop();saveDelay.stop();notes.persistPending()
+        unloadingNow=true;autosave.stop();saveDelay.stop();eraseSaveDelay.stop();eraseCommitDelay.stop();notes.persistPending()
         if(notes.busy||notes.saving)notes.waitForSave()
         if(notes.dirty&&surface&&ink.foreground){notes.save(ink.sceneRect(surface),controlRect(menuButton),controlRect(addPromptButton));notes.waitForSave()}
         stopInk()
@@ -191,6 +223,8 @@ Rectangle {
     function requestRename(id){renameId=id;renameInput.text=id===notes.currentSessionId?notes.currentName:"";if(!renameInput.text.length){var rows=notes.sessions;for(var i=0;i<rows.length;i++)if(rows[i].id===id)renameInput.text=rows[i].name}dialogMode="rename";menuOpen=false;refreshRequested()}
     function confirmDelete(mode){dialogMode=mode;menuOpen=false;refreshRequested()}
     function finishDialog(){dialogMode="";Qt.inputMethod.hide();root.forceActiveFocus();refreshRequested()}
+    Timer {id:eraseSaveDelay;interval:30;onTriggered:{if(!root.erasurePending||!root.editing||root.unloadingNow)return;if(ink.penDown||notes.busy||!notes.dirty){restart();return}root.saveCurrent()}}
+    Timer {id:eraseCommitDelay;interval:30;onTriggered:if(root.erasurePending&&root.editing)root.completeCheckpoint()}
     Timer {id:initializeDelay;interval:100;onTriggered:root.initializeInk()}
     Timer {id:autosave;interval:2000;onTriggered:{if(!root.editing||ink.penDown)return;if(!notes.dirty)notes.persistPending();else if(!root.menuOpen&&!root.dialogMode.length)root.saveCurrent()}}
     Timer {id:plainPageDelay;interval:120;onTriggered:root.saveCurrent()}
@@ -199,8 +233,11 @@ Rectangle {
 
     Rectangle {
         id:paper;objectName:"nativeNotesPaper";anchors.fill:parent;color:"white";visible:!root.galleryVisible;clip:true
-        Image {id:base;objectName:"nativeNotesBaseImage";anchors.fill:parent;source:root.baseImageUrl.length?"image://rediceable-notes/"+encodeURIComponent(root.baseImageUrl):"";cache:false;smooth:false;fillMode:Image.PreserveAspectFit}
-        Native.NotesPaper {id:paperPattern;objectName:"notesPageBackground";inputActive:root.writingActive;anchors.fill:parent;pattern:notes.pageBackground;z:1;enabled:false}
+        Image {id:base;objectName:"nativeNotesBaseImage";anchors.fill:parent;asynchronous:false;source:root.baseImageUrl.length?"image://rediceable-notes/"+encodeURIComponent(root.baseImageUrl):"";cache:false;smooth:false;fillMode:Image.PreserveAspectFit}
+        Native.NotesPaper {id:paperPattern;objectName:"notesPageBackground";inputActive:root.writingActive;checkpointRequired:root.baseImageUrl.length>0;anchors.fill:parent;pattern:notes.pageBackground;z:1;enabled:false
+            onEraserStarted:{root.erasurePending=true;root.erasureCheckpointReady=false;notes.markDirty()}
+            onEraserCheckpointRequested:root.requestErasureCheckpoint()
+        }
         MultiPointTouchArea {
             id:pageSwipe;objectName:"nativeNotesSwipe";anchors.fill:parent;z:5
             mouseEnabled:false;minimumTouchPoints:1;maximumTouchPoints:1
