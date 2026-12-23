@@ -1,4 +1,4 @@
-# Notes in reDiceable 3.0.0
+# Notes in reDiceable 3.1.0
 
 On reMarkable 2 software **3.29.2.1**, Notes uses the tablet’s native pen input and an opaque-white hardware eraser. Native notebooks remain a separate option managed by reMarkable. This renderer is not yet supported on Paper Pro; its existing 2.4.9 beta.36 download remains available.
 
@@ -13,6 +13,8 @@ The top-left menu offers Back to Sessions, session rename, thickness (1, 2, 3, 5
 ## Page backgrounds
 
 In the notes menu, **PAGE BACKGROUND** offers **Blank**, **Ruled**, **Wide ruled** and **Graph**. Ruled options have different line spacing and a notebook margin; the grid has darker major lines. The choice applies only to the current page and is saved with it. In **Settings/Backup → Default notes paper**, choose the background for newly added pages and the first page of new sessions. This device-wide default does not alter existing pages; they keep their individual choices. Change the background whenever you want, including after writing or reopening the page.
+
+Erased writing stays removed after refreshing, returning to Sessions and reopening the page. On saved-image pages, eraser completion briefly pauses input while the updated ink checkpoint is adopted; PNG encoding follows in the background. Ordinary pen-up does not replace the writing.
 
 The pattern is rendered separately from the ink and restored over opaque-white eraser edits without lightening black writing. Saved ink images exclude the known paper pixels, so changing back to Blank does not keep the old rules/grid. Changing a background does not rescale or move the writing, or change other pages or characters.
 

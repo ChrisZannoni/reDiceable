@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.1.0 (reMarkable 2)
+
+- Add per-page Blank, Ruled, Wide ruled and Graph paper, changeable after writing.
+- Add a device-wide default notes paper setting for new pages and sessions; existing pages keep their own background.
+- Darken paper guides and restore them after hardware erasing without baking them into saved ink.
+- Fix erased writing returning after refreshing or reopening a saved session. Adopt the erased ink checkpoint before redrawing the paper; encode PNGs in the background.
+- Preserve the fast native writing path without replacing strokes on ordinary pen-up. Reduce repeated work in paper-pixel processing.
+- Add background, persistence, eraser-refresh-reopen and repeated navigation regression coverage. Writing, erasing, guide restoration and saved-session reopen confirmed on RM2 software 3.29.2.1. Paper Pro remains on 2.4.9 beta.36.
+
 ## 3.0.0 (reMarkable 2)
 
 - Replace beta handwriting with native pen input and a working hardware eraser, without replacing strokes on pen-up.

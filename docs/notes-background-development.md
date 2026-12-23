@@ -1,4 +1,4 @@
-# Per-page Notes backgrounds — hardware review pending
+# Per-page Notes backgrounds — released in 3.1.0
 
 This local candidate adds Blank, Ruled (48 px), Wide ruled (72 px), and Graph (40 px with major grid lines) at RM2 canvas width 1404. Existing pages default to Blank. `pageBackgrounds` in each character’s notes index maps session/page UUID pairs to a validated mode; changing a page leaves other pages and character folders untouched. Ink files keep their existing format.
 
@@ -49,3 +49,6 @@ The user confirmed full paper restoration, then found that erasing a reopened pa
 Paper tint removal now avoids per-pixel QStringList construction and repeated pattern comparisons, and computes grayscale inversion once per pixel. Pattern colors and geometry stay unchanged. The regression opens a saved page, erases an existing segment, forces a paper repaint, and reopens the session, checking that the erased segment stays absent and neighboring ink survives. Its negative control fails on the previous installed module because the base image never changes. Physical timing and native display behavior still require user confirmation. No release or GitHub Latest change.
 
 Validation: persistence/pixel tests, the rendered eraser-refresh-reopen regression, and twelve full-Main return cycles pass. Installed after the user's Connected, awake, and app closed confirmation. Complete previous app/data backup: /home/root/.local/share/reDiceable-install-backups/saved-ink-eraser-20261223. All three installed files match staged SHA256 values. The native pen/eraser feel and real-display restoration await physical confirmation. GitHub Latest remains v3.0.0.
+
+
+Release validation: the user confirmed erased writing stays gone after returning to Sessions and reopening the note. The tested candidate is promoted to v3.1.0, with matching compiled resources, capture helper, installer checksum and release archive. Earlier pending-review notes above describe the development history.

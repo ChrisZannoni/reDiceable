@@ -2,15 +2,19 @@
 
 An on-tablet, 5E-compatible character companion for **reMarkable 2**, with a compact interface designed for an e-ink screen.
 
-**Version:** 3.0.0
+**Version:** 3.1.0
 
-**Compiled app:** [reDiceable 3.0.0 ZIP](dist/reDiceable-3.0.0.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
+**Compiled app:** [reDiceable 3.1.0 ZIP](dist/reDiceable-3.1.0.zip?raw=true) · [Install instructions](INSTALL.md) · [SHA-256](dist/SHA256SUMS)
 
 The compiled package needs no Qt SDK. First installs render the included SRD using Python/PyMuPDF; upgrades can reuse library images. See INSTALL.md for the tested model/firmware and existing Xovi/AppLoad prerequisites.
 
 **Easy Windows setup:** [Download setup ZIP](dist/reDiceable-Setup-Windows.zip?raw=true) · [Step-by-step instructions](installers/README.md). Choose **Install-Existing-AppLoad.ps1** if you already have Xovi + AppLoad, or **Install-With-Xovi-AppLoad.ps1** to install missing launcher components too. Both download and verify the compiled app. Supported setup: reMarkable 2, software 3.29.2.1.
 **Creator:** Chris Stagg
 **Co-Creator:** Codex (GPT-6.1 sol)
+
+## Notes paper in 3.1.0
+
+Choose Blank, Ruled, Wide ruled or Graph per notes page, and set the default for new pages in Settings/Backup. Backgrounds remain separate from ink; erasing restores the guides and stays erased after reopening a session. See the [Notes guide](docs/notes.md).
 
 ## Import from D&D Beyond
 
@@ -20,7 +24,7 @@ Use the [PDF-to-JSON conversion guide and LLM prompt](tools/character-import/REA
 
 Choose Classic, Medieval, Minimal, Arcane, Adventurer's Journal or Character Sheet in **... -> Settings/Backup -> App Style**. [Preview all six styles](docs/themes.md). The choice is saved across restarts and characters.
 
-**Paper Pro beta (2.4.9):** [ARM64 app, setup scripts and instructions](docs/paper-pro.md). Built for Paper Pro (ferrari), software 3.29.1.0 / OS 6.0.112. Verified under ARM64 emulation; physical Paper Pro testing is still needed. Choose the Paper Pro download rather than the RM2 package above. The new 3.0.0 handwriting renderer is currently verified only on RM2 software 3.29.2.1; Paper Pro stays on beta.36.
+**Paper Pro beta (2.4.9):** [ARM64 app, setup scripts and instructions](docs/paper-pro.md). Built for Paper Pro (ferrari), software 3.29.1.0 / OS 6.0.112. Verified under ARM64 emulation; physical Paper Pro testing is still needed. Choose the Paper Pro download rather than the RM2 package above. The new 3.1.0 handwriting renderer is currently verified only on RM2 software 3.29.2.1; Paper Pro stays on beta.36.
 
 ## Screenshots
 
@@ -191,7 +195,7 @@ Class slot/Pact counters and Magic Initiate uses remain manually tracked. Mystic
 
 `diceleaf-spell-setup-tests` checks guided navigation, class/level/ritual filters, separate grant counts, Pact and Magic Initiate counters, spellbook preparation, duplicate linking, all Arcanum levels, draft isolation and step pagination across classes and starting levels.
 
-## Version 3.0.0 interface and distribution
+## Version 3.1.0 interface and distribution
 
 Adventurer's Journal uses black hand-drawn ovals and rectangles for key controls and stats, readable scribbles for unavailable actions, and compact ruled rows. The outlines center on the visible text and can sit between paper rules. Inventory separators share the weight/cost line.
 
