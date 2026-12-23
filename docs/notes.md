@@ -10,6 +10,12 @@ Select **+ SESSION**, enter a name, then tap **CREATE**. Cancel leaves your sess
 
 The top-left menu offers Back to Sessions, session rename, thickness (1, 2, 3, 5 or 8), Previous/Next Page, Add Page and Delete Current Page. Finger swipes change pages. Swiping past the last page shows **+ PAGE** for three seconds. The session grid includes name search; tap Search to apply it. Long-press thumbnails to select sessions, then rename one or delete selected sessions with confirmation.
 
+## Page backgrounds
+
+In the notes menu, **PAGE BACKGROUND** offers **Blank**, **Ruled**, **Wide ruled** and **Graph**. Ruled options have different line spacing and a notebook margin; the grid has darker major lines. The choice applies only to the current page and is saved with it. Existing pages start blank. Change the background whenever you want, including after writing or reopening the page.
+
+The pattern is rendered separately from the ink and restored over opaque-white eraser edits without lightening black writing. Saved ink images exclude the known paper pixels, so changing back to Blank does not keep the old rules/grid. Changing a background does not rescale or move the writing, or change other pages or characters.
+
 ## Saving and backups
 
 Ink checkpoints are captured outside the UI process and encoded to PNG in the background. Opening the menu does not wait for PNG compression. Navigation waits for a safe checkpoint when the page has changed. A checkpoint that has not yet finished encoding is held temporarily in RAM-backed storage: a full tablet reboot or power loss during that interval can lose those newest edits. Let saving finish before restarting the tablet.

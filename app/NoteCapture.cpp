@@ -1,5 +1,6 @@
 #include "notes/FramebufferReader.h"
 #include "notes/ControlPixels.h"
+#include "notes/PaperPattern.h"
 #include "notes/FastNotesImage.h"
 #include "notes/SnapshotPaths.h"
 #include <QCoreApplication>
@@ -39,7 +40,7 @@ bool encode(const QString &root,const QString &raw,const QString &final,QString 
  if(!writeImage(image,final,"PNG")){error="Could not save notes; the recovery snapshot was kept";return false;}
  if(!writeImage(image.scaled(360,440,Qt::KeepAspectRatio,Qt::SmoothTransformation),final+".thumb.png","PNG")){error="Could not save the notes thumbnail";return false;}return true;
 }
-QImage capture(const QString &root,const QRect &rect,const QJsonArray &masks,const QString &priorPath,QString &error,QJsonObject &result,const QString &temporaryRoot=QString()){
+QImage capture(const QString &root,const QRect &rect,const QJsonArray &masks,const QString &priorPath,QString &error,QJsonObject &result,const QString &temporaryRoot=QString(),const QString &paperMode="blank"){
  QElapsedTimer phases;phases.start();
  if(rect.width()<64||rect.height()<64||rect.x()<0||rect.y()<0||rect.right()>=1404||rect.bottom()>=1872){error="Unsupported notes crop";return {};}
  QString pid;for(const auto &name:QDir("/proc").entryList(QDir::Dirs|QDir::NoDotAndDotDot)){bool numeric=false;name.toInt(&numeric);if(!numeric)continue;QFile comm("/proc/"+name+"/comm");if(comm.open(QIODevice::ReadOnly)&&comm.readAll().trimmed()=="xochitl"){if(!pid.isEmpty()){error="Ambiguous Xochitl process";return {};}pid=name;}}
@@ -53,6 +54,7 @@ QImage capture(const QString &root,const QRect &rect,const QJsonArray &masks,con
  auto checked=LabFrame::locate(QString::fromUtf8(mapsAgain.readAll()),layout,error);if(!checked||checked->start!=buffer->start||checked->end!=buffer->end){error="Display mapping changed; no snapshot saved";return {};}
  const auto recheckMs=phases.elapsed()-locateMs-pixelsMs;
  if(masks.size()>2){error="Too many notes control masks";return {};}
+ NotePaper::remove(image,paperMode);
  QImage base;
  for(const auto &value:masks){auto parts=value.toArray();if(parts.size()!=4){error="Invalid notes control mask";return {};}QRect mask(parts[0].toInt(),parts[1].toInt(),parts[2].toInt(),parts[3].toInt());
   if(mask.isEmpty()||mask.width()>300||mask.height()>160||!image.rect().contains(mask)){error="Unsupported notes control mask";return {};}
@@ -80,7 +82,7 @@ int main(int argc,char **argv){
    if(!notesRoot.isEmpty()){const auto canonical=QFileInfo(notesRoot).canonicalFilePath();if(QFileInfo(canonical).fileName()!="native-notes"||!QRegularExpression("^[A-Za-z0-9_-]{1,80}$").match(character).hasMatch()||root!=NoteSnapshots::root(canonical+"/"+character)){reply({{"ok",false},{"error","Invalid notes snapshot namespace"}});continue;}}
    if(!underRoot(root,output)||!QRegularExpression("^[a-f0-9-]+\\.bmp$").match(QFileInfo(output).fileName()).hasMatch()){reply({{"ok",false},{"error","Invalid snapshot output path"}});continue;}
    auto geometry=request["rect"].toArray();QRect rect;if(geometry.size()==4)rect=QRect(geometry[0].toInt(),geometry[1].toInt(),geometry[2].toInt(),geometry[3].toInt());QJsonObject result;
-   auto image=capture(notesRoot.isEmpty()?root:notesRoot,rect,request["masks"].toArray(),request["base"].toString(),error,result,root);result["readMs"]=timer.elapsed();bool ok=!image.isNull();if(ok&&!NoteBitmap::write(image,output)){error="Could not write the notes recovery snapshot";ok=false;}
+   auto image=capture(notesRoot.isEmpty()?root:notesRoot,rect,request["masks"].toArray(),request["base"].toString(),error,result,root,request["paper"].toString("blank"));result["readMs"]=timer.elapsed();bool ok=!image.isNull();if(ok&&!NoteBitmap::write(image,output)){error="Could not write the notes recovery snapshot";ok=false;}
    result["ok"]=ok;result["error"]=error;result["snapshotMs"]=timer.elapsed();reply(result);
   }
   return 0;

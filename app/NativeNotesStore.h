@@ -23,6 +23,7 @@ class NativeNotesStore:public QObject {
  Q_PROPERTY(bool saving READ saving NOTIFY savingChanged)
  Q_PROPERTY(QString error READ error NOTIFY errorChanged)
  Q_PROPERTY(qreal penThickness READ penThickness NOTIFY thicknessChanged)
+ Q_PROPERTY(QString pageBackground READ pageBackground NOTIFY currentChanged)
 public:
  explicit NativeNotesStore(QObject *parent=nullptr);
  ~NativeNotesStore()override;
@@ -52,6 +53,8 @@ public:
  Q_INVOKABLE bool addPage();
  Q_INVOKABLE bool selectPage(int page);
  Q_INVOKABLE bool deletePage();
+ QString pageBackground()const;
+ Q_INVOKABLE bool setPageBackground(const QString &mode);
  Q_INVOKABLE bool setPenThickness(qreal thickness);
  Q_INVOKABLE void search(const QString &query);
  Q_INVOKABLE void markDirty();

@@ -184,6 +184,7 @@ Rectangle {
         if(direction>0&&notes.pageIndex+1>=notes.pageCount){withSaved(function(){root.addPagePrompt=true;addPromptTimeout.restart()});return}
         withSaved(function(){root.menuOpen=false;notes.selectPage(notes.pageIndex+direction)})
     }
+    function changeBackground(mode){withSaved(function(){if(notes.setPageBackground(mode)){root.menuOpen=false;root.refreshRequested()}})}
     function addPage(){withSaved(function(){root.addPagePrompt=false;root.menuOpen=false;notes.addPage()})}
     function toggleSelected(id){var ids=selectedIds.slice(),index=ids.indexOf(id);if(index>=0)ids.splice(index,1);else ids.push(id);selectedIds=ids}
     function requestRename(id){renameId=id;renameInput.text=id===notes.currentSessionId?notes.currentName:"";if(!renameInput.text.length){var rows=notes.sessions;for(var i=0;i<rows.length;i++)if(rows[i].id===id)renameInput.text=rows[i].name}dialogMode="rename";menuOpen=false;refreshRequested()}
@@ -198,6 +199,7 @@ Rectangle {
     Rectangle {
         id:paper;objectName:"nativeNotesPaper";anchors.fill:parent;color:"white";visible:!root.galleryVisible;clip:true
         Image {id:base;objectName:"nativeNotesBaseImage";anchors.fill:parent;source:root.baseImageUrl.length?"image://rediceable-notes/"+encodeURIComponent(root.baseImageUrl):"";cache:false;smooth:false;fillMode:Image.PreserveAspectFit}
+        Native.NotesPaper {objectName:"notesPageBackground";anchors.fill:parent;pattern:notes.pageBackground;z:1;enabled:false}
         MultiPointTouchArea {
             id:pageSwipe;objectName:"nativeNotesSwipe";anchors.fill:parent;z:5
             mouseEnabled:false;minimumTouchPoints:1;maximumTouchPoints:1
@@ -243,7 +245,7 @@ Rectangle {
         Grid {id:sessionGrid;objectName:"notesSessionGrid";anchors.top:galleryHeader.bottom;anchors.topMargin:14*root.scaleUnit;width:parent.width;columns:gallery.columns;columnSpacing:12*root.scaleUnit;rowSpacing:12*root.scaleUnit
             Repeater {model:root.galleryVisible?notes.sessions.slice(root.galleryPage*gallery.perPage,(root.galleryPage+1)*gallery.perPage):[]
                 Rectangle {objectName:"notesSessionCard";property string sessionId:modelData.id;width:(sessionGrid.width-(gallery.columns-1)*sessionGrid.columnSpacing)/gallery.columns;height:gallery.tileHeight-12*root.scaleUnit;color:"white";border.color:"#171717";border.width:root.selectedIds.indexOf(sessionId)>=0?5:1
-                    Image {anchors.top:parent.top;anchors.topMargin:12*root.scaleUnit;anchors.horizontalCenter:parent.horizontalCenter;width:parent.width-24*root.scaleUnit;height:parent.height-112*root.scaleUnit;source:modelData.thumbnail.length?"image://rediceable-notes/"+encodeURIComponent(modelData.thumbnail):"";sourceSize:Qt.size(360,440);cache:false;fillMode:Image.PreserveAspectFit}
+                    Image {anchors.top:parent.top;anchors.topMargin:12*root.scaleUnit;anchors.horizontalCenter:parent.horizontalCenter;width:parent.width-24*root.scaleUnit;height:parent.height-112*root.scaleUnit;source:modelData.thumbnail.length?"image://rediceable-notes/"+encodeURIComponent(modelData.thumbnail)+"?paper="+modelData.paper:"";sourceSize:Qt.size(360,440);cache:false;fillMode:Image.PreserveAspectFit}
                     Text {anchors.bottom:pageCountLabel.top;anchors.left:parent.left;anchors.right:parent.right;anchors.margins:12*root.scaleUnit;height:40*root.scaleUnit;text:modelData.name;font.family:Style.Theme.bodyFont;font.pixelSize:27*root.scaleUnit;font.bold:true;elide:Text.ElideRight}
                     Text {id:pageCountLabel;anchors.bottom:parent.bottom;anchors.left:parent.left;anchors.margins:12*root.scaleUnit;text:modelData.pageCount+" page"+(modelData.pageCount===1?"":"s");font.family:Style.Theme.bodyFont;font.pixelSize:23*root.scaleUnit}
                     MouseArea {anchors.fill:parent;pressAndHoldInterval:650;property bool held:false;onPressed:held=false;onPressAndHold:{held=true;root.toggleSelected(parent.sessionId);root.refreshRequested()}onClicked:{if(held)return;if(root.selectedIds.length)root.toggleSelected(parent.sessionId);else root.openSession(parent.sessionId)}}
@@ -270,6 +272,12 @@ Rectangle {
             Text {text:"PEN THICKNESS";font.family:Style.Theme.headingFont;font.pixelSize:27*root.scaleUnit;font.bold:true}
             Row {width:parent.width;spacing:10*root.scaleUnit
                 Repeater {model:[1,2,3,5,8];UiButton {objectName:"notesPenThickness";property real thickness:modelData;label:String(modelData);selected:notes.penThickness===modelData;width:(menuItems.width-40*root.scaleUnit)/5;height:64*root.scaleUnit;fontSize:27*root.scaleUnit;onActivated:notes.setPenThickness(modelData)}}
+            }
+            Text {text:"PAGE BACKGROUND";font.family:Style.Theme.headingFont;font.pixelSize:27*root.scaleUnit;font.bold:true}
+            Row {width:parent.width;spacing:8*root.scaleUnit
+                Repeater {model:[{mode:"blank",title:"BLANK"},{mode:"ruled",title:"RULED"},{mode:"wide-ruled",title:"WIDE RULED"},{mode:"graph",title:"GRAPH"}]
+                    UiButton {objectName:"notesBackgroundChoice";property string backgroundMode:modelData.mode;label:modelData.title;selected:notes.pageBackground===backgroundMode;width:(menuItems.width-24*root.scaleUnit)/4;height:64*root.scaleUnit;fontSize:23*root.scaleUnit;onActivated:root.changeBackground(backgroundMode)}
+                }
             }
             UiButton {objectName:"addNativeNotesPage";label:"+ ADD PAGE";width:parent.width;height:68*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:root.addPage()}
             UiButton {objectName:"deleteNativeNotesPage";label:"DELETE CURRENT PAGE";width:parent.width;height:68*root.scaleUnit;fontSize:26*root.scaleUnit;onActivated:root.confirmDelete("page")}

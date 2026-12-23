@@ -3,6 +3,9 @@
 #include "CharacterState.h"
 #include "NativeNotesStore.h"
 #include "NativeInkBridge.h"
+#include "NotesPaper.h"
+#include "notes/PaperPattern.h"
+#include <QUrlQuery>
 #include "notes/FastNotesImage.h"
 #include <QQuickImageProvider>
 #include <QQmlEngine>
@@ -302,9 +305,9 @@ private:
 class NotesImageProvider:public QQuickImageProvider {
 public:NotesImageProvider():QQuickImageProvider(QQuickImageProvider::Image){}
  QImage requestImage(const QString &id,QSize *size,const QSize &requested)override{
-  auto url=QUrl::fromPercentEncoding(id.toUtf8());const auto path=QUrl(url).toLocalFile();
+  auto url=QUrl::fromPercentEncoding(id.section('?',0,0).toUtf8());const auto path=QUrl(url).toLocalFile();
   if(!path.contains("/native-notes/"))return {};
-  auto image=NoteBitmap::read(path);if(size)*size=image.size();if(!image.isNull()&&requested.width()>0&&requested.height()>0)return image.scaled(requested,Qt::KeepAspectRatio,Qt::SmoothTransformation);return image;
+  auto image=NoteBitmap::read(path);const auto paper=QUrlQuery(QUrl("http://notes/"+id)).queryItemValue("paper");if(!image.isNull()&&NotePaper::valid(paper)){QPainter painter(&image);NotePaper::draw(painter,image.size(),paper);}if(size)*size=image.size();if(!image.isNull()&&requested.width()>0&&requested.height()>0)return image.scaled(requested,Qt::KeepAspectRatio,Qt::SmoothTransformation);return image;
  }
 };
 class PreviewCharacterState:public CharacterState {
@@ -321,6 +324,7 @@ public:
         else qmlRegisterType<CharacterState>(uri, 1, 0, "CharacterState");
         qmlRegisterType<NativeNotesStore>(uri,1,0,"NotesStore");
         qmlRegisterType<NativeInkBridge>(uri,1,0,"InkBridge");
+        qmlRegisterType<NotesPaper>(uri,1,0,"NotesPaper");
 
         qmlRegisterType<PenInput>(uri, 1, 0, "PenInput");
         qmlRegisterType<NativeInk>(uri, 1, 0, "NativeInk");

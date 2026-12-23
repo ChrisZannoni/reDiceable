@@ -5,7 +5,7 @@ option(REDICEABLE_NOTES_PREVIEW "Isolate the notes preview plugin symbols from t
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_AUTOMOC ON)
 find_package(Qt6 REQUIRED COMPONENTS Quick Qml Test)
-add_library(diceleafnative SHARED plugin.cpp CharacterState.cpp InkAutosave.cpp InkEdits.cpp CharacterState.h Leveling.cpp TypedNotes.cpp Catalog.cpp CharacterDeletion.cpp CreationDrafts.cpp Rest.cpp Proficiency.cpp Spellcasting.cpp Defenses.cpp NativeNotesStore.cpp NativeNotesStore.h NativeInkBridge.cpp NativeInkBridge.h)
+add_library(diceleafnative SHARED plugin.cpp CharacterState.cpp InkAutosave.cpp InkEdits.cpp CharacterState.h Leveling.cpp TypedNotes.cpp Catalog.cpp CharacterDeletion.cpp CreationDrafts.cpp Rest.cpp Proficiency.cpp Spellcasting.cpp Defenses.cpp NativeNotesStore.cpp NativeNotesStore.h NativeInkBridge.cpp NativeInkBridge.h NotesPaper.cpp NotesPaper.h)
 target_link_libraries(diceleafnative PRIVATE Qt6::Quick Qt6::Qml)
 if(REDICEABLE_PAPER_PRO)
     if(NOT CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")

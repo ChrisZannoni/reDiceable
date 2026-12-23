@@ -1,0 +1,15 @@
+# Per-page Notes backgrounds — hardware review pending
+
+This local candidate adds Blank, Ruled (48 px), Wide ruled (72 px), and Graph (40 px with major grid lines) at RM2 canvas width 1404. Existing pages default to Blank. `pageBackgrounds` in each character’s notes index maps session/page UUID pairs to a validated mode; changing a page leaves other pages and character folders untouched. Ink files keep their existing format.
+
+`NotesPaper` draws a separate, input-transparent software scenegraph overlay with QPainter Darken composition. Dark ink stays darker than the paper lines; white eraser pixels reveal the selected pattern again. The render node advertises bounded rendering and uses the renderer’s existing painter, not Qt layer/item capture or a second notes bitmap renderer. See Qt’s [render-node documentation](https://doc.qt.io/qt-6/qsgrendernode.html) and [software clipping rules](https://doc.qt.io/qt-6/qsgrendernode-renderstate.html).
+
+The independent capture worker removes only known light pattern pixels at their exact row/column positions before storing the ink snapshot. This keeps the old rules/grid out of the saved image when changing backgrounds. Current native tools are black fineliner and opaque-white fineliner eraser; arbitrary light-colored brushes are not part of this UI. Thumbnail image requests apply the stored first-page pattern at display time.
+
+Changing backgrounds uses the existing save-before-action queue, so pending ink is checkpointed using its old pattern before metadata changes. Background changes neither rescale strokes nor re-encode the existing ink image.
+
+Validation: real software scenegraph rendering checks black ink under rules, a white eraser patch, graph-to-blank replacement; pixel tests cover eraser restoration and every background transition; store tests cover persisted choices, independent pages, recreated-page defaults, deletion, character isolation and save/recovery behavior; twelve full-app navigation cycles pass with forced garbage collection. One initial test expectation was corrected because its page had deliberately been deleted and recreated earlier in the fixture; the recreated page correctly defaults to Blank.
+
+Physical native pen rendering can update differently from the offscreen fake surface. Verify live pen/eraser across rules, no input blocking, save/reopen, graph-to-blank switching and writing responsiveness on the tablet before publishing a patch release. GitHub Latest remains v3.0.0 during this review.
+
+Installed the candidate into the existing reDiceable app after the user closed it. Backup: `/home/root/.local/share/reDiceable-install-backups/paper-background-20261223` contains the former app binaries and complete character-data folder. Reload completed successfully; installed binary/resource/helper hashes match the tested build and character.json is unchanged. No preview/lab launcher was reintroduced, no version/tag changed and nothing was pushed. Awaiting the live pen/eraser and paper-switch check.

@@ -1,6 +1,7 @@
 #include "NativeNotesStore.h"
 #include "notes/SnapshotPaths.h"
 #include "notes/FastNotesImage.h"
+#include "notes/PaperPattern.h"
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -53,7 +54,7 @@ QString NativeNotesStore::pageId()const{auto pages=current()["pages"].toArray();
 QString NativeNotesStore::sessionDirectory(const QString &id)const{return m_dir+"/sessions/"+id;}
 QString NativeNotesStore::pagePath(const QString &session,const QString &page)const{return sessionDirectory(session)+"/"+page+".png";}
 QString NativeNotesStore::imageUrl()const{if(!hasSession())return {};auto path=pendingImage(currentSessionId()+"/"+pageId());if(path.isEmpty())path=pagePath(currentSessionId(),pageId());return QFile::exists(path)?QUrl::fromLocalFile(path).toString():QString();}
-QVariantList NativeNotesStore::sessions()const{QVariantList rows;auto entries=m_index["sessions"].toArray();for(auto i=entries.size();i>0;--i){auto entry=entries[i-1].toObject();if(!m_query.isEmpty()&&!entry["name"].toString().contains(m_query,Qt::CaseInsensitive))continue;auto pages=entry["pages"].toArray();QString thumbnail;if(!pages.isEmpty()){auto path=pagePath(entry["id"].toString(),pages.first().toString())+".thumb.png";if(QFile::exists(path))thumbnail=QUrl::fromLocalFile(path).toString();const auto pending=pendingImage(entry["id"].toString()+"/"+pages.first().toString());if(!pending.isEmpty())thumbnail=QUrl::fromLocalFile(pending).toString();}rows.append(QVariantMap{{"id",entry["id"].toString()},{"name",entry["name"].toString()},{"pageCount",pages.size()},{"thumbnail",thumbnail}});}return rows;}
+QVariantList NativeNotesStore::sessions()const{QVariantList rows;auto entries=m_index["sessions"].toArray();for(auto i=entries.size();i>0;--i){auto entry=entries[i-1].toObject();if(!m_query.isEmpty()&&!entry["name"].toString().contains(m_query,Qt::CaseInsensitive))continue;auto pages=entry["pages"].toArray();QString thumbnail;if(!pages.isEmpty()){auto path=pagePath(entry["id"].toString(),pages.first().toString())+".thumb.png";if(QFile::exists(path))thumbnail=QUrl::fromLocalFile(path).toString();const auto pending=pendingImage(entry["id"].toString()+"/"+pages.first().toString());if(!pending.isEmpty())thumbnail=QUrl::fromLocalFile(pending).toString();}rows.append(QVariantMap{{"id",entry["id"].toString()},{"name",entry["name"].toString()},{"pageCount",pages.size()},{"thumbnail",thumbnail},{"paper",m_index["pageBackgrounds"].toObject()[entry["id"].toString()+"/"+pages.first().toString()].toString("blank")}});}return rows;}
 bool NativeNotesStore::commit(const QJsonObject &next){
  if(!m_loaded||m_dir.isEmpty())return fail("Notes storage is not ready.");
  QSaveFile file(m_dir+"/index.json");const auto bytes=QJsonDocument(next).toJson();if(!file.open(QIODevice::WriteOnly)||file.write(bytes)!=bytes.size()||!file.commit())return fail("Could not save the notes index. Previous notes were kept.");
@@ -89,6 +90,14 @@ bool NativeNotesStore::deleteSessions(const QStringList &ids){
 bool NativeNotesStore::addPage(){if(!editable()||!hasSession())return false;auto next=m_index;auto entries=next["sessions"].toArray();for(int i=0;i<entries.size();i++){auto entry=entries[i].toObject();if(entry["id"].toString()!=currentSessionId())continue;auto pages=entry["pages"].toArray();pages.append(newId());entry["pages"]=pages;entries[i]=entry;next["activePage"]=pages.size()-1;}next["sessions"]=entries;if(!commit(next))return false;emit currentChanged();return true;}
 bool NativeNotesStore::selectPage(int page){if(!editable()||!hasSession())return false;if(page<0||page>=pageCount())return fail("That notes page does not exist.");auto next=m_index;next["activePage"]=page;if(!commit(next))return false;emit currentChanged();return true;}
 bool NativeNotesStore::deletePage(){if(!editable()||!hasSession())return false;auto next=m_index;auto entries=next["sessions"].toArray();for(int i=0;i<entries.size();i++){auto entry=entries[i].toObject();if(entry["id"].toString()!=currentSessionId())continue;auto pages=entry["pages"].toArray();pages.removeAt(pageIndex());if(pages.isEmpty())pages.append(newId());entry["pages"]=pages;entries[i]=entry;next["activePage"]=qMin(pageIndex(),pages.size()-1);}next["sessions"]=entries;if(!commit(next))return false;emit currentChanged();return true;}
+QString NativeNotesStore::pageBackground()const{const auto mode=m_index["pageBackgrounds"].toObject()[currentSessionId()+"/"+pageId()].toString("blank");return NotePaper::valid(mode)?mode:"blank";}
+bool NativeNotesStore::setPageBackground(const QString &mode){
+ if(!editable()||!hasSession())return false;
+ if(!NotePaper::valid(mode))return fail("Choose Blank, Ruled, Wide ruled or Graph paper.");
+ if(mode==pageBackground())return true;
+ auto next=m_index;auto backgrounds=next["pageBackgrounds"].toObject();auto key=currentSessionId()+"/"+pageId();if(mode=="blank")backgrounds.remove(key);else backgrounds[key]=mode;next["pageBackgrounds"]=backgrounds;
+ if(!commit(next))return false;emit currentChanged();return true;
+}
 bool NativeNotesStore::setPenThickness(qreal thickness){if(m_busy)return false;if(!QList<qreal>{1,2,3,5,8}.contains(thickness))return fail("Choose one of the five pen thicknesses.");auto next=m_index;next["penThickness"]=thickness;if(!commit(next))return false;emit thicknessChanged();return true;}
 void NativeNotesStore::search(const QString &query){m_query=query.trimmed().left(120);emit sessionsChanged();}
 void NativeNotesStore::markDirty(){if(!hasSession())return;++m_revision;if(!m_dirty){m_dirty=true;emit dirtyChanged();}}
@@ -108,7 +117,7 @@ bool NativeNotesStore::startCheckpoint(const QRectF &sceneRect,const QRectF &flo
  const auto snapshots=NoteSnapshots::root(m_dir);if(snapshots.isEmpty()||!QDir().mkpath(snapshots+"/pages"))return fail("Could not prepare notes recovery storage.");
  QFile::setPermissions(QFileInfo(snapshots).absolutePath(),QFileDevice::ReadOwner|QFileDevice::WriteOwner|QFileDevice::ExeOwner);m_pending=snapshots+"/pages/"+newId()+".bmp";m_captureKey=currentSessionId()+"/"+pageId();m_captureRect=rect;m_savingRevision=m_revision;m_persistAfterCapture=persist;m_cancelled=false;m_timedOut=false;m_busy=true;emit busyChanged();m_error.clear();emit errorChanged();
  QJsonArray masks;for(const auto &control:{floatingControl,secondControl}){const auto mask=control.translated(-rect.topLeft()).toAlignedRect().intersected(QRect(QPoint(),rect.size()));if(!mask.isEmpty())masks.append(QJsonArray{mask.x(),mask.y(),mask.width(),mask.height()});}
- m_request=QJsonDocument(QJsonObject{{"root",snapshots},{"notesRoot",m_root},{"character",QFileInfo(m_dir).fileName()},{"output",m_pending},{"base",QUrl(imageUrl()).toLocalFile()},{"rect",QJsonArray{rect.x(),rect.y(),rect.width(),rect.height()}},{"masks",masks}}).toJson(QJsonDocument::Compact)+"\n";
+ m_request=QJsonDocument(QJsonObject{{"root",snapshots},{"notesRoot",m_root},{"character",QFileInfo(m_dir).fileName()},{"output",m_pending},{"base",QUrl(imageUrl()).toLocalFile()},{"rect",QJsonArray{rect.x(),rect.y(),rect.width(),rect.height()}},{"masks",masks},{"paper",pageBackground()}}).toJson(QJsonDocument::Compact)+"\n";
  ensureCaptureService();m_captureTimeout.start();if(m_capture.state()==QProcess::Running){m_capture.write(m_request);m_request.clear();}return true;
 }
 void NativeNotesStore::captureResponse(){
